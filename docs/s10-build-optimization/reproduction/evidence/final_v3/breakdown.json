@@ -1,0 +1,401 @@
+[
+  {
+    "label": "optimized-full-1",
+    "total": 8.183183036999253,
+    "phases": {
+      "-S": 2.597883,
+      "--build": 5.487792,
+      "--install": 0.061406,
+      "-E": 0.005183
+    },
+    "entry_overhead": 0.030919036999254246,
+    "objects": [
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.006,
+        "end_s": 4.574,
+        "duration_s": 4.568
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/user_command/gamepad_json_parse.cpp.o",
+        "start_s": 0.007,
+        "end_s": 3.473,
+        "duration_s": 3.466
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.007,
+        "end_s": 3.419,
+        "duration_s": 3.412
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_factory.cpp.o",
+        "start_s": 0.006,
+        "end_s": 2.945,
+        "duration_s": 2.939
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/robot_factory.cpp.o",
+        "start_s": 2.648,
+        "end_s": 5.396,
+        "duration_s": 2.748
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/implementations/ros_transport.cpp.o",
+        "start_s": 0.097,
+        "end_s": 2.648,
+        "duration_s": 2.551
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 0.785,
+        "end_s": 2.081,
+        "duration_s": 1.296
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.176,
+        "end_s": 4.235,
+        "duration_s": 1.059
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/dds_factory.cpp.o",
+        "start_s": 2.913,
+        "end_s": 3.871,
+        "duration_s": 0.958
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.753,
+        "end_s": 2.625,
+        "duration_s": 0.872
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.419,
+        "end_s": 4.212,
+        "duration_s": 0.793
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_py.dir/Unity/unity_0_c.c.o",
+        "start_s": 2.717,
+        "end_s": 3.444,
+        "duration_s": 0.727
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.751,
+        "end_s": 4.141,
+        "duration_s": 0.39
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.473,
+        "end_s": 3.83,
+        "duration_s": 0.357
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.449,
+        "end_s": 3.751,
+        "duration_s": 0.302
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.467,
+        "end_s": 1.753,
+        "duration_s": 0.286
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/rl_deploy.dir/main.cpp.o",
+        "start_s": 3.013,
+        "end_s": 3.176,
+        "duration_s": 0.163
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 2.104,
+        "end_s": 2.254,
+        "duration_s": 0.15
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_gains.cpp.o",
+        "start_s": 0.007,
+        "end_s": 0.097,
+        "duration_s": 0.09
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.789,
+        "end_s": 0.839,
+        "duration_s": 0.05
+      }
+    ]
+  },
+  {
+    "label": "optimized-full-2",
+    "total": 8.644314291999763,
+    "phases": {
+      "-S": 2.640683,
+      "--build": 5.906772,
+      "--install": 0.06216,
+      "-E": 0.00612
+    },
+    "entry_overhead": 0.028579291999761836,
+    "objects": [
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.007,
+        "end_s": 4.481,
+        "duration_s": 4.474
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.007,
+        "end_s": 3.678,
+        "duration_s": 3.671
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/user_command/gamepad_json_parse.cpp.o",
+        "start_s": 0.007,
+        "end_s": 3.613,
+        "duration_s": 3.606
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_factory.cpp.o",
+        "start_s": 0.007,
+        "end_s": 3.238,
+        "duration_s": 3.231
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/implementations/ros_transport.cpp.o",
+        "start_s": 0.089,
+        "end_s": 2.879,
+        "duration_s": 2.79
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/robot_factory.cpp.o",
+        "start_s": 3.135,
+        "end_s": 5.811,
+        "duration_s": 2.676
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 0.895,
+        "end_s": 2.288,
+        "duration_s": 1.393
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.51,
+        "end_s": 4.494,
+        "duration_s": 0.984
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 2.155,
+        "end_s": 3.138,
+        "duration_s": 0.983
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/dds_factory.cpp.o",
+        "start_s": 3.238,
+        "end_s": 4.188,
+        "duration_s": 0.95
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_py.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.138,
+        "end_s": 3.922,
+        "duration_s": 0.784
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.613,
+        "end_s": 4.28,
+        "duration_s": 0.667
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.815,
+        "end_s": 2.155,
+        "duration_s": 0.34
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.986,
+        "end_s": 4.314,
+        "duration_s": 0.328
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.922,
+        "end_s": 4.239,
+        "duration_s": 0.317
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.678,
+        "end_s": 3.986,
+        "duration_s": 0.308
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/rl_deploy.dir/main.cpp.o",
+        "start_s": 3.322,
+        "end_s": 3.51,
+        "duration_s": 0.188
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 2.311,
+        "end_s": 2.49,
+        "duration_s": 0.179
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_gains.cpp.o",
+        "start_s": 0.007,
+        "end_s": 0.089,
+        "duration_s": 0.082
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.003,
+        "end_s": 1.078,
+        "duration_s": 0.075
+      }
+    ]
+  },
+  {
+    "label": "optimized-full-3",
+    "total": 8.652809647999675,
+    "phases": {
+      "-S": 2.866954,
+      "--build": 5.684768,
+      "--install": 0.065911,
+      "-E": 0.005118
+    },
+    "entry_overhead": 0.030058647999675614,
+    "objects": [
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.006,
+        "end_s": 4.702,
+        "duration_s": 4.696
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/user_command/gamepad_json_parse.cpp.o",
+        "start_s": 0.007,
+        "end_s": 3.731,
+        "duration_s": 3.724
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.007,
+        "end_s": 3.571,
+        "duration_s": 3.564
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/robot_factory.cpp.o",
+        "start_s": 2.688,
+        "end_s": 5.581,
+        "duration_s": 2.893
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_factory.cpp.o",
+        "start_s": 0.006,
+        "end_s": 2.759,
+        "duration_s": 2.753
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface_core.dir/implementations/ros_transport.cpp.o",
+        "start_s": 0.067,
+        "end_s": 2.454,
+        "duration_s": 2.387
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 0.846,
+        "end_s": 1.998,
+        "duration_s": 1.152
+      },
+      {
+        "file": "s10_sdk_deploy/interface/CMakeFiles/interface.dir/implementations/dds_factory.cpp.o",
+        "start_s": 2.759,
+        "end_s": 3.771,
+        "duration_s": 1.012
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.284,
+        "end_s": 4.259,
+        "duration_s": 0.975
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.735,
+        "end_s": 2.688,
+        "duration_s": 0.953
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_generator_py.dir/Unity/unity_0_c.c.o",
+        "start_s": 2.751,
+        "end_s": 3.624,
+        "duration_s": 0.873
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 3.571,
+        "end_s": 4.285,
+        "duration_s": 0.714
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.731,
+        "end_s": 4.063,
+        "duration_s": 0.332
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.771,
+        "end_s": 4.101,
+        "duration_s": 0.33
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__pyext.dir/Unity/unity_0_c.c.o",
+        "start_s": 3.624,
+        "end_s": 3.936,
+        "duration_s": 0.312
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_cpp.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 1.431,
+        "end_s": 1.735,
+        "duration_s": 0.304
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/rl_deploy.dir/main.cpp.o",
+        "start_s": 3.067,
+        "end_s": 3.284,
+        "duration_s": 0.217
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/Unity/unity_0_c.c.o",
+        "start_s": 2.016,
+        "end_s": 2.165,
+        "duration_s": 0.149
+      },
+      {
+        "file": "s10_sdk_deploy/CMakeFiles/s10_application.dir/run_policy/policy_gains.cpp.o",
+        "start_s": 0.007,
+        "end_s": 0.067,
+        "duration_s": 0.06
+      },
+      {
+        "file": "drdds/CMakeFiles/drdds__rosidl_typesupport_c.dir/Unity/unity_0_cxx.cxx.o",
+        "start_s": 0.878,
+        "end_s": 0.925,
+        "duration_s": 0.047
+      }
+    ]
+  }
+]

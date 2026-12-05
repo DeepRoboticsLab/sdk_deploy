@@ -1,0 +1,17 @@
+{
+  "input": "keyboard",
+  "command_messages": 3566,
+  "gain_match_messages": 250,
+  "sent_stand": true,
+  "sent_rl": true,
+  "sent_damping": true,
+  "finite_qpos": true,
+  "physics_steps": 21800,
+  "exit_code": 0,
+  "entered_rl": true,
+  "entered_damping": true,
+  "expected_kp": 81.0,
+  "expected_kd": 2.1,
+  "base_height_min": 0.08179274932104282,
+  "base_height_max": 0.42577305540241445
+}

@@ -1,0 +1,114 @@
+{
+  "standard": {
+    "functional_sent_per_type": 100,
+    "functional_received": {
+      "joints": 100,
+      "command": 100,
+      "imu": 100,
+      "battery": 100,
+      "steer": 100,
+      "key": 100
+    },
+    "command_rate_hz": 200,
+    "command_sent": 800,
+    "command_received": 800,
+    "command_missing": 0,
+    "elapsed_seconds": 4.480652408998139,
+    "payload_mismatches": 0,
+    "retained_shared_ptr_echo": true,
+    "qos": [
+      {
+        "type": "joints",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "command",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "imu",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "battery",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "steer",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "key",
+        "reliable": true,
+        "volatile": true
+      }
+    ],
+    "roundtrip_ms": {
+      "median": 0.8032839996303665,
+      "p95": 2.762277298279513,
+      "p99": 9.11396014824274,
+      "max": 80.43145800183993
+    }
+  },
+  "fixed": {
+    "functional_sent_per_type": 100,
+    "functional_received": {
+      "joints": 100,
+      "command": 100,
+      "imu": 100,
+      "battery": 100,
+      "steer": 100,
+      "key": 100
+    },
+    "command_rate_hz": 200,
+    "command_sent": 800,
+    "command_received": 800,
+    "command_missing": 0,
+    "elapsed_seconds": 4.4995696199985105,
+    "payload_mismatches": 0,
+    "retained_shared_ptr_echo": true,
+    "qos": [
+      {
+        "type": "joints",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "command",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "imu",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "battery",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "steer",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "key",
+        "reliable": true,
+        "volatile": true
+      }
+    ],
+    "roundtrip_ms": {
+      "median": 0.7997755001269979,
+      "p95": 3.398946099150634,
+      "p99": 35.413068619272956,
+      "max": 55.31951000011759
+    }
+  }
+}
