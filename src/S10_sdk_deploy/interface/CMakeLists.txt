@@ -18,14 +18,26 @@ set(GAMEPAD_SDK_PATH "${THIRD_PARTY}/gamepad")
 include_directories(${GAMEPAD_SDK_PATH}/include)
 file(GLOB_RECURSE GAMEPAD_SDK_SRC "${GAMEPAD_SDK_PATH}/src/*.cpp")
 
-add_library(interface STATIC ${USER_COMMAND_SRC} ${GAMEPAD_SDK_SRC})
+add_library(interface_core OBJECT ${USER_COMMAND_SRC} ${GAMEPAD_SDK_SRC}
+  implementations/keyboard_factory.cpp
+  implementations/gamepad_factory.cpp
+  implementations/motion_state_access.cpp
+  implementations/ros_transport.cpp
+)
+ament_target_dependencies(interface_core PUBLIC rclcpp std_msgs)
+if(S10_UNITY_BUILD AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
+  set_target_properties(interface_core PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 64)
+  set_source_files_properties(user_command/gamepad_json_parse.cpp implementations/ros_transport.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif()
+
+# Only the robot and DDS command adapters consume generated message headers.
+# JSON, UDP, keyboard and the type-erased ROS transport can compile immediately.
+add_library(interface STATIC $<TARGET_OBJECTS:interface_core>
+  implementations/robot_factory.cpp
+  implementations/dds_factory.cpp)
+ament_target_dependencies(interface PUBLIC rclcpp std_msgs ${S10_DRDDS_DEPENDENCY})
+if(S10_DRDDS_IN_TREE)
+  target_link_libraries(interface PUBLIC drdds__rosidl_typesupport_cpp)
+endif()
 target_link_libraries(interface PUBLIC -lpthread -lm -lrt -ldl -lstdc++)
-
-
-
-# add_library(user_command SHARED ${USER_COMMAND_SRC})
-# target_link_libraries(user_command gamepad_sdk)
-
-# add_executable(test ./test.cpp)
-# target_link_libraries(test  simulation gamepad_sdk)
-# add_subdirectory(simulation)

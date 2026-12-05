@@ -26,11 +26,17 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(drdds REQUIRED)
+if(NOT TARGET drdds__rosidl_typesupport_cpp)
+  find_package(drdds REQUIRED)
+  set(S10_DRDDS_DEPENDENCY drdds)
+else()
+  set(S10_DRDDS_IN_TREE TRUE)
+endif()
 
 set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
 include_directories(
+  interface
   include/types
   include/utils
   interface/robot
@@ -44,6 +50,21 @@ include_directories(
 )
 
 # 子目录
+# These sources do not consume generated drdds headers. Keep their compilation
+# independent of interface's generated-header dependencies.
+file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
+add_library(s10_application STATIC ${STATE_MACHINE_SRC}
+  run_policy/policy_factory.cpp
+  run_policy/policy_gains.cpp)
+set_target_properties(s10_application PROPERTIES JOB_POOL_COMPILE "")
+ament_target_dependencies(s10_application rclcpp std_msgs)
+option(S10_UNITY_BUILD "Batch compatible SDK sources" ON)
+if(S10_UNITY_BUILD AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
+  set_target_properties(s10_application PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 64)
+  set_source_files_properties(run_policy/policy_factory.cpp run_policy/policy_gains.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif()
+
 add_subdirectory(interface)
 
 # 运行时路径设置
@@ -57,9 +78,8 @@ set(CMAKE_INSTALL_RPATH
   ../lib/onnxruntime/
 )
 
-file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
-
-add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
+add_executable(rl_deploy main.cpp)
+target_link_libraries(rl_deploy s10_application)
 
 add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")
@@ -67,7 +87,7 @@ set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/o
 ament_target_dependencies(rl_deploy
   rclcpp
   std_msgs
-  drdds
+  ${S10_DRDDS_DEPENDENCY}
 )
 if(BUILD_PLATFORM STREQUAL "arm")
   target_link_libraries(rl_deploy

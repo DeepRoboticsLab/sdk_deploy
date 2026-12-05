@@ -9,7 +9,11 @@
  * 
  */
 #pragma once
-#include "common_types.h"
+#include <iostream>
+#include <cstring>
+
+#include <array>
+#include <cstdint>
 
 class MotionStateFeedback
 {
@@ -19,9 +23,9 @@ private:
     uint8_t last_state_;
     uint8_t last_gait_;
 
-    Vec3f current_vel_;
-    Vec3f cmd_vel_;
-    Vec3f max_vel_;
+    std::array<float, 3> current_vel_;
+    std::array<float, 3> cmd_vel_;
+    std::array<float, 3> max_vel_;
 
     union{
         struct{

@@ -9,6 +9,8 @@
  * 
  */
 #pragma once
+#include <iostream>
+
 
 #include "common_types.h"
 #include "custom_types.h"

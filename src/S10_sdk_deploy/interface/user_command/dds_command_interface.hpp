@@ -12,9 +12,9 @@
 #pragma once
 
 #include "user_command_interface.h"
-#include "drdds/msg/steer.hpp"
-#include "std_msgs/msg/string.hpp"
-#include "rclcpp/rclcpp.hpp"
+#include "drdds/msg/detail/steer__struct.hpp"
+#include "std_msgs/msg/detail/string__struct.hpp"
+#include "ros_transport.h"
 
 #include <chrono>
 #include <cstring>
@@ -28,9 +28,9 @@ using namespace types;
 
 class DdsCommandInterface : public UserCommandInterface {
 private:
-    rclcpp::Node::SharedPtr node_;
-    rclcpp::Subscription<drdds::msg::Steer>::SharedPtr steer_sub_;
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr key_sub_;
+    s10_ros::Node node_;
+    s10_ros::Subscription steer_sub_;
+    s10_ros::Subscription key_sub_;
 
     std::mutex cmd_mutex_;
 
@@ -65,21 +65,21 @@ private:
             KeyCode code = keyMap[keyStr];
             switch (code) {
                 case KeyCode::L1:
-                    if (msfb_->GetCurrentState() == RobotMotionState::WaitingForStand
-                        || msfb_->GetCurrentState() == RobotMotionState::LieDown) {
+                    if (CurrentMotionState(msfb_) == RobotMotionState::WaitingForStand
+                        || CurrentMotionState(msfb_) == RobotMotionState::LieDown) {
                         usr_cmd_->target_mode = uint8_t(RobotMotionState::StandingUp);
                         std::cout << "[DDS][MODE] Standing Up" << std::endl;
                     }
                     break;
                 case KeyCode::L2:
-                    if (msfb_->GetCurrentState() == RobotMotionState::StandingUp) {
+                    if (CurrentMotionState(msfb_) == RobotMotionState::StandingUp) {
                         usr_cmd_->target_mode = uint8_t(RobotMotionState::RLControlMode);
                         std::cout << "[DDS][MODE] RL Control" << std::endl;
                     }
                     break;
                 case KeyCode::R1:
-                    if (msfb_->GetCurrentState() == RobotMotionState::StandingUp
-                        || msfb_->GetCurrentState() == RobotMotionState::RLControlMode) {
+                    if (CurrentMotionState(msfb_) == RobotMotionState::StandingUp
+                        || CurrentMotionState(msfb_) == RobotMotionState::RLControlMode) {
                         usr_cmd_->target_mode = uint8_t(RobotMotionState::LieDown);
                         std::cout << "[DDS][MODE] Lie Down" << std::endl;
                     }
@@ -107,7 +107,7 @@ public:
      * @brief 设置 ROS 2 节点（需在 Start 前调用）
      * @param node  共享的 rclcpp 节点指针
      */
-    void SetNode(rclcpp::Node::SharedPtr node) {
+    void SetNode(s10_ros::Node node) {
         node_ = node;
     }
 
@@ -118,12 +118,12 @@ public:
         }
 
         // 订阅 /STEER 话题（轴指令），参考 basic_server 发出端
-        steer_sub_ = node_->create_subscription<drdds::msg::Steer>(
+        steer_sub_ = s10_ros::Subscribe<drdds::msg::Steer>(node_,
             "/STEER", 10,
             std::bind(&DdsCommandInterface::SteerCallback, this, std::placeholders::_1));
 
         // 订阅 /GAMEPAD_KEY 话题（按键），参考 basic_server 发出端
-        key_sub_ = node_->create_subscription<std_msgs::msg::String>(
+        key_sub_ = s10_ros::Subscribe<std_msgs::msg::String>(node_,
             "/GAMEPAD_KEY", 10,
             std::bind(&DdsCommandInterface::KeyCallback, this, std::placeholders::_1));
 

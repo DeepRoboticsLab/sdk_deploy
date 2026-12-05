@@ -10,16 +10,23 @@
  */
 
 #pragma once
+#include <iostream>
+#include <iomanip>
+#include <vector>
+#include <memory>
+#include <unistd.h>
+
 
 
 #include "common_types.h"
 #include "robot_interface.h"
 #include "dds_types.h"
+#include <rclcpp/time.hpp>
 
-#include "drdds/msg/joints_data.hpp"
-#include "drdds/msg/joints_data_cmd.hpp"
-#include "drdds/msg/imu_data.hpp"
-#include "drdds/msg/battery_data.hpp"
+#include "drdds/msg/detail/joints_data__struct.hpp"
+#include "drdds/msg/detail/joints_data_cmd__struct.hpp"
+#include "drdds/msg/detail/imu_data__struct.hpp"
+#include "drdds/msg/detail/battery_data__struct.hpp"
 
 using namespace dds;
 
@@ -49,10 +56,10 @@ protected:
     double time_stamp_;
     float remain_bat;
 
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub_;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub_;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub_;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub_;
+    std::shared_ptr<s10_ros::Publisher<drdds::msg::JointsDataCmd>> joint_cmd_pub_;
+    s10_ros::Subscription joint_data_sub_;
+    s10_ros::Subscription imu_data_sub_;
+    s10_ros::Subscription health_data_sub_;
 
 
     bool IsDataUpdatedFinished() {
@@ -73,7 +80,7 @@ protected:
         while (!IsDataUpdatedFinished()) {
             ++cnt;
             this->RefreshRobotData();
-            rclcpp::spin_some(this->get_node());
+            s10_ros::SpinSome(this->get_node());
             current_joint_pos = this->GetJointPosition();
 
             for (int i = 0; i < dof_num_; ++i) {
@@ -124,12 +131,12 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", 10,
+        joint_cmd_pub_ = s10_ros::Advertise<drdds::msg::JointsDataCmd>(node_, "/JOINTS_CMD", 10);
+        joint_data_sub_ = s10_ros::Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", 10,
                                     std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
-        imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", 10,
+        imu_data_sub_ = s10_ros::Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", 10,
                                     std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
-        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
+        health_data_sub_ = s10_ros::Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", 10,
                                     std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
         
         sleep(1);

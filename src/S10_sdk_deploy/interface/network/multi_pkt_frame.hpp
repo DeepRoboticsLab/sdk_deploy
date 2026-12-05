@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 
 class MultiPktFrame {
 public:
@@ -46,7 +46,7 @@ public:
     bool dealMultiPacket(frameInfo_t& frameInfo, std::shared_ptr<char> data) {
         int recvFrameId = frameInfo.frameId;
         int recvPacketId = frameInfo.packetId;
-        size_t packet_data_len = frameInfo.packetLen - kHeaderSize;
+        size_t packet_data_len = frameInfo.packetLen - types::kHeaderSize;
 
         auto now = std::chrono::system_clock::now();
         auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
@@ -54,7 +54,7 @@ public:
         std::lock_guard<std::mutex> lock(mBufferMutex_);
         auto& frame_buffer = mRecvBufferMap_[recvFrameId];
         frame_buffer.frame_Id = recvFrameId;
-        frame_buffer.total_length = frameInfo.frameLen + kHeaderSize;
+        frame_buffer.total_length = frameInfo.frameLen + types::kHeaderSize;
         frame_buffer.lastTime = timestamp;
 
         // 包编号有效性检查
@@ -76,7 +76,7 @@ public:
             frame_buffer.packets[recvPacketId] = packet_data;
             frame_buffer.received_length += packet_data.size();
         } else {
-            std::vector<char> packet_data(data.get() + kHeaderSize, data.get() + frameInfo.packetLen);
+            std::vector<char> packet_data(data.get() + types::kHeaderSize, data.get() + frameInfo.packetLen);
             frame_buffer.packets[recvPacketId] = packet_data;
             frame_buffer.received_length += packet_data.size();
         }

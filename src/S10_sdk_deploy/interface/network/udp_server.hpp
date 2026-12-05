@@ -25,7 +25,7 @@
 #include <thread>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "gamepad_interface.hpp"
 #include "multi_pkt_frame.hpp"
 #include "thread_pool.hpp"
@@ -124,8 +124,8 @@ private:
                 }
 
                 // 单包：直接处理
-                if (frameInfo.frameLen + kHeaderSize == recvLen) {
-                    dataHandle(mFd, data, frameInfo.frameLen + kHeaderSize, client_addr);
+                if (frameInfo.frameLen + types::kHeaderSize == recvLen) {
+                    dataHandle(mFd, data, frameInfo.frameLen + types::kHeaderSize, client_addr);
                     continue;
                 }
 
@@ -150,8 +150,8 @@ private:
             if (message) {
                 dataHandle(socket,
                            std::shared_ptr<std::vector<char>>(new std::vector<char>(
-                               message.get(), message.get() + frameInfo.frameLen + kHeaderSize)),
-                           frameInfo.frameLen + kHeaderSize, clientAddr);
+                               message.get(), message.get() + frameInfo.frameLen + types::kHeaderSize)),
+                           frameInfo.frameLen + types::kHeaderSize, clientAddr);
             }
             mPktFrame_->clearFrameBuffer(frameInfo.frameId);
         }
@@ -173,7 +173,7 @@ private:
                 dataInfo.port = port;
                 dataInfo.fromType = from_type;
                 dataInfo.buffer = data->data();
-                dataInfo.len = dataLen - kHeaderSize;  // body 长度
+                dataInfo.len = dataLen - types::kHeaderSize;  // body 长度
 
                 ret = mGamepadInterface_->ParseData(dataInfo, res);
             } else {

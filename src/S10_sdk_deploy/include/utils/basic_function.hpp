@@ -9,7 +9,12 @@
  * 
  */
 #pragma once
+#include <iostream>
+#include <cmath>
+#include <ctime>
+
 #include "common_types.h"
+#include <Eigen/Geometry>
 #include "custom_types.h"
 
 using namespace types;
