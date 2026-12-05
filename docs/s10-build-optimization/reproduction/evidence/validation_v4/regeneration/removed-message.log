@@ -1,0 +1,1008 @@
+{"cwd": "/workspace/scratch/dec3d200e4e9/sdk_v4", "command": ["/workspace/scratch/dec3d200e4e9/ros_env/bin/python", "/workspace/scratch/dec3d200e4e9/sdk_v4/build_sdk.py", "--jobs", "8", "--platform", "x86", "--generator", "Unix Makefiles", "--build-type", "default"], "jobs": 8}
+-- GLOB mismatch!
+-- Found ament_cmake: 1.3.12 (/workspace/scratch/dec3d200e4e9/ros_env/share/ament_cmake/cmake)
+-- Found rclcpp: 16.0.13 (/workspace/scratch/dec3d200e4e9/ros_env/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.6 (/workspace/scratch/dec3d200e4e9/ros_env/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.6 (/workspace/scratch/dec3d200e4e9/ros_env/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.6 (/workspace/scratch/dec3d200e4e9/ros_env/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.2 (/workspace/scratch/dec3d200e4e9/ros_env/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.7 (/workspace/scratch/dec3d200e4e9/ros_env/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found std_msgs: 4.9.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/std_msgs/cmake)
+-- Found ament_cmake: 1.3.12 (/workspace/scratch/dec3d200e4e9/ros_env/share/ament_cmake/cmake)
+-- Found rosidl_default_generators: 1.2.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/rosidl_default_generators/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Found rosidl_adapter: 3.1.6 (/workspace/scratch/dec3d200e4e9/ros_env/share/rosidl_adapter/cmake)
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found geometry_msgs: 4.9.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/geometry_msgs/cmake)
+-- Found sensor_msgs: 4.9.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/sensor_msgs/cmake)
+-- Found Python3: /workspace/scratch/dec3d200e4e9/ros_env/bin/python (found version "3.11.18") found components: Interpreter 
+-- Found ament_cmake_ros: 0.10.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/ament_cmake_ros/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found python_cmake_module: 0.10.0 (/workspace/scratch/dec3d200e4e9/ros_env/share/python_cmake_module/cmake)
+-- Using PYTHON_EXECUTABLE: /workspace/scratch/dec3d200e4e9/ros_env/bin/python3
+-- Using PYTHON_INCLUDE_DIRS: /workspace/scratch/dec3d200e4e9/ros_env/include/python3.11
+-- Using PYTHON_LIBRARIES: /workspace/scratch/dec3d200e4e9/ros_env/lib/libpython3.11.so
+-- Found Python3: /workspace/scratch/dec3d200e4e9/ros_env/bin/python (found version "3.11.18") found components: Interpreter Development NumPy Development.Module Development.Embed 
+-- Configuring done (2.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined
+[  1%] Built target drdds__py
+[  3%] Built target drdds__rosidl_typesupport_fastrtps_c__sources
+[  5%] Built target drdds__rosidl_typesupport_introspection_c__sources
+[  7%] Built target drdds__cpp
+[  9%] Built target drdds__rosidl_generator_c__sources
+[ 20%] Built target s10_policy
+[ 20%] Built target s10_application
+[ 26%] Built target interface_core
+[ 28%] Built target drdds__rosidl_typesupport_fastrtps_cpp__sources
+[ 30%] Built target drdds__rosidl_typesupport_c__sources
+[ 32%] Built target drdds__rosidl_typesupport_cpp__sources
+[ 33%] Built target drdds__rosidl_typesupport_introspection_cpp__sources
+[ 33%] Built target drdds__rosidl_generator_py__sources
+[ 35%] Built target interface_gamepad
+[ 39%] Built target interface_ros
+[ 39%] Built target ament_cmake_python_copy_drdds
+[ 41%] Building CXX object drdds/CMakeFiles/drdds__rosidl_typesupport_cpp__objects.dir/Unity/unity_0_cxx.cxx.o
+[ 43%] Building CXX object drdds/CMakeFiles/drdds__rosidl_typesupport_c__objects.dir/Unity/unity_0_cxx.cxx.o
+[ 45%] Building CXX object drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__objects.dir/Unity/unity_0_cxx.cxx.o
+[ 45%] Built target s10_compile_first
+[ 47%] Building C object drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_c__objects.dir/Unity/unity_0_c.c.o
+[ 49%] Building CXX object drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx.o
+[ 50%] Building C object drdds/CMakeFiles/drdds__rosidl_generator_c__objects.dir/Unity/unity_0_c.c.o
+[ 52%] Building CXX object drdds/CMakeFiles/drdds__rosidl_typesupport_introspection_cpp__objects.dir/Unity/unity_0_cxx.cxx.o
+[ 54%] Built target drdds__rosidl_typesupport_c__objects
+[ 56%] Building C object drdds/CMakeFiles/drdds__rosidl_generator_py__objects.dir/Unity/unity_0_c.c.o
+[ 58%] Built target drdds__rosidl_typesupport_introspection_c__objects
+running egg_info
+writing drdds.egg-info/PKG-INFO
+writing dependency_links to drdds.egg-info/dependency_links.txt
+writing top-level names to drdds.egg-info/top_level.txt
+reading manifest file 'drdds.egg-info/SOURCES.txt'
+writing manifest file 'drdds.egg-info/SOURCES.txt'
+[ 58%] Built target ament_cmake_python_build_drdds_egg
+[ 60%] Built target drdds__rosidl_generator_c__objects
+[ 62%] Linking C shared library libdrdds__rosidl_generator_c.so
+[ 62%] Built target drdds__rosidl_generator_c
+[ 64%] Linking CXX shared library libdrdds__rosidl_typesupport_c.so
+[ 66%] Linking C shared library libdrdds__rosidl_typesupport_introspection_c.so
+[ 67%] Built target drdds__rosidl_typesupport_cpp__objects
+[ 69%] Linking CXX shared library libdrdds__rosidl_typesupport_cpp.so
+[ 69%] Built target drdds__rosidl_typesupport_introspection_c
+[ 69%] Built target drdds__rosidl_generator_py__objects
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data_value__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:7:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::BatteryDataValue&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:4:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:49:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::BatteryDataValue&, eprosima::fastcdr::Cdr&)'
+   49 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::BatteryDataValue&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:52:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::BatteryDataValue&)'
+   52 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::BatteryDataValue&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:55:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::BatteryDataValue&, size_t)'
+   55 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_BatteryDataValue(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_BatteryDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:59:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_BatteryDataValue(bool&, bool&, size_t)'
+   59 | max_serialized_size_BatteryDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:10:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:25:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:28:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:31:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp:35:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 69%] Built target drdds__rosidl_typesupport_c
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:13:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:25:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:28:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:31:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp:35:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data_value__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:16:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::ImuDataValue&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:49:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::ImuDataValue&, eprosima::fastcdr::Cdr&)'
+   49 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::ImuDataValue&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:52:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::ImuDataValue&)'
+   52 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::ImuDataValue&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:55:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::ImuDataValue&, size_t)'
+   55 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_ImuDataValue(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_ImuDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:59:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_ImuDataValue(bool&, bool&, size_t)'
+   59 | max_serialized_size_ImuDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 71%] Linking C shared library rosidl_generator_py/drdds/libdrdds__rosidl_generator_py.so
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:31:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:25:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:28:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:31:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp:35:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:34:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:25:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:28:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:31:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:35:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:37:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointsDataCmdValue&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:49:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointsDataCmdValue&, eprosima::fastcdr::Cdr&)'
+   49 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointsDataCmdValue&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:52:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointsDataCmdValue&)'
+   52 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointsDataCmdValue&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:55:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointsDataCmdValue&, size_t)'
+   55 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointsDataCmdValue(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_JointsDataCmdValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:59:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointsDataCmdValue(bool&, bool&, size_t)'
+   59 | max_serialized_size_JointsDataCmdValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointDataCmd&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:25:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data_cmd__type_support.cpp:31:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointDataCmd&, eprosima::fastcdr::Cdr&)'
+   31 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointDataCmd&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data_cmd__type_support.cpp:58:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointDataCmd&)'
+   58 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointDataCmd&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data_cmd__type_support.cpp:93:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointDataCmd&, size_t)'
+   93 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointDataCmd(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_JointDataCmd(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data_cmd__type_support.cpp:159:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointDataCmd(bool&, bool&, size_t)'
+  159 | max_serialized_size_JointDataCmd(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:40:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointsDataValue&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:49:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointsDataValue&, eprosima::fastcdr::Cdr&)'
+   49 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointsDataValue&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:52:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointsDataValue&)'
+   52 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointsDataValue&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:55:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointsDataValue&, size_t)'
+   55 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointsDataValue(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_JointsDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp:59:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointsDataValue(bool&, bool&, size_t)'
+   59 | max_serialized_size_JointsDataValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointData&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:22:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data__type_support.cpp:31:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::JointData&, eprosima::fastcdr::Cdr&)'
+   31 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointData&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data__type_support.cpp:58:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::JointData&)'
+   58 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointData&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data__type_support.cpp:93:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::JointData&, size_t)'
+   93 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointData(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_JointData(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data__type_support.cpp:159:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_JointData(bool&, bool&, size_t)'
+  159 | max_serialized_size_JointData(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:43:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:25:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:28:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:31:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp:35:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 71%] Built target drdds__rosidl_typesupport_cpp
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:58:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:25:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   25 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp:55:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::MetaType&, eprosima::fastcdr::Cdr&)'
+   55 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:28:6: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)' in same scope [-Wredundant-decls]
+   28 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp:70:1: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::MetaType&)'
+   70 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:31:8: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)' in same scope [-Wredundant-decls]
+   31 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp:86:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::MetaType&, size_t)'
+   86 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:35:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   35 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp:114:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_MetaType(bool&, bool&, size_t)'
+  114 | max_serialized_size_MetaType(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 73%] Built target interface
+In file included from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer_value__type_support.cpp:4,
+                 from /workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp__objects.dir/Unity/unity_0_cxx.cxx:61:
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_cpp.hpp:38:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::SteerValue&, eprosima::fastcdr::Cdr&)' in same scope [-Wredundant-decls]
+   38 | cdr_serialize(
+      | ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:49:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_serialize(const drdds::msg::SteerValue&, eprosima::fastcdr::Cdr&)'
+   49 | bool cdr_serialize(
+      |      ^~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_cpp.hpp:44:1: warning: redundant redeclaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::SteerValue&)' in same scope [-Wredundant-decls]
+   44 | cdr_deserialize(
+      | ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:52:6: note: previous declaration of 'bool drdds::msg::typesupport_fastrtps_cpp::cdr_deserialize(eprosima::fastcdr::Cdr&, drdds::msg::SteerValue&)'
+   52 | bool cdr_deserialize(
+      |      ^~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_cpp.hpp:50:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::SteerValue&, size_t)' in same scope [-Wredundant-decls]
+   50 | get_serialized_size(
+      | ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:55:8: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::get_serialized_size(const drdds::msg::SteerValue&, size_t)'
+   55 | size_t get_serialized_size(
+      |        ^~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_cpp.hpp:56:1: warning: redundant redeclaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_SteerValue(bool&, bool&, size_t)' in same scope [-Wredundant-decls]
+   56 | max_serialized_size_SteerValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/dec3d200e4e9/sdk_v4/build/combined/drdds/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp:59:1: note: previous declaration of 'size_t drdds::msg::typesupport_fastrtps_cpp::max_serialized_size_SteerValue(bool&, bool&, size_t)'
+   59 | max_serialized_size_SteerValue(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 73%] Built target drdds__rosidl_generator_py
+[ 75%] Linking CXX executable rl_deploy
+[ 79%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-311-x86_64-linux-gnu.so
+[ 79%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_c.cpython-311-x86_64-linux-gnu.so
+[ 81%] Built target drdds__rosidl_typesupport_fastrtps_c__objects
+[ 83%] Built target drdds__rosidl_typesupport_c__pyext
+[ 84%] Built target drdds__rosidl_typesupport_introspection_c__pyext
+[ 86%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_c.so
+[ 88%] Built target rl_deploy
+[ 88%] Built target drdds__rosidl_typesupport_fastrtps_c
+[ 90%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-311-x86_64-linux-gnu.so
+[ 92%] Built target drdds__rosidl_typesupport_introspection_cpp__objects
+[ 94%] Linking CXX shared library libdrdds__rosidl_typesupport_introspection_cpp.so
+[ 96%] Built target drdds__rosidl_typesupport_fastrtps_c__pyext
+[ 96%] Built target drdds__rosidl_typesupport_introspection_cpp
+[ 98%] Built target drdds__rosidl_typesupport_fastrtps_cpp__objects
+[100%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_cpp.so
+[100%] Built target drdds__rosidl_typesupport_fastrtps_cpp
+[100%] Built target drdds
+BUILD_PHASE --build 3.529456
+-- Install configuration: ""
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/s10_sdk_deploy/rl_deploy
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/package_run_dependencies/s10_sdk_deploy
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/parent_prefix_path/s10_sdk_deploy
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/environment/ament_prefix_path.sh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/environment/ament_prefix_path.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/environment/path.sh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/environment/path.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/local_setup.bash
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/local_setup.sh
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/local_setup.zsh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/local_setup.dsv
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/package.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/packages/s10_sdk_deploy
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/cmake/s10_sdk_deployConfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/cmake/s10_sdk_deployConfig-version.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/s10_sdk_deploy/package.xml
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/rosidl_interfaces/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_data.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_msg_int32.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_status.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_cmd_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/battery_data_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/imu_data.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_data_cmd.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/steer.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/meta_type.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/battery_data.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/s10_build_probe.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_cmd.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_cmd_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_msg_float32.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/imu_data_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/steer_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/rosidl_generator_c__visibility_control.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/gamepad_data.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_value.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/robot_status.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__functions.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__type_support.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__functions.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__struct.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/std_srv_int32.h
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_generator_c.so
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__rosidl_typesupport_fastrtps_c.h
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_fastrtps_c.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_fastrtps_c.so" to ""
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/rosidl_typesupport_introspection_c__visibility_control.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__type_support.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__rosidl_typesupport_introspection_c.h
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_introspection_c.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_introspection_c.so" to ""
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_c.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_c.so" to ""
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/battery_data.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_msg_float32.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/meta_type.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_data_cmd.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/imu_data.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/steer_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/imu_data_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_msg_int32.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/gamepad_data.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/std_status.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/s10_build_probe.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/rosidl_generator_cpp__visibility_control.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_data.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_cmd_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/steer.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/battery_data_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data_cmd.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_cmd_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joints_data.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/joint_value.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/robot_status.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__struct.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__builder.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__traits.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__type_support.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/std_srv_int32.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/dds_fastrtps
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/dds_fastrtps
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__rosidl_typesupport_fastrtps_cpp.hpp
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_fastrtps_cpp.so
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_cmd_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/gamepad_data__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_float32__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data_cmd__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/meta_type__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/robot_status__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/steer__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data_value__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data_cmd__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_status__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/imu_data_value__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/s10_build_probe__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/battery_data__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/std_msg_int32__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joints_data__rosidl_typesupport_introspection_cpp.hpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/msg/detail/joint_data__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__type_support.cpp
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/include/drdds/drdds/srv/detail/std_srv_int32__rosidl_typesupport_introspection_cpp.hpp
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_introspection_cpp.so
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_typesupport_cpp.so
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/pythonpath.sh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/pythonpath.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds-1.2.0-py3.11.egg-info
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds-1.2.0-py3.11.egg-info/SOURCES.txt
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds-1.2.0-py3.11.egg-info/dependency_links.txt
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds-1.2.0-py3.11.egg-info/PKG-INFO
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds-1.2.0-py3.11.egg-info/top_level.txt
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-311-x86_64-linux-gnu.so
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/_drdds_s.ep.rosidl_typesupport_introspection_c.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/_drdds_s.ep.rosidl_typesupport_c.c
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/libdrdds__rosidl_generator_py.so
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/__init__.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/_drdds_s.ep.rosidl_typesupport_fastrtps_c.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_imu_data_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_imu_data_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_cmd_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_cmd_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_cmd.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_robot_status_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_msg_float32_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_battery_data_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_battery_data.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_imu_data.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_steer_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_meta_type_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_steer_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_gamepad_data_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_steer.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_s10_build_probe_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_data.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_cmd_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_gamepad_data.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/__init__.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_battery_data_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_cmd_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_robot_status.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_battery_data_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_data_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_imu_data_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_cmd_value_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_s10_build_probe.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_msg_float32.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joints_data_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_status_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_steer_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_status.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_data_cmd_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_msg_int32_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_value.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_joint_data_cmd.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_meta_type.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/msg/_std_msg_int32.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/srv/_std_srv_int32_s.c
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/srv/_std_srv_int32.py
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/srv/__init__.py
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-311-x86_64-linux-gnu.so
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_c.cpython-311-x86_64-linux-gnu.so
+Listing 'lib/python3.11/site-packages/drdds'...
+Can't list 'lib/python3.11/site-packages/drdds'
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-311-x86_64-linux-gnu.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-311-x86_64-linux-gnu.so" to ""
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-311-x86_64-linux-gnu.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-311-x86_64-linux-gnu.so" to ""
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_c.cpython-311-x86_64-linux-gnu.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/python3.11/site-packages/drdds/drdds_s__rosidl_typesupport_c.cpython-311-x86_64-linux-gnu.so" to ""
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_generator_py.so
+-- Set non-toolchain portion of runtime path of "/workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/lib/libdrdds__rosidl_generator_py.so" to ""
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/BatteryData.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/BatteryDataValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/GamepadData.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/ImuData.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/ImuDataValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointCmdValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointData.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointDataCmd.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsData.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataCmd.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataCmdValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/MetaType.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/RobotStatus.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdMsgFloat32.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdMsgInt32.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdStatus.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/Steer.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/SteerValue.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/srv/StdSrvInt32.idl
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/BatteryData.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/BatteryDataValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/GamepadData.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/ImuData.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/ImuDataValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointCmdValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointData.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointDataCmd.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsData.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataCmd.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataCmdValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/JointsDataValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/MetaType.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/RobotStatus.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdMsgFloat32.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdMsgInt32.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/StdStatus.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/Steer.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/msg/SteerValue.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/srv/StdSrvInt32.srv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/srv/StdSrvInt32_Request.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/srv/StdSrvInt32_Response.msg
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/package_run_dependencies/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/parent_prefix_path/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/ament_prefix_path.sh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/ament_prefix_path.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/path.sh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/environment/path.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/local_setup.bash
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/local_setup.sh
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/local_setup.zsh
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/local_setup.dsv
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/package.dsv
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/ament_index/resource_index/packages/drdds
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_generator_cExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_generator_cExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_typesupport_fastrtps_cExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_introspection_cExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_introspection_cExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_cExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_cExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_generator_cppExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_typesupport_fastrtps_cppExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_introspection_cppExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_cppExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drdds__rosidl_typesupport_cppExport-noconfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_generator_pyExport.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/export_drdds__rosidl_generator_pyExport-noconfig.cmake
+-- Installing: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/rosidl_cmake-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/ament_cmake_export_libraries-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/ament_cmake_export_targets-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drddsConfig.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/cmake/drddsConfig-version.cmake
+-- Up-to-date: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined/share/drdds/package.xml
+BUILD_PHASE --install 0.104107
+BUILD_PHASE -E 0.009206
+Complete SDK installed: /workspace/scratch/dec3d200e4e9/sdk_v4/install/combined

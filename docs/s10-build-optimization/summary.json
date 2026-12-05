@@ -1,76 +1,119 @@
 {
-  "baseline_full": {
-    "seconds": [
-      50.53801689700049,
-      48.105676300001505,
-      47.435425106003095
-    ],
-    "median": 48.105676300001505,
-    "minimum": 47.435425106003095,
-    "maximum": 50.53801689700049,
-    "objects": [
-      177,
-      177,
-      177
-    ]
+  "original_commit": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "date": "2026-12-05",
+  "generator": "Unix Makefiles",
+  "jobs": 8,
+  "build_type": "upstream defaults: drdds unoptimized, SDK Release -O3 -DNDEBUG",
+  "median_seconds": {
+    "baseline": {
+      "full": 49.852696283000114,
+      "incremental": 37.03113356299946
+    },
+    "colcon": {
+      "full": 10.890546203001577,
+      "incremental": 1.1473343370016664
+    },
+    "unified": {
+      "full": 9.61822463000135,
+      "incremental": 0.3756428729975596
+    }
   },
-  "baseline_incremental": {
-    "seconds": [
-      35.84852511899953,
-      36.43399349500032,
-      36.82221305300118
-    ],
-    "median": 36.43399349500032,
-    "minimum": 35.84852511899953,
-    "maximum": 36.82221305300118,
-    "objects": [
-      1,
-      1,
-      1
-    ]
+  "ratios": {
+    "colcon": {
+      "full": 0.21845450727838123,
+      "incremental": 0.030982965591635384
+    },
+    "unified": {
+      "full": 0.19293288722843235,
+      "incremental": 0.010143974457560007
+    }
   },
-  "optimized_full": {
-    "seconds": [
-      8.183183036999253,
-      8.644314291999763,
-      8.652809647999675
-    ],
-    "median": 8.644314291999763,
-    "minimum": 8.183183036999253,
-    "maximum": 8.652809647999675,
-    "objects": [
-      20,
-      20,
-      20
-    ]
+  "hardware_validation": "pending; no S10/RK3588 available",
+  "stretch_target_full_ratio": 0.1,
+  "paired_ratios": {
+    "colcon": {
+      "full": [
+        0.20351901968161684,
+        0.21681558001727672,
+        0.21862466850402132
+      ],
+      "incremental": [
+        0.030982965591635384,
+        0.02244810744411045,
+        0.03183303485811412
+      ]
+    },
+    "unified": {
+      "full": [
+        0.19293288722843235,
+        0.17625842829509936,
+        0.20007196975117225
+      ],
+      "incremental": [
+        0.009938922268607547,
+        0.01027899042004437,
+        0.01592651094820393
+      ]
+    }
   },
-  "optimized_incremental": {
-    "seconds": [
-      0.2554242689984676,
-      0.24134595600116882,
-      0.24700054200002342
-    ],
-    "median": 0.24700054200002342,
-    "minimum": 0.24134595600116882,
-    "maximum": 0.2554242689984676,
-    "objects": [
-      1,
-      1,
-      1
-    ]
-  },
-  "full_comparison": {
-    "ratio": 0.17969426805458907,
-    "speedup": 5.565007781417999,
-    "reduction": 0.8203057319454109,
-    "target_seconds": 9.621135260000301,
-    "pass_target": true
-  },
-  "incremental_comparison": {
-    "ratio": 0.006779397982653705,
-    "speedup": 147.5057228619234,
-    "reduction": 0.9932206020173463,
-    "target_seconds": 3.6433993495000325,
-    "pass_target": true
+  "source_manifest": {
+    "local_commit": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+    "files": {
+      "CMakeLists.txt": "71bf682f5bb7ed5e72787f02a88c71cca85ca9027c048728300be946bc7edf0f",
+      "build_sdk.py": "27df0ce9fef253a3c39a3b4659b743d797ecea6ade784a668453ce6c66facae7",
+      "cmake/FastNormalize.cmake": "f5ddb4c1d0d92c3d8e26fa2b9e589a8a6a3797c6e9df4ebaffb4347983a15ffb",
+      "src/S10_sdk_deploy/CMakeLists.txt": "c81de770f774d920c8daf881088fffb5120a68d678ba106294c06497bec51995",
+      "src/S10_sdk_deploy/include/types/command_types.h": "a582e6b8b4c761efda07d8afaf8c98a56186e3ba38796288116ba24f44b06639",
+      "src/S10_sdk_deploy/include/types/common_types.h": "a5a358bcb33d630311d98ee58ee1b61ce63a1b2128c511b2d9aac9458797653b",
+      "src/S10_sdk_deploy/include/types/custom_types.h": "6616f8db00ef8ad98a7efb48fae9467ab34b5075498ed6892ce63e5e3a020fc3",
+      "src/S10_sdk_deploy/include/utils/basic_function.hpp": "b4889435dc26cfb094288533b1715e610cb7f45448f6149af99607b316f22b13",
+      "src/S10_sdk_deploy/include/utils/motion_state_access.h": "ffcf992156a727a55c3706dda58bdfbc5a735553a4eb4c50248695be53ed3811",
+      "src/S10_sdk_deploy/include/utils/motion_state_feedback.hpp": "36a0b4fb456220441010216c4f04615d2a57f06cb295f330f77ef15a5f4ba057",
+      "src/S10_sdk_deploy/include/utils/safe_controller.hpp": "d5bc603fc5cb4f8e4f3e9c8f0191edc6561916f5bffbd5b1b75265465153a7e2",
+      "src/S10_sdk_deploy/include/utils/scalar_functions.hpp": "d7993a1b846c93333ef662f036fe9c0b5bf744e6ba8e7aa16c090d3ebbbcf4af",
+      "src/S10_sdk_deploy/interface/CMakeLists.txt": "8105fd2c05acf973d50ff5b844b78ac4f4b2ee620c79a210dbf0fd3639fec972",
+      "src/S10_sdk_deploy/interface/implementations/dds_factory.cpp": "1a66092436ff9f28351c8e9b3d91fd74363b458b6b3a5fae05bbf0b70152a025",
+      "src/S10_sdk_deploy/interface/implementations/gamepad_factory.cpp": "8cc3f4a2477cc66b06efc90873a728f313337b9799d48acf6d0ad8975140caba",
+      "src/S10_sdk_deploy/interface/implementations/keyboard_factory.cpp": "1f963d7cd43f9f161e576266304d1d425f9144e87f9557deba397ca1099f3104",
+      "src/S10_sdk_deploy/interface/implementations/motion_state_access.cpp": "6845d0814ccf820feefd8d579901cb66a95b43672ccade39e4ab5f2a942aefe2",
+      "src/S10_sdk_deploy/interface/implementations/robot_factory.cpp": "fcb619a9f36d19260b72a19a2a1861345c300c0624d1dbc4177d27a5f9b351a7",
+      "src/S10_sdk_deploy/interface/implementations/ros_transport.cpp": "eccc54d404c3df7b7530842f2e19c535ee6588f701dc6ecab51d46c2d657f8f5",
+      "src/S10_sdk_deploy/interface/interface_factory.h": "c942a39118502849ea7db3e18a524a5500367c8be368c5de9942abdf4cb24219",
+      "src/S10_sdk_deploy/interface/network/heartbeat.hpp": "0d116c07ffa012d2f0832c5e9019cc9cea147d9e95f2f11fb5748c1afa99f736",
+      "src/S10_sdk_deploy/interface/network/multi_pkt_frame.hpp": "d9395caf692ef9ee326302c7acfa1c0219e72e01c8e1ef97eeb83738fe89c912",
+      "src/S10_sdk_deploy/interface/network/udp_server.hpp": "7e6b188c005f17e6132e8aa5b5e116eb2e10fdee5eeb7be9e3bb079e79c3f726",
+      "src/S10_sdk_deploy/interface/robot/hardware/dds_interface.hpp": "44fa59bc8a5970b12be60092cce31be25032b1a6a584e970fe278e4ab223c6f6",
+      "src/S10_sdk_deploy/interface/robot/hardware/s10_interface.hpp": "4696223ff83d8760693936af522af5f2c5975b10c6aa898440e84ca712f53094",
+      "src/S10_sdk_deploy/interface/robot/robot_interface.h": "db15b78c449c9df36026e863cc8f590ae6f9383bf55d17fec5681a172cd802cf",
+      "src/S10_sdk_deploy/interface/ros_transport.h": "c1e9ddb098d5d8cacff5b88a3ee55b62b5666a371415f840d524ea56059d0a04",
+      "src/S10_sdk_deploy/interface/user_command/dds_command_interface.hpp": "f122c7b7faaa263f6703669c35916b6e2b69c76a0377b9c479d113c26b45944e",
+      "src/S10_sdk_deploy/interface/user_command/gamepad_interface.hpp": "36c4fed63480664785cb9e3d904ead5d190ebbead7c276bac94bbc67e0b98219",
+      "src/S10_sdk_deploy/interface/user_command/gamepad_json.h": "fa03b3da9d585d0e54b56aa819298bdbfff0b75af6cb553fe7d6e39bf36ddce6",
+      "src/S10_sdk_deploy/interface/user_command/gamepad_json_parse.cpp": "31b88825a15d9684484511505c4f97fd56ab293ca12591cda344adba98777c0e",
+      "src/S10_sdk_deploy/interface/user_command/gamepad_json_response.cpp": "250ebce602c4bc11c8c0448bb9964c4644035df4323f7b0e9c7e07f01679026e",
+      "src/S10_sdk_deploy/interface/user_command/keyboard_interface.hpp": "cb2626b75dd0be590c062acb1dab7b50bd210cbb1dc180e9306ab78bc5b6032f",
+      "src/S10_sdk_deploy/interface/user_command/keyboard_interface_sim.hpp": "cfbbe83d0039875fa84cb3445c3db02c479842a86130e886748da25fabd674bd",
+      "src/S10_sdk_deploy/interface/user_command/user_command_interface.h": "d7509225a717bf1e2733fe5e96a66d13e521f4eef2a328992fbd0a3cf5df30f7",
+      "src/S10_sdk_deploy/main.cpp": "95da4c11d7955857c24d21257b9916aed66380b082bf209f36007011fa06e473",
+      "src/S10_sdk_deploy/run_policy/policy_factory.cpp": "f390223c3eeba5e21e59fba1eb0f5e6aec2b9c26f526d71991463e77bcaa693a",
+      "src/S10_sdk_deploy/run_policy/policy_factory.h": "59eb84d9a649e1555f033cc524fa1690af3d0bb6a5136285b3529417313d48ed",
+      "src/S10_sdk_deploy/run_policy/policy_gains.cpp": "a56ad59f126d881c9e4f0720f71ee7c92bd1c53fee58292c7e60e3080e82d6fe",
+      "src/S10_sdk_deploy/run_policy/policy_gains.h": "727666998700dd41811e94b45f0978cafeab13a7bf5cbf5d70cbade8d10d958b",
+      "src/S10_sdk_deploy/run_policy/policy_runner_base.hpp": "e1b1ba829fbebdf56d9e25d8b2454a347c60d1dc7294752c12fda5dd0893d3cf",
+      "src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp": "38c2ae2b8313a11ff06edeecd06ad58112da2ab54bc0a0537fffb1dd5701e953",
+      "src/S10_sdk_deploy/state_machine/application.cpp": "bce0cbbb25dc83ff47154d84cd94d537a75d22bda2f612842de6542af1a1927c",
+      "src/S10_sdk_deploy/state_machine/application.h": "080bbf7af0a41b7fda8ea2ab70a9760b9fc5b16dbd222cfbc86bb88f1ac0787f",
+      "src/S10_sdk_deploy/state_machine/parameters/control_parameters.h": "49b48092584e613b65bab66f7399df254ee9d43b2a92b35b1ebac299ff4457b0",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/control_states.cpp": "8a096ca1c71f04abd42a7d40a72d7a089e8e5e1566cdbd3e5d042588d13b9730",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/idle_state.hpp": "a197c11e6343d605ee41332e0ec4056b3a890f001a32d2e07b139f697889fef9",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/posture_states.cpp": "7e0757947b62200ba3fedfcce11a631217dcd227841cceb23a72848c04177368",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/qw_state_machine.hpp": "4f8447fccfbe9349e00e2e7dfefb4df8a6a2bf74508fe76a60253e26eabbf8d2",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/rl_control_state.hpp": "e5db5994c2fc3bf39f730aa242ce4d45baee904f39ee2b12672f2e519254d629",
+      "src/S10_sdk_deploy/state_machine/quadruped_wheel/state_factories.h": "3e52448e8d6d59fd87cf465974e9f13d2a2527d22f16d0dbecb941e8876f669d",
+      "src/S10_sdk_deploy/state_machine/state_base.h": "3cc0082d4b15abae00b52d6a5c9aa0530afe4ed0219773ebeafc919c683067bf",
+      "src/S10_sdk_deploy/state_machine/state_machine_base.h": "624bdda000df6e3ce0f183d5b164079a08409699564dfd476cb19c604f2306ae",
+      "src/drdds/CMakeLists.txt": "1fe98477e111380d2adbe6fde68cecc6733b6557e5bc56a4d640dad80d6d1407",
+      "src/drdds/cmake/ParallelMakeObjects.cmake": "0c07749e696017c1c212b45b7c686a24d7fd5d2aa406211886f66054f92e0fd9"
+    }
   }
 }

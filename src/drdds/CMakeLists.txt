@@ -19,7 +19,14 @@ if(POLICY CMP0148)
   cmake_policy(SET CMP0148 OLD)
 endif()
 
+# Discover the complete Python toolchain once. Later ROSIDL requests for a
+# subset can then reuse CMake's validated results within this configuration.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.18")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
+endif()
+
 find_package(ament_cmake REQUIRED)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/FastNormalize.cmake" OPTIONAL)
 find_package(rosidl_default_generators REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
@@ -31,10 +38,14 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.27")
   set(CMAKE_ADD_CUSTOM_COMMAND_DEPENDS_EXPLICIT_ONLY ON)
 endif()
 
-file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
+set(_drdds_glob_options)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.12")
+  list(APPEND _drdds_glob_options CONFIGURE_DEPENDS)
+endif()
+file(GLOB_RECURSE MSG_FILES ${_drdds_glob_options} RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
 list(TRANSFORM MSG_FILES PREPEND "msg/")
 
-file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
+file(GLOB_RECURSE SRV_FILES ${_drdds_glob_options} RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
 list(TRANSFORM SRV_FILES PREPEND "srv/")
 
 # Batch generated translation units to avoid repeatedly parsing the same headers.
@@ -49,7 +60,8 @@ endif()
 # begin immediately. Patch build-local CMake wrappers, retaining every original
 # command, output and dependency. No ROS installation files are modified.
 set(_drdds_pool_packages)
-if(CMAKE_GENERATOR MATCHES "Ninja" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.15")
+if(CMAKE_GENERATOR MATCHES "Ninja" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.15"
+    AND NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   set_property(GLOBAL APPEND PROPERTY JOB_POOLS s10_codegen=3)
   foreach(_package rosidl_generator_c rosidl_generator_cpp rosidl_generator_py
       rosidl_typesupport_c rosidl_typesupport_cpp rosidl_typesupport_fastrtps_c
@@ -91,6 +103,32 @@ if(EXISTS "${rosidl_generator_py_DIR}/custom_command.cmake")
   endif()
 endif()
 
+# Some ROS distributions ask FindPython and FindPython3 for the same complete
+# toolchain. Reuse the latter's public targets in a build-local generator
+# wrapper. Respect distinct interpreters and custom FindPython modules.
+set(_drdds_share_python TRUE)
+foreach(_module_dir IN LISTS CMAKE_MODULE_PATH)
+  if(EXISTS "${_module_dir}/FindPython.cmake")
+    set(_drdds_share_python FALSE)
+  endif()
+endforeach()
+if(Python3_FOUND AND NOT CMAKE_CROSSCOMPILING AND _drdds_share_python
+    AND (NOT DEFINED Python_EXECUTABLE OR Python_EXECUTABLE STREQUAL Python3_EXECUTABLE)
+    AND EXISTS "${rosidl_generator_py_DIR}/rosidl_generator_py_generate_interfaces.cmake")
+  file(READ "${rosidl_generator_py_DIR}/rosidl_generator_py_generate_interfaces.cmake" _drdds_py_text)
+  string(REPLACE "find_package(Python REQUIRED COMPONENTS Interpreter Development NumPy)"
+    "find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)" _drdds_py_shared "${_drdds_py_text}")
+  if(NOT _drdds_py_shared STREQUAL _drdds_py_text)
+    string(REPLACE "Python::" "Python3::" _drdds_py_shared "${_drdds_py_shared}")
+    string(REPLACE "\${Python_" "\${Python3_" _drdds_py_shared "${_drdds_py_shared}")
+    set(_drdds_shared_py_dir "${CMAKE_CURRENT_BINARY_DIR}/rosidl_py_shared_cmake")
+    file(COPY "${rosidl_generator_py_DIR}/" DESTINATION "${_drdds_shared_py_dir}")
+    file(WRITE "${_drdds_shared_py_dir}/rosidl_generator_py_generate_interfaces.cmake" "${_drdds_py_shared}")
+    set(rosidl_generator_py_DIR "${_drdds_shared_py_dir}")
+  endif()
+endif()
+
+
 rosidl_generate_interfaces(${PROJECT_NAME}
   ${MSG_FILES}
   ${SRV_FILES}
@@ -129,6 +167,9 @@ if(DRDDS_UNITY_BUILD AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
     PROPERTIES UNITY_BUILD_CODE_BEFORE_INCLUDE
     "#include \"${CMAKE_CURRENT_BINARY_DIR}/introspection_forward.hpp\"")
 endif()
+
+include(cmake/ParallelMakeObjects.cmake)
+drdds_parallel_make_objects()
 
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

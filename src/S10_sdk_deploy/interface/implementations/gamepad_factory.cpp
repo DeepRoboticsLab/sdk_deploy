@@ -5,6 +5,6 @@ using namespace interface;
 #include "udp_server.hpp"
 
 GamepadInterfaces CreateGamepadInterface(types::RobotName name) {
-    auto command = std::make_shared<GamepadInterface>(name);
-    return {command, std::make_shared<UdpServer>(command.get())};
+    auto command = std::shared_ptr<GamepadInterface>(new GamepadInterface(name));
+    return {command, std::shared_ptr<UdpServer>(new UdpServer(command))};
 }

@@ -17,6 +17,8 @@ import time
 parser = argparse.ArgumentParser()
 parser.add_argument('--jobs', type=int, default=8)
 parser.add_argument('--platform', choices=('arm', 'x86'), default='x86')
+parser.add_argument('--generator', choices=('Unix Makefiles','Ninja'), default='Unix Makefiles')
+parser.add_argument('--build-type', choices=('default','Release'), default='default')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent
 build = root / 'build/combined'
@@ -39,12 +41,13 @@ def run(command):
 profile_args = []
 if env.get('S10_CMAKE_PROFILE'):
     profile_args = ['--profiling-format=google-trace', '--profiling-output=' + env['S10_CMAKE_PROFILE']]
-configure_command = ['cmake', '-S', str(root), '-B', str(build), '-G', 'Ninja',
-     f'-DCMAKE_INSTALL_PREFIX={prefix}', '-DCMAKE_BUILD_TYPE=Release',
+configure_command = ['cmake', '-S', str(root), '-B', str(build), '-G', args.generator,
+     f'-DCMAKE_INSTALL_PREFIX={prefix}',
      '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', '-DBUILD_TESTING=OFF',
      f'-DBUILD_PLATFORM={args.platform}',
      f'-DPython_EXECUTABLE={sys.executable}', f'-DPython3_EXECUTABLE={sys.executable}'] + profile_args
-# Ninja tracks CMake input dependencies itself. Re-run configuration explicitly
+if args.build_type != 'default': configure_command.append('-DCMAKE_BUILD_TYPE='+args.build_type)
+# The selected build system tracks CMake input dependencies itself. Re-run configuration explicitly
 # only for a new build or changed invocation/toolchain; never cache compiled code.
 configuration = {'command': configure_command, 'environment': {key: env.get(key) for key in (
     'AMENT_PREFIX_PATH', 'CMAKE_PREFIX_PATH', 'PKG_CONFIG_PATH', 'CC', 'CXX',

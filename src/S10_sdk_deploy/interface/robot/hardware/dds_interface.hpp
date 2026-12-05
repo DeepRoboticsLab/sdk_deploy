@@ -133,11 +133,13 @@ public:
 
         joint_cmd_pub_ = s10_ros::Advertise<drdds::msg::JointsDataCmd>(node_, "/JOINTS_CMD", 10);
         joint_data_sub_ = s10_ros::Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", 10,
-                                    std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
+                                    [this](drdds::msg::JointsData::SharedPtr msg) { Handler(msg); },
+                                    s10_ros::SensorReliability());
         imu_data_sub_ = s10_ros::Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", 10,
-                                    std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
+                                    [this](drdds::msg::ImuData::SharedPtr msg) { HandlerIMU(msg); },
+                                    s10_ros::SensorReliability());
         health_data_sub_ = s10_ros::Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", 10,
-                                    std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
+                                    [this](drdds::msg::BatteryData::SharedPtr msg) { HandlerHealth(msg); });
         
         sleep(1);
 

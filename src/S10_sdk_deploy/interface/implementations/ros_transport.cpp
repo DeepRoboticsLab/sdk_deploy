@@ -7,12 +7,15 @@
 #include <rclcpp/utilities.hpp>
 #include <rclcpp/exceptions.hpp>
 #include <stdexcept>
+#include <cstdlib>
 
 namespace s10_ros {
 namespace {
-rcl_subscription_options_t SubscriptionOptions(size_t depth) {
+rcl_subscription_options_t SubscriptionOptions(size_t depth, Reliability reliability) {
   auto options = rcl_subscription_get_default_options();
-  options.qos = rclcpp::QoS(depth).get_rmw_qos_profile();
+  auto qos = rclcpp::QoS(depth);
+  if (reliability == Reliability::BestEffort) qos.best_effort();
+  options.qos = qos.get_rmw_qos_profile();
   return options;
 }
 rcl_publisher_options_t PublisherOptions(size_t depth) {
@@ -25,9 +28,9 @@ class FixedSubscription final : public rclcpp::SubscriptionBase {
  public:
   FixedSubscription(const Node &node, const std::string &topic, size_t depth,
       const rosidl_message_type_support_t &type,
-      Factory factory, Copy copy, Callback callback)
+      Factory factory, Copy copy, Callback callback, Reliability reliability)
     : SubscriptionBase(node->get_node_base_interface().get(), type, topic,
-                       SubscriptionOptions(depth)),
+                       SubscriptionOptions(depth, reliability)),
       factory_(factory), copy_(copy), callback_(std::move(callback)) {
     try {
       add_event_handler([this](rclcpp::QOSRequestedIncompatibleQoSInfo &info) {
@@ -79,23 +82,29 @@ class FixedPublisher final : public rclcpp::PublisherBase {
 }
 
 void Init() { rclcpp::init(0, nullptr); }
+Reliability SensorReliability() {
+  const char *value = std::getenv("S10_SENSOR_RELIABILITY");
+  if (!value || std::string(value) == "reliable") return Reliability::Reliable;
+  if (std::string(value) == "best_effort") return Reliability::BestEffort;
+  throw std::invalid_argument("S10_SENSOR_RELIABILITY must be reliable or best_effort");
+}
 void Shutdown() { rclcpp::shutdown(); }
 bool Ok() { return rclcpp::ok(); }
-Node CreateNode(const std::string &name) { return std::make_shared<rclcpp::Node>(name); }
+Node CreateNode(const std::string &name) { return Node(new rclcpp::Node(name)); }
 void Spin(const Node &node) { rclcpp::spin(node); }
 void SpinSome(const Node &node) { rclcpp::spin_some(node); }
 
 Subscription SubscribeErased(const Node &node, const std::string &topic,
     size_t depth, const rosidl_message_type_support_t &type,
-    Factory factory, Copy copy, Callback callback) {
-  auto result = std::make_shared<FixedSubscription>(node, topic, depth, type,
-                                                   factory, copy, std::move(callback));
+    Factory factory, Copy copy, Callback callback, Reliability reliability) {
+  auto result = std::shared_ptr<FixedSubscription>(new FixedSubscription(node, topic, depth, type,
+                                                   factory, copy, std::move(callback), reliability));
   node->get_node_topics_interface()->add_subscription(result, nullptr);
   return result;
 }
 std::shared_ptr<rclcpp::PublisherBase> AdvertiseErased(const Node &node,
     const std::string &topic, size_t depth, const rosidl_message_type_support_t &type) {
-  auto result = std::make_shared<FixedPublisher>(node, topic, depth, type);
+  auto result = std::shared_ptr<FixedPublisher>(new FixedPublisher(node, topic, depth, type));
   node->get_node_topics_interface()->add_publisher(result, nullptr);
   return result;
 }

@@ -19,6 +19,10 @@ using Message = std::shared_ptr<void>;
 using Callback = std::function<void(const Message &)>;
 using Factory = Message (*)();
 using Copy = Message (*)(const void *);
+enum class Reliability { Reliable, BestEffort };
+// Default preserves the original SDK QoS. Set S10_SENSOR_RELIABILITY to
+// best_effort only when the robot's JOINTS_DATA / IMU_DATA publishers require it.
+Reliability SensorReliability();
 
 void Init();
 void Shutdown();
@@ -29,7 +33,8 @@ void SpinSome(const Node &node);
 
 Subscription SubscribeErased(const Node &node, const std::string &topic,
     size_t depth, const rosidl_message_type_support_t &type,
-    Factory factory, Copy copy, Callback callback);
+    Factory factory, Copy copy, Callback callback,
+    Reliability reliability = Reliability::Reliable);
 std::shared_ptr<rclcpp::PublisherBase> AdvertiseErased(const Node &node,
     const std::string &topic, size_t depth,
     const rosidl_message_type_support_t &type);
@@ -38,14 +43,15 @@ void PublishErased(const std::shared_ptr<rclcpp::PublisherBase> &publisher,
 
 template<class T, class F>
 Subscription Subscribe(const Node &node, const std::string &topic,
-                       size_t depth, F callback) {
+                       size_t depth, F callback,
+                       Reliability reliability = Reliability::Reliable) {
   return SubscribeErased(node, topic, depth,
     *rosidl_typesupport_cpp::get_message_type_support_handle<T>(),
     []() -> Message { return std::make_shared<T>(); },
     [](const void *p) -> Message { return std::make_shared<T>(*static_cast<const T *>(p)); },
     [callback = std::move(callback)](const Message &p) {
       callback(std::static_pointer_cast<T>(p));
-    });
+    }, reliability);
 }
 
 template<class T> class Publisher {

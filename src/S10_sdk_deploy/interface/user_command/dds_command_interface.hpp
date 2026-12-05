@@ -120,12 +120,12 @@ public:
         // 订阅 /STEER 话题（轴指令），参考 basic_server 发出端
         steer_sub_ = s10_ros::Subscribe<drdds::msg::Steer>(node_,
             "/STEER", 10,
-            std::bind(&DdsCommandInterface::SteerCallback, this, std::placeholders::_1));
+            [this](drdds::msg::Steer::SharedPtr msg) { SteerCallback(msg); });
 
         // 订阅 /GAMEPAD_KEY 话题（按键），参考 basic_server 发出端
         key_sub_ = s10_ros::Subscribe<std_msgs::msg::String>(node_,
             "/GAMEPAD_KEY", 10,
-            std::bind(&DdsCommandInterface::KeyCallback, this, std::placeholders::_1));
+            [this](std_msgs::msg::String::SharedPtr msg) { KeyCallback(msg); });
 
         std::cout << "\n╔════════════════════════════════════════════════╗\n"
                   << "║              DDS COMMAND INTERFACE              ║\n"

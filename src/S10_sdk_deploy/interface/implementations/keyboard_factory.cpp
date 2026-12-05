@@ -4,5 +4,5 @@ using namespace interface;
 #include "keyboard_interface.hpp"
 
 std::shared_ptr<UserCommandInterface> CreateKeyboardInterface(types::RobotName name) {
-    return std::make_shared<KeyboardInterface>(name);
+    return std::shared_ptr<UserCommandInterface>(new KeyboardInterface(name));
 }

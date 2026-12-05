@@ -8,14 +8,15 @@ import subprocess
 import time
 import numpy as np
 import rclpy
-from rclpy.qos import ReliabilityPolicy, DurabilityPolicy
+from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
 from rosidl_parser.definition import BasicType, NamespacedType, AbstractNestedType, AbstractString
 from rosidl_runtime_py.utilities import get_message
 from drdds.msg import JointsData, JointsDataCmd, ImuData, BatteryData, Steer
 from std_msgs.msg import String
 from validation_build import ROOT, build_client
 
-OUT=ROOT/'evidence/validation_v2/transport';OUT.mkdir(parents=True,exist_ok=True)
+from validation_paths import OUT as EVIDENCE
+OUT=EVIDENCE/'transport';OUT.mkdir(parents=True,exist_ok=True)
 def value(t):
     if isinstance(t,BasicType):
         if t.typename in ('boolean','bool'):return True
@@ -31,7 +32,7 @@ def filled(cls):
 
 types={'joints':JointsData,'command':JointsDataCmd,'imu':ImuData,'battery':BatteryData,'steer':Steer,'key':String}
 reports={}
-for label in ('standard','fixed'):
+for label in ('standard','fixed','fixed-best-effort'):
     binary=build_client(ROOT/'transport_probe.cpp',OUT/label,
                         definitions=['-DSTANDARD_ROS'] if label=='standard' else [])
     rclpy.init();node=rclpy.create_node('transport_driver')
@@ -52,9 +53,12 @@ for label in ('standard','fixed'):
         received[name]+=1
     subs=[node.create_subscription(cls,'/probe/out/'+name,lambda msg,n=name:callback(n,msg),10)
           for name,cls in types.items()]
-    pubs={name:node.create_publisher(cls,'/probe/in/'+name,10) for name,cls in types.items()}
+    pubs={name:node.create_publisher(cls,'/probe/in/'+name,
+          QoSProfile(depth=10,reliability=ReliabilityPolicy.BEST_EFFORT)
+          if label=='fixed-best-effort' and name in ('joints','imu') else 10) for name,cls in types.items()}
     log=(OUT/f'{label}.log').open('w')
-    process=subprocess.Popen([str(binary)],stdout=log,stderr=subprocess.STDOUT)
+    process=subprocess.Popen([str(binary)],stdout=log,stderr=subprocess.STDOUT,
+       env=dict(os.environ,S10_SENSOR_RELIABILITY='best_effort' if label=='fixed-best-effort' else 'reliable'))
     try:
         deadline=time.monotonic()+10
         while time.monotonic()<deadline:
@@ -65,8 +69,9 @@ for label in ('standard','fixed'):
         for name in types:
             for info in node.get_subscriptions_info_by_topic('/probe/in/'+name):
                 q=info.qos_profile
-                assert q.reliability==ReliabilityPolicy.RELIABLE and q.durability==DurabilityPolicy.VOLATILE
-                qos.append({'type':name,'reliable':True,'volatile':True})
+                expected_qos=ReliabilityPolicy.BEST_EFFORT if label=='fixed-best-effort' and name in ('joints','imu') else ReliabilityPolicy.RELIABLE
+                assert q.reliability==expected_qos and q.durability==DurabilityPolicy.VOLATILE
+                qos.append({'type':name,'reliable':q.reliability==ReliabilityPolicy.RELIABLE,'volatile':True})
         # First validate every wire type without allowing KEEP_LAST queue
         # overflow in the Python test driver to hide a payload error.
         for batch in range(100):
@@ -106,5 +111,6 @@ for label in ('standard','fixed'):
         try:process.wait(timeout=5)
         except subprocess.TimeoutExpired:process.kill();process.wait()
         log.close();node.destroy_node();rclpy.shutdown()
+        assert process.returncode==0,process.returncode
 (OUT/'result.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
 print(json.dumps(reports,ensure_ascii=False,indent=2))

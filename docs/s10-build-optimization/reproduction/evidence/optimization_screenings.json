@@ -1,0 +1,380 @@
+[
+  {
+    "label": "support-unified-make-fixed",
+    "wall_seconds": 8.478820540000015,
+    "returncode": 1,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 32.275509,
+    "cpu_system_seconds": 6.153297
+  },
+  {
+    "label": "critical-order-profile",
+    "wall_seconds": 9.73597962400163,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 42.35468,
+    "cpu_system_seconds": 10.13127
+  },
+  {
+    "label": "transport-first-combined",
+    "wall_seconds": 10.298067618001369,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 42.440492,
+    "cpu_system_seconds": 7.8624279999999995
+  },
+  {
+    "label": "previous-current-combined",
+    "wall_seconds": 9.643656504998944,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 39.514136,
+    "cpu_system_seconds": 8.071034
+  },
+  {
+    "label": "unified-original-make",
+    "wall_seconds": 9.74928265699782,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 35.814013,
+    "cpu_system_seconds": 9.566334
+  },
+  {
+    "label": "peer-rosidl-make-fixed",
+    "wall_seconds": 10.684665897999366,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 39.854871,
+    "cpu_system_seconds": 10.691809
+  },
+  {
+    "label": "json-rotation-colcon",
+    "wall_seconds": 10.070785877000162,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 39.781625,
+    "cpu_system_seconds": 8.63413
+  },
+  {
+    "label": "python-discovery-colcon",
+    "wall_seconds": 10.702164244001324,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 36.545177,
+    "cpu_system_seconds": 5.713866
+  },
+  {
+    "label": "scalar-header-colcon",
+    "wall_seconds": 9.9777664989997,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 38.787702,
+    "cpu_system_seconds": 9.370738
+  },
+  {
+    "label": "sax-dispatch-make",
+    "wall_seconds": 11.061513029002526,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 40.166056,
+    "cpu_system_seconds": 11.809335
+  },
+  {
+    "label": "support-unified-make-ctor-fixed",
+    "wall_seconds": 9.801246573999379,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 41.622624,
+    "cpu_system_seconds": 9.997182
+  },
+  {
+    "label": "pch-make",
+    "wall_seconds": 14.065435787000752,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 38.064857,
+    "cpu_system_seconds": 8.061407
+  },
+  {
+    "label": "support-unified-make",
+    "wall_seconds": 9.903699730999506,
+    "returncode": 1,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 40.71811,
+    "cpu_system_seconds": 10.155585
+  },
+  {
+    "label": "thread-fix-build",
+    "wall_seconds": 5.952981327001908,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 10.074857,
+    "cpu_system_seconds": 1.989618
+  },
+  {
+    "label": "peer-objects-make",
+    "wall_seconds": 11.362576089999493,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 37.828516,
+    "cpu_system_seconds": 11.310152
+  },
+  {
+    "label": "batch-generators-make-fixed",
+    "wall_seconds": 13.436194679998152,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 37.658742,
+    "cpu_system_seconds": 11.764552
+  },
+  {
+    "label": "codegen-lanes-make",
+    "wall_seconds": 7.252101897000102,
+    "returncode": 1,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 22.89357,
+    "cpu_system_seconds": 6.234173
+  },
+  {
+    "label": "startup-factories-make",
+    "wall_seconds": 11.495422760999645,
+    "returncode": 2,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 40.957371,
+    "cpu_system_seconds": 11.161198
+  },
+  {
+    "label": "merged-states-combined",
+    "wall_seconds": 8.789200216000609,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 40.272939,
+    "cpu_system_seconds": 4.233616
+  },
+  {
+    "label": "startup-factories-make-fixed",
+    "wall_seconds": 11.26508668599854,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 38.341662,
+    "cpu_system_seconds": 10.335701
+  },
+  {
+    "label": "combined-hardened",
+    "wall_seconds": 9.406470199002797,
+    "returncode": 1,
+    "builder": "combined",
+    "cpu_user_seconds": 39.176688,
+    "cpu_system_seconds": 7.455035
+  },
+  {
+    "label": "validation-rebuild",
+    "wall_seconds": 3.2816385240003,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 7.178372,
+    "cpu_system_seconds": 1.2175259999999999
+  },
+  {
+    "label": "batch-generators-make",
+    "wall_seconds": 5.188878847999149,
+    "returncode": 2,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 22.341154,
+    "cpu_system_seconds": 1.290007
+  },
+  {
+    "label": "cxx-qos-colcon",
+    "wall_seconds": 10.288340434999554,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 39.474803,
+    "cpu_system_seconds": 9.939605
+  },
+  {
+    "label": "make-priority",
+    "wall_seconds": 9.282557532998908,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 39.774961,
+    "cpu_system_seconds": 9.489748
+  },
+  {
+    "label": "balanced-unity-combined",
+    "wall_seconds": 9.035731421001401,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 41.454472,
+    "cpu_system_seconds": 7.757074
+  },
+  {
+    "label": "codegen-lanes-make-fixed",
+    "wall_seconds": 9.794092418997025,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 44.573244,
+    "cpu_system_seconds": 9.976829
+  },
+  {
+    "label": "sax-text-vendor-make",
+    "wall_seconds": 12.125112574998639,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 42.280171,
+    "cpu_system_seconds": 12.021475
+  },
+  {
+    "label": "original-colcon",
+    "wall_seconds": 13.05271605300004,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 38.031697,
+    "cpu_system_seconds": 6.980542
+  },
+  {
+    "label": "peer-rosidl-make",
+    "wall_seconds": 3.447427056999004,
+    "returncode": 2,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 9.598034,
+    "cpu_system_seconds": 1.6630859999999998
+  },
+  {
+    "label": "make-profile-diagnostic",
+    "wall_seconds": 11.811289558998396,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 41.826721,
+    "cpu_system_seconds": 11.869195
+  },
+  {
+    "label": "sax-make",
+    "wall_seconds": 11.638148734000424,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 42.594293,
+    "cpu_system_seconds": 11.94019
+  },
+  {
+    "label": "batch-fork-make",
+    "wall_seconds": 11.78424276000078,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 38.396038,
+    "cpu_system_seconds": 11.260741
+  },
+  {
+    "label": "fast-normalize-make",
+    "wall_seconds": 12.042696464002802,
+    "returncode": 0,
+    "builder": "colcon",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 40.827545,
+    "cpu_system_seconds": 11.001659
+  },
+  {
+    "label": "state-factories-colcon-fixed",
+    "wall_seconds": 9.316548329003126,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 38.475408,
+    "cpu_system_seconds": 6.705227
+  },
+  {
+    "label": "critical-first-combined",
+    "wall_seconds": 10.042881682998996,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 44.977811,
+    "cpu_system_seconds": 7.964884
+  },
+  {
+    "label": "critical-order-unified-make",
+    "wall_seconds": 10.497323243002029,
+    "returncode": 0,
+    "builder": "combined",
+    "generator": "Unix Makefiles",
+    "build_type": "default",
+    "cpu_user_seconds": 38.59756,
+    "cpu_system_seconds": 9.530997
+  },
+  {
+    "label": "shared-python-colcon",
+    "wall_seconds": 10.006594484999368,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 40.678677,
+    "cpu_system_seconds": 10.06864
+  },
+  {
+    "label": "baseline-current",
+    "wall_seconds": 49.712033162002626,
+    "returncode": 0,
+    "builder": "colcon",
+    "cpu_user_seconds": 79.943344,
+    "cpu_system_seconds": 12.636254
+  },
+  {
+    "label": "staged-states-combined",
+    "wall_seconds": 10.798179453999182,
+    "returncode": 0,
+    "builder": "combined",
+    "cpu_user_seconds": 48.58084,
+    "cpu_system_seconds": 8.324182
+  },
+  {
+    "label": "state-factories-colcon",
+    "wall_seconds": 9.706342039000447,
+    "returncode": 1,
+    "builder": "colcon",
+    "cpu_user_seconds": 37.794453,
+    "cpu_system_seconds": 6.6171240000000004
+  }
+]

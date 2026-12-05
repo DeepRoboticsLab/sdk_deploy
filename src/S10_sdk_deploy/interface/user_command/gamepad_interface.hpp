@@ -156,8 +156,7 @@ public:
         int type = 0, command = 0;
         bool ret = false;
 
-        mHeartbeat_->isConntected_ = true;
-        mHeartbeat_->lastHeartbeatTime_ = std::chrono::steady_clock::now();
+        mHeartbeat_->ReceivedPacket();
 
         gamepad_json::Packet items;
         ret = gamepad_json::Parse(dataInfo.buffer, dataInfo.len, items);

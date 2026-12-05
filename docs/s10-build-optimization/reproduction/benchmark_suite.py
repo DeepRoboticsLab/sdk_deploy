@@ -13,6 +13,8 @@ p.add_argument('--optimized-builder',choices=['colcon','combined'],default='colc
 p.add_argument('--jobs',type=int,default=8)
 p.add_argument('--repeats',type=int,default=3)
 p.add_argument('--platform',default='x86',choices=['x86','arm'])
+p.add_argument('--generator', choices=['Ninja','Unix Makefiles'],default='Unix Makefiles')
+p.add_argument('--build-type', choices=['Release','default'],default='default')
 a=p.parse_args()
 script=Path(__file__).with_name('benchmark.py')
 baseline=a.baseline/'src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp'
@@ -27,28 +29,31 @@ def prewarm(ws):
             if f.is_file() and f.suffix in {'.h','.hpp','.cpp','.c','.msg','.srv','.txt','.cmake'}:
                 f.read_bytes()
 
-for i in range(1,a.repeats+1):
-    for name,ws in [('baseline',a.baseline),('optimized',a.optimized)]:
-        baseline.write_text(original)
-        optimized.write_text(opt_default)
-        prewarm(ws)
-        for phase in ('full','incremental'):
-            if phase=='incremental':
-                if name=='baseline':
-                    baseline.write_text(original.replace('Vec4f(80, 80, 80, 0.)','Vec4f(81, 81, 81, 0.)').replace('Vec4f(2, 2, 2, 0.8)','Vec4f(2.1, 2.1, 2.1, 0.8)'))
-                else:
-                    optimized.write_text(opt_default.replace('80.0f','81.0f').replace('2.0f','2.1f'))
-            label=f'{name}-{phase}-{i}'
-            cmd=[sys.executable,str(script),'--workspace',str(ws),'--output',str(a.output),
-                 '--label',label,'--jobs',str(a.jobs),'--platform',a.platform]
-            if name=='optimized': cmd += ['--builder',a.optimized_builder]
-            if phase=='full': cmd.append('--clean')
-            print('RUNNING',label,flush=True)
-            subprocess.run(cmd,check=True)
-            if i==1:
-                dst=a.output/'binaries';dst.mkdir(parents=True,exist_ok=True)
-                prefix = 'combined' if name=='optimized' and a.optimized_builder=='combined' else 's10_sdk_deploy'
-                shutil.copy2(ws/f'install/{prefix}/lib/s10_sdk_deploy/rl_deploy',dst/label)
-baseline.write_text(original)
-optimized.write_text(opt_default)
+try:
+    for i in range(1,a.repeats+1):
+        for name,ws in [('baseline',a.baseline),('optimized',a.optimized)]:
+            baseline.write_text(original)
+            optimized.write_text(opt_default)
+            prewarm(ws)
+            for phase in ('full','incremental'):
+                if phase=='incremental':
+                    if name=='baseline':
+                        baseline.write_text(original.replace('Vec4f(80, 80, 80, 0.)','Vec4f(81, 81, 81, 0.)').replace('Vec4f(2, 2, 2, 0.8)','Vec4f(2.1, 2.1, 2.1, 0.8)'))
+                    else:
+                        optimized.write_text(opt_default.replace('80.0f','81.0f').replace('2.0f','2.1f'))
+                label=f'{name}-{phase}-{i}'
+                cmd=[sys.executable,str(script),'--workspace',str(ws),'--output',str(a.output),
+                     '--label',label,'--jobs',str(a.jobs),'--platform',a.platform,
+                     '--generator',a.generator,'--build-type',a.build_type]
+                if name=='optimized': cmd += ['--builder',a.optimized_builder]
+                if phase=='full': cmd.append('--clean')
+                print('RUNNING',label,flush=True)
+                subprocess.run(cmd,check=True)
+                if i==1:
+                    dst=a.output/'binaries';dst.mkdir(parents=True,exist_ok=True)
+                    prefix = 'combined' if name=='optimized' and a.optimized_builder=='combined' else 's10_sdk_deploy'
+                    shutil.copy2(ws/f'install/{prefix}/lib/s10_sdk_deploy/rl_deploy',dst/label)
+finally:
+    baseline.write_text(original)
+    optimized.write_text(opt_default)
 print('All benchmark pairs finished; source gains restored to defaults.',flush=True)

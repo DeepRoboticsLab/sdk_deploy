@@ -12,11 +12,7 @@
 
 #include "state_base.h"
 #include "state_machine_base.h"
-#include "quadruped_wheel/idle_state.hpp"
-#include "quadruped_wheel/standup_state.hpp"
-#include "quadruped_wheel/joint_damping_state.hpp"
-#include "quadruped_wheel/rl_control_state.hpp"
-#include "quadruped_wheel/liedown_state.hpp"
+#include "quadruped_wheel/state_factories.h"
 #include "interface_factory.h"
 
 namespace qw{
@@ -77,11 +73,11 @@ public:
         sc_ptr_->SetRobotDataSource(ri_ptr_);
         sc_ptr_->SetUserCommandDataSource(uc_ptr_);
 
-        idle_controller_ = std::make_shared<IdleState>(robot_name_, "idle_state", data_ptr);
-        standup_controller_ = std::make_shared<StandUpState>(robot_name_, "standup_state", data_ptr);
-        rl_controller_ = std::make_shared<RLControlState>(robot_name_, "rl_control", data_ptr);
-        joint_damping_controller_ = std::make_shared<JointDampingState>(robot_name_, "joint_damping", data_ptr);
-        liedown_controller_ = std::make_shared<LieDownState>(robot_name_, "liedown_state", data_ptr);
+        idle_controller_ = CreateIdleState(robot_name_, data_ptr);
+        standup_controller_ = CreateStandUpState(robot_name_, data_ptr);
+        rl_controller_ = CreateRLControlState(robot_name_, data_ptr);
+        joint_damping_controller_ = CreateJointDampingState(robot_name_, data_ptr);
+        liedown_controller_ = CreateLieDownState(robot_name_, data_ptr);
 
         current_controller_ = idle_controller_;
         current_state_name_ = kIdle;

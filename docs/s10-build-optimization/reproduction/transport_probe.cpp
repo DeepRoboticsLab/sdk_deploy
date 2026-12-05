@@ -26,7 +26,8 @@ template<class T> void Echo(s10_ros::Node node, const std::string &name) {
   subscriptions.push_back(node->create_subscription<T>("/probe/in/"+name,10,callback));
 #else
   auto pub=s10_ros::Advertise<T>(node,"/probe/out/"+name,10);
-  subscriptions.push_back(s10_ros::Subscribe<T>(node,"/probe/in/"+name,10,callback));
+  subscriptions.push_back(s10_ros::Subscribe<T>(node,"/probe/in/"+name,10,callback,
+    (name=="joints" || name=="imu") ? s10_ros::SensorReliability() : s10_ros::Reliability::Reliable));
 #endif
   flush.push_back([queue,pub]() {for (auto &m:*queue) pub->publish(*m);queue->clear();});
 }

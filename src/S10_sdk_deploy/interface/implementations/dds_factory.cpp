@@ -4,7 +4,7 @@ using namespace interface;
 #include "dds_command_interface.hpp"
 
 std::shared_ptr<UserCommandInterface> CreateDdsCommandInterface(types::RobotName name) {
-    return std::make_shared<DdsCommandInterface>(name);
+    return std::shared_ptr<UserCommandInterface>(new DdsCommandInterface(name));
 }
 
 void SetDdsCommandNode(const std::shared_ptr<UserCommandInterface>& command,

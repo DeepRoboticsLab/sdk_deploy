@@ -3,5 +3,5 @@
 
 std::shared_ptr<PolicyRunnerBase> CreateS10Policy(
     const std::string& name, const std::string& path) {
-    return std::make_shared<S10PolicyRunner>(name, path);
+    return std::shared_ptr<PolicyRunnerBase>(new S10PolicyRunner(name, path));
 }
