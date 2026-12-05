@@ -1,0 +1,24 @@
+{
+  "default": {
+    "steps": 400,
+    "joints": 16,
+    "compared_outputs": 32000,
+    "max_absolute_difference": 0.0,
+    "all_finite": true,
+    "expected_kp": 80,
+    "expected_kd": 2,
+    "installed_matches_build": true,
+    "binary_sha256": "01f42f386df9e11e9d9f77c5987163c2e244e4a4b07a39109c3520f83755485f"
+  },
+  "modified": {
+    "steps": 400,
+    "joints": 16,
+    "compared_outputs": 32000,
+    "max_absolute_difference": 0.0,
+    "all_finite": true,
+    "expected_kp": 81,
+    "expected_kd": 2.1,
+    "installed_matches_build": true,
+    "binary_sha256": "fd32ca7787899cd9fa71c37f4c9e0a53cf15dc69cbfb87ca1962c8e3f479ca15"
+  }
+}

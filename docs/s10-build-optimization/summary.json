@@ -1,17 +1,46 @@
 {
-  "date": "2026-12-06",
-  "environment": "Intel Xeon Platinum 8573C",
-  "baseline_commit": "aebe93a7db39ecfec01af40ba269b8456b733d94",
-  "measurements": {
+  "version": "v6",
+  "date_Asia_Shanghai": "2026-12-06",
+  "primary_builder": "colcon + Unix Makefiles",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 9,
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "jobs": 8,
+    "versions": {
+      "c++": "c++ (conda-forge gcc 15.3.0-7) 15.3.0",
+      "cc": "cc (conda-forge gcc 15.3.0-7) 15.3.0",
+      "cmake": "cmake version 3.28.4",
+      "make": "GNU Make 4.4.1",
+      "python": "Python 3.11.18"
+    },
+    "ros_distro": "humble",
+    "baseline_commit": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+    "previous_commit": "792611194b41df21f84203609839bac2b3f1a213",
+    "rapidjson_commit": "297637bc0a0f00dc504dbc1a47ebdaa577f8ae19"
+  },
+  "benchmarks": {
     "baseline_full": {
       "seconds": [
-        95.62766766100003,
-        76.16574885,
-        90.77044643299996
+        47.76536540400002,
+        50.88466986399999,
+        50.242115474000116
       ],
-      "median": 90.77044643299996,
-      "minimum": 76.16574885,
-      "maximum": 95.62766766100003,
+      "median": 50.242115474000116,
+      "minimum": 47.76536540400002,
+      "maximum": 50.88466986399999,
       "objects": [
         177,
         177,
@@ -20,13 +49,13 @@
     },
     "baseline_incremental": {
       "seconds": [
-        67.53941773800011,
-        68.45241701300006,
-        57.268288665
+        37.70998777099999,
+        38.13048242399998,
+        36.51557845599996
       ],
-      "median": 67.53941773800011,
-      "minimum": 57.268288665,
-      "maximum": 68.45241701300006,
+      "median": 37.70998777099999,
+      "minimum": 36.51557845599996,
+      "maximum": 38.13048242399998,
       "objects": [
         1,
         1,
@@ -35,13 +64,13 @@
     },
     "colcon_full": {
       "seconds": [
-        18.37287802700007,
-        21.95474068500016,
-        20.7321998540001
+        9.529552277999983,
+        9.873396985999989,
+        9.641945007000004
       ],
-      "median": 20.7321998540001,
-      "minimum": 18.37287802700007,
-      "maximum": 21.95474068500016,
+      "median": 9.641945007000004,
+      "minimum": 9.529552277999983,
+      "maximum": 9.873396985999989,
       "objects": [
         24,
         24,
@@ -50,13 +79,13 @@
     },
     "colcon_incremental": {
       "seconds": [
-        1.540175513999884,
-        1.54246432500031,
-        1.6525471210002252
+        0.8122319500000685,
+        1.0010271679999505,
+        0.9745407340001293
       ],
-      "median": 1.54246432500031,
-      "minimum": 1.540175513999884,
-      "maximum": 1.6525471210002252,
+      "median": 0.9745407340001293,
+      "minimum": 0.8122319500000685,
+      "maximum": 1.0010271679999505,
       "objects": [
         1,
         1,
@@ -65,13 +94,13 @@
     },
     "unified_full": {
       "seconds": [
-        16.97591277300012,
-        19.705662415000006,
-        17.377569888999915
+        8.138804073000074,
+        9.591704046000018,
+        9.14768878100017
       ],
-      "median": 17.377569888999915,
-      "minimum": 16.97591277300012,
-      "maximum": 19.705662415000006,
+      "median": 9.14768878100017,
+      "minimum": 8.138804073000074,
+      "maximum": 9.591704046000018,
       "objects": [
         24,
         24,
@@ -80,13 +109,13 @@
     },
     "unified_incremental": {
       "seconds": [
-        0.5813336119999803,
-        0.6775570239997251,
-        0.6077450409998164
+        0.35129963399992903,
+        0.48353967099990314,
+        0.346858402999942
       ],
-      "median": 0.6077450409998164,
-      "minimum": 0.5813336119999803,
-      "maximum": 0.6775570239997251,
+      "median": 0.35129963399992903,
+      "minimum": 0.346858402999942,
+      "maximum": 0.48353967099990314,
       "objects": [
         1,
         1,
@@ -94,77 +123,159 @@
       ]
     },
     "colcon_full_comparison": {
-      "ratio_of_medians": 0.22840253263823132,
-      "speedup": 4.378235164247974,
+      "ratio_of_medians": 0.191909614394912,
+      "speedup": 5.210786354571053,
       "paired_ratios": [
-        0.1921293123255071,
-        0.28824952181902114,
-        0.22840253263823132
+        0.19950757619875653,
+        0.19403480483196067,
+        0.191909614394912
       ],
-      "worst_paired_ratio": 0.28824952181902114,
-      "target_seconds": 18.154089286599994,
-      "median_pass": false,
-      "every_pair_pass": false
+      "worst_paired_ratio": 0.19950757619875653,
+      "target_seconds": 10.048423094800023,
+      "median_pass": true,
+      "every_pair_pass": true
     },
     "colcon_incremental_comparison": {
-      "ratio_of_medians": 0.022837986714422977,
-      "speedup": 43.78669680933239,
+      "ratio_of_medians": 0.025843040308530088,
+      "speedup": 38.69513757133007,
       "paired_ratios": [
-        0.022804098193066384,
-        0.022533380007712142,
-        0.028856233694480787
+        0.021538907806931115,
+        0.026252675139769196,
+        0.026688355359738257
       ],
-      "worst_paired_ratio": 0.028856233694480787,
-      "target_seconds": 6.753941773800012,
+      "worst_paired_ratio": 0.026688355359738257,
+      "target_seconds": 3.770998777099999,
       "median_pass": true,
       "every_pair_pass": true
     },
     "unified_full_comparison": {
-      "ratio_of_medians": 0.191445239853775,
-      "speedup": 5.223425773154743,
+      "ratio_of_medians": 0.1820721260380452,
+      "speedup": 5.4923289015202865,
       "paired_ratios": [
-        0.17752093288711912,
-        0.2587207860820501,
-        0.191445239853775
+        0.17039132861566061,
+        0.1884988950824653,
+        0.1820721260380452
       ],
-      "worst_paired_ratio": 0.2587207860820501,
-      "target_seconds": 18.154089286599994,
+      "worst_paired_ratio": 0.1884988950824653,
+      "target_seconds": 10.048423094800023,
       "median_pass": true,
-      "every_pair_pass": false
+      "every_pair_pass": true
     },
     "unified_incremental_comparison": {
-      "ratio_of_medians": 0.008998375487295283,
-      "speedup": 111.13117044425297,
+      "ratio_of_medians": 0.009315824659855447,
+      "speedup": 107.34422732420953,
       "paired_ratios": [
-        0.008607323418971394,
-        0.009898219136236602,
-        0.010612243794378388
+        0.009315824659855447,
+        0.01268118419334645,
+        0.009498915741342963
       ],
-      "worst_paired_ratio": 0.010612243794378388,
-      "target_seconds": 6.753941773800012,
+      "worst_paired_ratio": 0.01268118419334645,
+      "target_seconds": 3.770998777099999,
       "median_pass": true,
       "every_pair_pass": true
     }
   },
-  "v4_v5_comparison": {
-    "v4": [
-      26.01853896900002,
-      21.925765976000093,
-      23.04589445900001
-    ],
-    "v5": [
-      21.188471234999724,
-      19.123422706999918,
-      19.25687613700029
-    ],
-    "medians": {
-      "v4": 23.04589445900001,
-      "v5": 19.25687613700029
-    },
-    "ratio_v5_v4": 0.8355881422289508
-  },
-  "full_bounty_complete": false,
+  "cloud_timing_targets_pass_all_three_pairs": true,
   "full_15_percent_achieved": false,
   "full_10_percent_achieved": false,
-  "target_hardware_tested": false
+  "hardware_validated": false,
+  "officially_accepted": false,
+  "runtime": {
+    "keyboard": {
+      "input": "keyboard",
+      "sensor_reliability": "reliable",
+      "udp_response_count": 0,
+      "command_messages": 3580,
+      "gain_match_messages": 249,
+      "sent_stand": true,
+      "sent_rl": true,
+      "sent_damping": true,
+      "finite_qpos": true,
+      "physics_steps": 21468,
+      "exit_code": 0,
+      "entered_rl": true,
+      "entered_damping": true,
+      "expected_kp": 80.0,
+      "expected_kd": 2.0,
+      "base_height_min": 0.08179274932104282,
+      "base_height_max": 0.425617754671106
+    },
+    "dds": {
+      "input": "dds",
+      "sensor_reliability": "reliable",
+      "udp_response_count": 0,
+      "command_messages": 3586,
+      "gain_match_messages": 250,
+      "sent_stand": true,
+      "sent_rl": true,
+      "sent_damping": true,
+      "finite_qpos": true,
+      "physics_steps": 21613,
+      "exit_code": 0,
+      "entered_rl": true,
+      "entered_damping": true,
+      "expected_kp": 80.0,
+      "expected_kd": 2.0,
+      "base_height_min": 0.08179274932104282,
+      "base_height_max": 0.4256562784577952
+    },
+    "gamepad": {
+      "input": "gamepad",
+      "sensor_reliability": "reliable",
+      "udp_response_count": 51,
+      "command_messages": 3586,
+      "gain_match_messages": 250,
+      "sent_stand": true,
+      "sent_rl": true,
+      "sent_damping": true,
+      "finite_qpos": true,
+      "physics_steps": 21673,
+      "exit_code": 0,
+      "entered_rl": true,
+      "entered_damping": true,
+      "expected_kp": 80.0,
+      "expected_kd": 2.0,
+      "base_height_min": 0.08179274932104282,
+      "base_height_max": 0.4256480352049215
+    },
+    "modified": {
+      "input": "keyboard",
+      "sensor_reliability": "reliable",
+      "udp_response_count": 0,
+      "command_messages": 3581,
+      "gain_match_messages": 250,
+      "sent_stand": true,
+      "sent_rl": true,
+      "sent_damping": true,
+      "finite_qpos": true,
+      "physics_steps": 21798,
+      "exit_code": 0,
+      "entered_rl": true,
+      "entered_damping": true,
+      "expected_kp": 81.0,
+      "expected_kd": 2.1,
+      "base_height_min": 0.08179274932104282,
+      "base_height_max": 0.4257445337025024
+    },
+    "best-effort": {
+      "input": "keyboard",
+      "sensor_reliability": "best_effort",
+      "udp_response_count": 0,
+      "command_messages": 3581,
+      "gain_match_messages": 250,
+      "sent_stand": true,
+      "sent_rl": true,
+      "sent_damping": true,
+      "finite_qpos": true,
+      "physics_steps": 21682,
+      "exit_code": 0,
+      "entered_rl": true,
+      "entered_damping": true,
+      "expected_kp": 80.0,
+      "expected_kd": 2.0,
+      "base_height_min": 0.08179274932104282,
+      "base_height_max": 0.4256527799760729
+    }
+  },
+  "source_change": "private gamepad parser replaced with pinned RapidJSON; strict compatibility adapter"
 }

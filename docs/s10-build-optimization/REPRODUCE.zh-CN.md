@@ -111,7 +111,7 @@ S10_RETEST_JOBS=8 S10_RETEST_OUTPUT=rk3588_results bash hardware_retest.sh
 
 CMake 低于 3.16 时不能使用统一入口；原 colcon 入口会回退部分 Unity/OBJECT 优化，其性能需单独测量。不要将不同 CMake/GCC/Make、并发、缓存或优化级别的成绩混为一组。
 
-本轮正式数据在 `evidence/make_final_v5`，功能记录在 `evidence/validation_v5` 与 `evidence/validation_colcon_v5`，同机版本对照在 `evidence/version_comparison_v5`。`make_final_v4/validation_v4` 是旧 EPYC 主机记录，更早资料也仅作历史用途。
+v6 正式数据在 `evidence/make_final_v6`，功能记录在 `evidence/validation_v6`，环境和诊断在 `evidence/v6`。v5 的计时、功能和版本对照记录作为历史保留。`make_final_v4/validation_v4` 是旧 EPYC 主机记录，更早资料也仅作历史用途。
 
 
 ## v5 云端环境恢复记录
@@ -130,3 +130,17 @@ python -m pip install --no-build-isolation mujoco==4.1.0 glfw==2.11.0 PyOpenGL==
 生成依赖回归现在覆盖新增嵌套消息及服务，以及 C/C++ 生成头同时丢失后的恢复。若需复测原 colcon 入口，先完成一次 colcon 构建，然后设置 `S10_VALIDATION_BUILDER=colcon` 并重新运行生成内容、编译选项及 `regeneration_validation.py`；后者最后恢复原始消息集并干净重建。
 
 `compare_versions.py` 提供已发布 v4 与本轮候选三轮交替比较，用于判断改动净收益；它不产生悬赏原版 A。准备 v4 与候选工作区后通过 `--previous`、`--candidate`、`--output` 指定目录。`compare_json.py` 是未保留的单文件容器试验，需先构建候选并用 `--workspace` 指定，不能把其结果当全量成绩。
+
+## v6 私有解析器复测
+
+本轮只新增固定版本 RapidJSON 私有解析适配，构建入口与编译选项保持原条件。以已发布 v5 的 nlohmann 适配器作为原始字节对照：
+
+```bash
+git -C sdk_candidate worktree add --detach ../sdk_previous 792611194b41df21f84203609839bac2b3f1a213
+export S10_PREVIOUS_WORKSPACE="$PWD/sdk_previous"
+python3 json_parser_differential.py
+```
+
+脚本使用长度指定的原始字节输入，保存十六进制用例、双方输出与差异，覆盖 UTF-8/BOM/NUL、重复键、数值边界、深层嵌套和随机畸形输入。标准错误日志另存，协议行为比较不要求两种解析器的诊断文案相同。`gamepad_differential.py` 继续使用原始 SDK 进行完整接口对照。
+
+v6 主验证入口是 colcon；设 `S10_VALIDATION_BUILDER=colcon`，从 `install/s10_sdk_deploy/lib/s10_sdk_deploy/rl_deploy` 运行主程序，再按上文执行所有功能检查。`compiler_timing.py` 仅用于诊断，不得加入正式计时命令。v6 环境恢复到 EPYC 后重新生成 A/B，不能与 v5 Xeon 秒数混用。

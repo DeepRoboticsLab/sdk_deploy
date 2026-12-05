@@ -1,0 +1,13 @@
+{
+  "message_types": 22,
+  "service_types": 1,
+  "metadata_equal": true,
+  "checks": [
+    "nested members",
+    "field names/types",
+    "offsets/sizes",
+    "array accessors",
+    "init/fini",
+    "service request/response"
+  ]
+}
