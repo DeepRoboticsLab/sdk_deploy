@@ -1,0 +1,8 @@
+{
+  "add_message": true,
+  "modify_message": true,
+  "deleted_header_recovered": true,
+  "remove_message_from_generation": true,
+  "same_second_same_size_install_repaired": true,
+  "destdir_strip_preserves_live_install": true
+}

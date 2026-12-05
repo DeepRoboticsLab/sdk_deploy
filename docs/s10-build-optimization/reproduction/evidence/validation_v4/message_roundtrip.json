@@ -1,0 +1,112 @@
+[
+  {
+    "type": "drdds/msg/BatteryData",
+    "serialized_bytes": 240,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/BatteryDataValue",
+    "serialized_bytes": 76,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/GamepadData",
+    "serialized_bytes": 40,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/ImuData",
+    "serialized_bytes": 56,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/ImuDataValue",
+    "serialized_bytes": 40,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointCmdValue",
+    "serialized_bytes": 36,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointData",
+    "serialized_bytes": 32,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointDataCmd",
+    "serialized_bytes": 32,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointValue",
+    "serialized_bytes": 36,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointsData",
+    "serialized_bytes": 468,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointsDataCmd",
+    "serialized_bytes": 468,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointsDataCmdValue",
+    "serialized_bytes": 452,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/JointsDataValue",
+    "serialized_bytes": 452,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/MetaType",
+    "serialized_bytes": 20,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/RobotStatus",
+    "serialized_bytes": 372,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/StdMsgFloat32",
+    "serialized_bytes": 8,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/StdMsgInt32",
+    "serialized_bytes": 8,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/StdStatus",
+    "serialized_bytes": 12,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/Steer",
+    "serialized_bytes": 44,
+    "equal": true
+  },
+  {
+    "type": "drdds/msg/SteerValue",
+    "serialized_bytes": 28,
+    "equal": true
+  },
+  {
+    "type": "drdds/srv/StdSrvInt32/Request",
+    "serialized_bytes": 8,
+    "equal": true
+  },
+  {
+    "type": "drdds/srv/StdSrvInt32/Response",
+    "serialized_bytes": 8,
+    "equal": true
+  }
+]

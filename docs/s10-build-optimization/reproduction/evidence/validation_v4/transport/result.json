@@ -1,0 +1,170 @@
+{
+  "standard": {
+    "functional_sent_per_type": 100,
+    "functional_received": {
+      "joints": 100,
+      "command": 100,
+      "imu": 100,
+      "battery": 100,
+      "steer": 100,
+      "key": 100
+    },
+    "command_rate_hz": 200,
+    "command_sent": 800,
+    "command_received": 800,
+    "command_missing": 0,
+    "elapsed_seconds": 4.160017743000935,
+    "payload_mismatches": 0,
+    "retained_shared_ptr_echo": true,
+    "qos": [
+      {
+        "type": "joints",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "command",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "imu",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "battery",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "steer",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "key",
+        "reliable": true,
+        "volatile": true
+      }
+    ],
+    "roundtrip_ms": {
+      "median": 0.7213155004137661,
+      "p95": 2.6750040478873416,
+      "p99": 4.65596907051804,
+      "max": 47.234057001332985
+    }
+  },
+  "fixed": {
+    "functional_sent_per_type": 100,
+    "functional_received": {
+      "joints": 100,
+      "command": 100,
+      "imu": 100,
+      "battery": 100,
+      "steer": 100,
+      "key": 100
+    },
+    "command_rate_hz": 200,
+    "command_sent": 800,
+    "command_received": 800,
+    "command_missing": 0,
+    "elapsed_seconds": 4.1517665940009465,
+    "payload_mismatches": 0,
+    "retained_shared_ptr_echo": true,
+    "qos": [
+      {
+        "type": "joints",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "command",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "imu",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "battery",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "steer",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "key",
+        "reliable": true,
+        "volatile": true
+      }
+    ],
+    "roundtrip_ms": {
+      "median": 0.7561450001958292,
+      "p95": 2.337413399618526,
+      "p99": 4.083671218722877,
+      "max": 42.52140700191376
+    }
+  },
+  "fixed-best-effort": {
+    "functional_sent_per_type": 100,
+    "functional_received": {
+      "joints": 100,
+      "command": 100,
+      "imu": 100,
+      "battery": 100,
+      "steer": 100,
+      "key": 100
+    },
+    "command_rate_hz": 200,
+    "command_sent": 800,
+    "command_received": 800,
+    "command_missing": 0,
+    "elapsed_seconds": 4.112282400001277,
+    "payload_mismatches": 0,
+    "retained_shared_ptr_echo": true,
+    "qos": [
+      {
+        "type": "joints",
+        "reliable": false,
+        "volatile": true
+      },
+      {
+        "type": "command",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "imu",
+        "reliable": false,
+        "volatile": true
+      },
+      {
+        "type": "battery",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "steer",
+        "reliable": true,
+        "volatile": true
+      },
+      {
+        "type": "key",
+        "reliable": true,
+        "volatile": true
+      }
+    ],
+    "roundtrip_ms": {
+      "median": 0.7046200007607695,
+      "p95": 1.9906427001842493,
+      "p99": 5.952488830007489,
+      "max": 13.302185998327332
+    }
+  }
+}

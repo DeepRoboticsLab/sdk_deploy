@@ -1,0 +1,28 @@
+{
+  "default": {
+    "files": [
+      "evidence/probes/baseline-default.csv",
+      "evidence/validation_v4/baseline-policy/baseline-default.csv",
+      "evidence/validation_v4/policy/default.csv"
+    ],
+    "sha256": [
+      "ab1c8660ade682f3b813fa74f1aadd796f6e3c4fba00bf8d1379dce054ce1a15",
+      "ab1c8660ade682f3b813fa74f1aadd796f6e3c4fba00bf8d1379dce054ce1a15",
+      "ab1c8660ade682f3b813fa74f1aadd796f6e3c4fba00bf8d1379dce054ce1a15"
+    ],
+    "byte_equal": true
+  },
+  "modified": {
+    "files": [
+      "evidence/probes/baseline-modified.csv",
+      "evidence/validation_v4/baseline-policy/baseline-modified.csv",
+      "evidence/validation_v4/policy/modified.csv"
+    ],
+    "sha256": [
+      "aab353a8841f9ba56a227a35fc9177f72a19fb40f26634214fb0b3e09130d604",
+      "aab353a8841f9ba56a227a35fc9177f72a19fb40f26634214fb0b3e09130d604",
+      "aab353a8841f9ba56a227a35fc9177f72a19fb40f26634214fb0b3e09130d604"
+    ],
+    "byte_equal": true
+  }
+}

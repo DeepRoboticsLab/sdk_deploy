@@ -25,7 +25,7 @@
 #include <thread>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "gamepad_interface.hpp"
 #include "multi_pkt_frame.hpp"
 #include "thread_pool.hpp"
@@ -39,7 +39,12 @@ class GamepadInterface;
 
 class UdpServer {
 public:
-    UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
+    // Retain the owning raw-pointer constructor for existing callers. Factory
+    // users share ownership with the state machine and must not own it twice.
+    explicit UdpServer(GamepadInterface* gp)
+        : UdpServer(std::shared_ptr<GamepadInterface>(gp)) {}
+    explicit UdpServer(std::shared_ptr<GamepadInterface> gp)
+        : mGamepadInterface_(std::move(gp)) {
         mThreadPool_ = std::make_unique<ThreadPool>(10);
         mPktFrame_ = std::make_unique<MultiPktFrame>();
 
@@ -58,6 +63,10 @@ public:
         if (mServerThread_.joinable()) {
             mServerThread_.join();
         }
+
+        // Finish queued callbacks before closing their socket or releasing the
+        // gamepad they access. Member destruction would release it too early.
+        mThreadPool_.reset();
 
         if (mFd >= 0) {
             std::cout << "Closing UDP socket..." << std::endl;
@@ -124,8 +133,8 @@ private:
                 }
 
                 // 单包：直接处理
-                if (frameInfo.frameLen + kHeaderSize == recvLen) {
-                    dataHandle(mFd, data, frameInfo.frameLen + kHeaderSize, client_addr);
+                if (frameInfo.frameLen + types::kHeaderSize == recvLen) {
+                    dataHandle(mFd, data, frameInfo.frameLen + types::kHeaderSize, client_addr);
                     continue;
                 }
 
@@ -150,8 +159,8 @@ private:
             if (message) {
                 dataHandle(socket,
                            std::shared_ptr<std::vector<char>>(new std::vector<char>(
-                               message.get(), message.get() + frameInfo.frameLen + kHeaderSize)),
-                           frameInfo.frameLen + kHeaderSize, clientAddr);
+                               message.get(), message.get() + frameInfo.frameLen + types::kHeaderSize)),
+                           frameInfo.frameLen + types::kHeaderSize, clientAddr);
             }
             mPktFrame_->clearFrameBuffer(frameInfo.frameId);
         }
@@ -173,7 +182,7 @@ private:
                 dataInfo.port = port;
                 dataInfo.fromType = from_type;
                 dataInfo.buffer = data->data();
-                dataInfo.len = dataLen - kHeaderSize;  // body 长度
+                dataInfo.len = dataLen - types::kHeaderSize;  // body 长度
 
                 ret = mGamepadInterface_->ParseData(dataInfo, res);
             } else {
@@ -223,5 +232,5 @@ private:
 
     std::unique_ptr<ThreadPool> mThreadPool_;
     std::unique_ptr<MultiPktFrame> mPktFrame_;
-    std::unique_ptr<GamepadInterface> mGamepadInterface_;
+    std::shared_ptr<GamepadInterface> mGamepadInterface_;
 };

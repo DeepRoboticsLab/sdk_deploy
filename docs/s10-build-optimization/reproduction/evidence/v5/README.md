@@ -1,0 +1,1 @@
+Large raw evidence files use lossless gzip (.gz). Read with gzip -dc or Python gzip.open. Timing summaries and validation result JSON remain uncompressed. The conda explicit list is shared with v4; restore the pip overlay as described in REPRODUCE.md.

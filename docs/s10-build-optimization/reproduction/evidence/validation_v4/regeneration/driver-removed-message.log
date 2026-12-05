@@ -1,0 +1,33 @@
+{
+  "label": "removed-message",
+  "wall_seconds": 3.737242203002097,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 9.838497,
+  "cpu_system_seconds": 1.759351,
+  "max_child_rss_kb": 124668,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:34:54Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "build_binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "installed_matches_build": true
+}
+rebuilt_objects 8

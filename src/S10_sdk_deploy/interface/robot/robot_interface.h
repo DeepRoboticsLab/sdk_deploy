@@ -9,10 +9,14 @@
  * 
  */
 #pragma once
+#include <iostream>
+#include <memory>
+#include <thread>
+
 
 #include "common_types.h"
 #include <atomic>
-#include "rclcpp/rclcpp.hpp"
+#include "ros_transport.h"
 using namespace types;
 
 namespace interface{
@@ -30,7 +34,7 @@ public:
     RobotInterface(const std::string& robot_name, int dof_num):robot_name_(robot_name), dof_num_(dof_num){
         start_flag_ = true;
         joint_cmd_ = Eigen::Matrix<float, Eigen::Dynamic, 5>::Zero(dof_num_, 5);
-        node_ = std::make_shared<rclcpp::Node>("rl_deploy");
+        node_ = s10_ros::CreateNode("rl_deploy");
 
     }
     virtual ~RobotInterface(){};
@@ -39,9 +43,9 @@ public:
     const int dof_num_;
     Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
     std::atomic<bool> start_flag_;
-    rclcpp::Node::SharedPtr node_;
+    s10_ros::Node node_;
 
-    rclcpp::Node::SharedPtr get_node() {
+    s10_ros::Node get_node() {
         return node_;
     }
     /**

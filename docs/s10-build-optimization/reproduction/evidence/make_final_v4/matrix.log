@@ -1,0 +1,613 @@
+RUNNING baseline-full-1
+{
+  "label": "baseline-full-1",
+  "wall_seconds": 49.852696283000114,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 76.223619,
+  "cpu_system_seconds": 13.468267,
+  "max_child_rss_kb": 1454836,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:28:33Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "build_binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "installed_matches_build": true
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-1
+{
+  "label": "baseline-incremental-1",
+  "wall_seconds": 37.03113356299946,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 35.146088,
+  "cpu_system_seconds": 2.337184,
+  "max_child_rss_kb": 1454640,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:29:11Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "build_binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING colcon-full-1
+{
+  "label": "colcon-full-1",
+  "wall_seconds": 10.145971876001568,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 39.301307,
+  "cpu_system_seconds": 7.739534,
+  "max_child_rss_kb": 363900,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:29:21Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "build_binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING colcon-incremental-1
+{
+  "label": "colcon-incremental-1",
+  "wall_seconds": 1.1473343370016664,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 1.28812,
+  "cpu_system_seconds": 0.47161499999999995,
+  "max_child_rss_kb": 42572,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:29:22Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "build_binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING unified-full-1
+{
+  "label": "unified-full-1",
+  "wall_seconds": 9.61822463000135,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 45.080518,
+  "cpu_system_seconds": 5.713582,
+  "max_child_rss_kb": 363616,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:29:32Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "build_binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING unified-incremental-1
+{
+  "label": "unified-incremental-1",
+  "wall_seconds": 0.36804955800107564,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 0.77242,
+  "cpu_system_seconds": 0.33753,
+  "max_child_rss_kb": 41928,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:29:32Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "build_binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING baseline-full-2
+{
+  "label": "baseline-full-2",
+  "wall_seconds": 51.03124995500184,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 82.252748,
+  "cpu_system_seconds": 12.492188,
+  "max_child_rss_kb": 1454500,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:30:23Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "build_binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "installed_matches_build": true
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-2
+{
+  "label": "baseline-incremental-2",
+  "wall_seconds": 36.544724496001436,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 34.416192,
+  "cpu_system_seconds": 2.539856,
+  "max_child_rss_kb": 1454960,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:31:00Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "build_binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING unified-full-2
+{
+  "label": "unified-full-2",
+  "wall_seconds": 8.994687911002984,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 38.718079,
+  "cpu_system_seconds": 5.633658,
+  "max_child_rss_kb": 363588,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:31:10Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "build_binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING unified-incremental-2
+{
+  "label": "unified-incremental-2",
+  "wall_seconds": 0.3756428729975596,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 0.812279,
+  "cpu_system_seconds": 0.329999,
+  "max_child_rss_kb": 41800,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:31:10Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "build_binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING colcon-full-2
+{
+  "label": "colcon-full-2",
+  "wall_seconds": 11.06437005800035,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 40.375138,
+  "cpu_system_seconds": 8.126967,
+  "max_child_rss_kb": 363640,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:31:21Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "build_binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING colcon-incremental-2
+{
+  "label": "colcon-incremental-2",
+  "wall_seconds": 0.8203599020016554,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 0.9498639999999999,
+  "cpu_system_seconds": 0.42828499999999997,
+  "max_child_rss_kb": 42756,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:31:22Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "build_binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING baseline-full-3
+{
+  "label": "baseline-full-3",
+  "wall_seconds": 49.81389464200038,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 78.292044,
+  "cpu_system_seconds": 12.143361,
+  "max_child_rss_kb": 1454664,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:32:12Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "build_binary_sha256": "c93240309b2ac8231431f0ab60a70440552be7ed6eba00897857a24253903296",
+  "installed_matches_build": true
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-3
+{
+  "label": "baseline-incremental-3",
+  "wall_seconds": 38.41274469899872,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 36.316971,
+  "cpu_system_seconds": 2.5856399999999997,
+  "max_child_rss_kb": 1454916,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:32:51Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "build_binary_sha256": "4d2478609323a03d4451b99f68b1d2f4632c564fb2a7c948a6ba2ac74c0f3c92",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING colcon-full-3
+{
+  "label": "colcon-full-3",
+  "wall_seconds": 10.890546203001577,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 44.709985,
+  "cpu_system_seconds": 8.594954,
+  "max_child_rss_kb": 363820,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:33:02Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "build_binary_sha256": "733564e758fc72cd8edb98e44a7a23d4ba1660f3261a45b33f60c51a55818b15",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING colcon-incremental-3
+{
+  "label": "colcon-incremental-3",
+  "wall_seconds": 1.2227942409990646,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 1.432785,
+  "cpu_system_seconds": 0.431952,
+  "max_child_rss_kb": 42652,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:33:03Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "build_binary_sha256": "c356740266b690c3f12909e2b4695ab659f68647b91687988c2790297ab127f7",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING unified-full-3
+{
+  "label": "unified-full-3",
+  "wall_seconds": 9.96636402200238,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 40.914908,
+  "cpu_system_seconds": 5.168944,
+  "max_child_rss_kb": 363152,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:33:13Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "build_binary_sha256": "05cd6810c03fd27204bc0f3cec1e0616abaf6fb4a168543fabf6dc1066561ad4",
+  "installed_matches_build": true
+}
+rebuilt_objects 23
+RUNNING unified-incremental-3
+{
+  "label": "unified-incremental-3",
+  "wall_seconds": 0.6117809989991656,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "generator": "Unix Makefiles",
+  "build_type": "default",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_v4",
+  "cpu_user_seconds": 1.17092,
+  "cpu_system_seconds": 0.569653,
+  "max_child_rss_kb": 41896,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timestamp_utc": "2026-12-05T16:33:14Z",
+  "git_head": "48a7ebc078d233551e4c067250dd2c5cf9c7cea4",
+  "binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "build_binary_sha256": "405fbd3c355c4a76cdc6f25fbe2f836980164a3095d094dac929e3af5033c3eb",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+Sources restored; rebuild the desired default-gain binary before running.

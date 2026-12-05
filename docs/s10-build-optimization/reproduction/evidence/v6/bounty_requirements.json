@@ -1,0 +1,15 @@
+{
+  "source": "https://developer.deeprobotics.cn/community/t/2-10-000-s10-sdk/337",
+  "checked_date_Asia_Shanghai": "2026-12-06",
+  "full_target": 0.2,
+  "incremental_target": 0.1,
+  "conditions": [
+    "same robot",
+    "same compiler/toolchain/build options/job count/cache conditions",
+    "retain necessary functionality",
+    "verify changed gains in inference"
+  ],
+  "offline_submission_allowed": true,
+  "hardware_validation_pending": true,
+  "fetched_plaintext_sha256": "ca686ce5dcd37cebd2d4dca1c6fea1346a1ff7668f2122ed3e4b1164b832a0e6"
+}

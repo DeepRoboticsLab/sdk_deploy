@@ -1,0 +1,9 @@
+{
+  "cases": 7180,
+  "compile_seconds": {
+    "previous": 4.409167598000067,
+    "candidate": 2.015669119999984
+  },
+  "differences": [],
+  "equal": true
+}

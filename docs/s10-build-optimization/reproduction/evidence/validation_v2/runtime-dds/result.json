@@ -1,0 +1,17 @@
+{
+  "input": "dds",
+  "command_messages": 3580,
+  "gain_match_messages": 249,
+  "sent_stand": true,
+  "sent_rl": true,
+  "sent_damping": true,
+  "finite_qpos": true,
+  "physics_steps": 21610,
+  "exit_code": 0,
+  "entered_rl": true,
+  "entered_damping": true,
+  "expected_kp": 80.0,
+  "expected_kd": 2.0,
+  "base_height_min": 0.08179274932104282,
+  "base_height_max": 0.4256483132699618
+}

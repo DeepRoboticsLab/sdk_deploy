@@ -11,10 +11,10 @@
 #pragma once
 #include "state_base.h"
 #include "policy_runner_base.hpp"
-#include "s10_policy_runner.hpp"
+#include "policy_factory.h"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
+#include <filesystem>
 #include "basic_function.hpp"
 
 namespace qw {
@@ -27,7 +27,7 @@ namespace qw {
         int state_run_cnt_;
 
         std::shared_ptr<PolicyRunnerBase> policy_ptr_;
-        std::shared_ptr<S10PolicyRunner> s10_policy_;
+        std::shared_ptr<PolicyRunnerBase> s10_policy_;
 
         std::thread run_policy_thread_;
         bool start_flag_ = true;
@@ -85,7 +85,7 @@ namespace qw {
                 namespace fs = std::filesystem;
                 fs::path base = fs::path(__FILE__).parent_path();
                 auto model_path = fs::canonical(base / ".." / ".." / "policy" / "policy.onnx");
-                s10_policy_ = std::make_shared<S10PolicyRunner>("s10_policy", model_path.string());
+                s10_policy_ = CreateS10Policy("s10_policy", model_path.string());
             }
 
             policy_ptr_ = s10_policy_;

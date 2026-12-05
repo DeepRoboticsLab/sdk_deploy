@@ -1,0 +1,18 @@
+{
+  "source": "https://developer.deeprobotics.cn/community/t/2-10-000-s10-sdk/337",
+  "retrieved_date": "2026-12-06 Asia/Shanghai",
+  "source_post_updated_at": "2026-12-02T00:15:59.044Z",
+  "source_post_sha256": "ddc6a5ee2fea63fc2845d8667f85931a7a999079663923b234b0ef5fe51d2550",
+  "full_clean_ratio_max": 0.2,
+  "kp_kd_incremental_ratio_max": 0.1,
+  "same_conditions": [
+    "robot",
+    "compiler_toolchain",
+    "build_options",
+    "parallel_jobs",
+    "cache_conditions"
+  ],
+  "functional_requirement": "Keep required SDK functionality; built program runs and equivalent kp/kd changes take effect in policy inference.",
+  "cloud_evidence": "Simulation/offline evidence may be submitted first; list hardware tests still pending.",
+  "acceptance": "Official confirmation required; earliest version meeting all criteria takes precedence."
+}

@@ -1,0 +1,14 @@
+{
+  "case_count": 744,
+  "differences": [],
+  "equal": true,
+  "coverage": [
+    "JSON envelope/errors",
+    "axes/types/overflow",
+    "all motion states/key mappings",
+    "malformed key arrays",
+    "heartbeat",
+    "peer IP conflict",
+    "binary header roundtrip"
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "label": "optimized-full-1",
+    "matches_runtime_validated_binary": true,
+    "sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d"
+  },
+  {
+    "label": "optimized-incremental-1",
+    "matches_runtime_validated_binary": true,
+    "sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153"
+  },
+  {
+    "label": "optimized-full-2",
+    "matches_runtime_validated_binary": true,
+    "sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d"
+  },
+  {
+    "label": "optimized-incremental-2",
+    "matches_runtime_validated_binary": true,
+    "sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153"
+  },
+  {
+    "label": "optimized-full-3",
+    "matches_runtime_validated_binary": true,
+    "sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d"
+  },
+  {
+    "label": "optimized-incremental-3",
+    "matches_runtime_validated_binary": true,
+    "sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153"
+  }
+]

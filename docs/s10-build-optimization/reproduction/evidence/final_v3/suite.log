@@ -1,0 +1,241 @@
+RUNNING baseline-full-1
+{
+  "label": "baseline-full-1",
+  "wall_seconds": 50.53801689700049,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 81.927649,
+  "cpu_system_seconds": 13.119658,
+  "max_child_rss_kb": 1454904,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:50:40Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "2af2141400759a04b154d01cfa7e83eb33c98c042756420e87086d50d52192a0"
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-1
+{
+  "label": "baseline-incremental-1",
+  "wall_seconds": 35.84852511899953,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 33.550916,
+  "cpu_system_seconds": 2.320713,
+  "max_child_rss_kb": 1454888,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:51:16Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "34c1f6c02226100135974b8775d7dabb66ba17a7bea2f122822750df2395c694"
+}
+rebuilt_objects 1
+RUNNING optimized-full-1
+{
+  "label": "optimized-full-1",
+  "wall_seconds": 8.183183036999253,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 35.348819,
+  "cpu_system_seconds": 3.332472,
+  "max_child_rss_kb": 372880,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:51:24Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "build_binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "installed_matches_build": true
+}
+rebuilt_objects 20
+RUNNING optimized-incremental-1
+{
+  "label": "optimized-incremental-1",
+  "wall_seconds": 0.2554242689984676,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 0.31510699999999997,
+  "cpu_system_seconds": 0.084496,
+  "max_child_rss_kb": 41888,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:51:25Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "build_binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING baseline-full-2
+{
+  "label": "baseline-full-2",
+  "wall_seconds": 48.105676300001505,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 76.296223,
+  "cpu_system_seconds": 9.077703,
+  "max_child_rss_kb": 1454692,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:52:13Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "2af2141400759a04b154d01cfa7e83eb33c98c042756420e87086d50d52192a0"
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-2
+{
+  "label": "baseline-incremental-2",
+  "wall_seconds": 36.43399349500032,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 34.399922,
+  "cpu_system_seconds": 2.098895,
+  "max_child_rss_kb": 1455020,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:52:49Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "34c1f6c02226100135974b8775d7dabb66ba17a7bea2f122822750df2395c694"
+}
+rebuilt_objects 1
+RUNNING optimized-full-2
+{
+  "label": "optimized-full-2",
+  "wall_seconds": 8.644314291999763,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 36.941283,
+  "cpu_system_seconds": 3.635069,
+  "max_child_rss_kb": 372776,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:52:58Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "build_binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "installed_matches_build": true
+}
+rebuilt_objects 20
+RUNNING optimized-incremental-2
+{
+  "label": "optimized-incremental-2",
+  "wall_seconds": 0.24134595600116882,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 0.28080499999999997,
+  "cpu_system_seconds": 0.090987,
+  "max_child_rss_kb": 41888,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:52:58Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "build_binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+RUNNING baseline-full-3
+{
+  "label": "baseline-full-3",
+  "wall_seconds": 47.435425106003095,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 74.321532,
+  "cpu_system_seconds": 9.73924,
+  "max_child_rss_kb": 1454888,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:53:46Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "2af2141400759a04b154d01cfa7e83eb33c98c042756420e87086d50d52192a0"
+}
+rebuilt_objects 177
+RUNNING baseline-incremental-3
+{
+  "label": "baseline-incremental-3",
+  "wall_seconds": 36.82221305300118,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "colcon",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_deploy",
+  "cpu_user_seconds": 34.711792,
+  "cpu_system_seconds": 2.233601,
+  "max_child_rss_kb": 1454832,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:54:23Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "34c1f6c02226100135974b8775d7dabb66ba17a7bea2f122822750df2395c694"
+}
+rebuilt_objects 1
+RUNNING optimized-full-3
+{
+  "label": "optimized-full-3",
+  "wall_seconds": 8.652809647999675,
+  "returncode": 0,
+  "clean": true,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 36.046625,
+  "cpu_system_seconds": 3.497977,
+  "max_child_rss_kb": 372340,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:54:32Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "build_binary_sha256": "6f17dd563d384cd03250b4f759bd5ddb6f00dc6f4315365176ddaba5fb6c0b4d",
+  "installed_matches_build": true
+}
+rebuilt_objects 20
+RUNNING optimized-incremental-3
+{
+  "label": "optimized-incremental-3",
+  "wall_seconds": 0.24700054200002342,
+  "returncode": 0,
+  "clean": false,
+  "jobs": 8,
+  "builder": "combined",
+  "workspace": "/workspace/scratch/dec3d200e4e9/sdk_candidate",
+  "cpu_user_seconds": 0.277648,
+  "cpu_system_seconds": 0.103394,
+  "max_child_rss_kb": 41888,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timestamp_utc": "2026-12-05T13:54:32Z",
+  "git_head": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "build_binary_sha256": "926ef6805447b0c39c6d0feb449fff33d443b027fc15b035d2f4a8129abba153",
+  "installed_matches_build": true
+}
+rebuilt_objects 1
+All benchmark pairs finished; source gains restored to defaults.

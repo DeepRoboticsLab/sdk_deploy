@@ -1,0 +1,50 @@
+{
+  "optimization_and_language_flags_equal": true,
+  "drdds": [
+    [
+      "c",
+      [
+        "-std=gnu11"
+      ]
+    ],
+    [
+      "c",
+      [
+        "-std=gnu99"
+      ]
+    ],
+    [
+      "c++",
+      [
+        "-std=gnu++14"
+      ]
+    ],
+    [
+      "c++",
+      [
+        "-std=gnu++17"
+      ]
+    ]
+  ],
+  "sdk": [
+    [
+      "c++",
+      [
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++17"
+      ]
+    ]
+  ],
+  "public_c_symbols_equal": true,
+  "symbol_counts": {
+    "libdrdds__rosidl_generator_c.so": 264,
+    "libdrdds__rosidl_generator_py.so": 44,
+    "libdrdds__rosidl_typesupport_c.so": 23,
+    "libdrdds__rosidl_typesupport_cpp.so": 23,
+    "libdrdds__rosidl_typesupport_fastrtps_c.so": 23,
+    "libdrdds__rosidl_typesupport_fastrtps_cpp.so": 23,
+    "libdrdds__rosidl_typesupport_introspection_c.so": 116,
+    "libdrdds__rosidl_typesupport_introspection_cpp.so": 23
+  }
+}
