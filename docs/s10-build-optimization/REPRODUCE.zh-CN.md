@@ -24,7 +24,7 @@ python3 benchmark_matrix.py --baseline sdk_deploy --optimized sdk_candidate \
 
 每轮依次构建原版、优化版 colcon、优化版统一入口，第 2 轮交换两个优化入口顺序。每种入口单独删除 `build/install/log` 后完整构建，再仅改腿关节 kp/kd：80/2 → 81/2.1，测增量。轮关节保持 0/0.8。只对上述专用工作区运行脚本，清理操作会删除其构建结果。
 
-计时覆盖配置、消息生成、全部编译、链接、安装和环境脚本生成；不计环境安装和删除旧目录。文件系统缓存同样预热，不复用目标文件、PCH 或消息生成结果。记录命令、退出码、源码差异、重编译对象、编译数据库、CMake 配置与安装/构建二进制哈希。
+计时覆盖配置、消息生成、全部编译、链接、安装和环境脚本生成；不计环境安装和删除旧目录。每次预读两包源码，使用既有操作系统文件缓存；不清除内核页缓存，不复用目标文件、PCH 或消息生成结果。记录命令、退出码、源码差异、重编译对象、编译数据库、CMake 配置与安装/构建二进制哈希。
 
 套件恢复源码默认增益，但最后一次安装程序仍可能含测试增益。运行前重建：
 
@@ -111,4 +111,22 @@ S10_RETEST_JOBS=8 S10_RETEST_OUTPUT=rk3588_results bash hardware_retest.sh
 
 CMake 低于 3.16 时不能使用统一入口；原 colcon 入口会回退部分 Unity/OBJECT 优化，其性能需单独测量。不要将不同 CMake/GCC/Make、并发、缓存或优化级别的成绩混为一组。
 
-本轮正式数据在 `evidence/make_final_v4`，功能记录在 `evidence/validation_v4`；旧 `final_v3/validation_v2` 仅保留为历史材料。
+本轮正式数据在 `evidence/make_final_v5`，功能记录在 `evidence/validation_v5` 与 `evidence/validation_colcon_v5`，同机版本对照在 `evidence/version_comparison_v5`。`make_final_v4/validation_v4` 是旧 EPYC 主机记录，更早资料也仅作历史用途。
+
+
+## v5 云端环境恢复记录
+
+本轮工作区恢复在 Intel Xeon Platinum 8573C，旧 v4 为 AMD EPYC 9V74。重新测原版 A/B，不能沿用旧机器的秒数。`evidence/v5/environment.json` 记录本机配置和工具版本；部分沙箱系统不支持 lscpu，保留返回错误并同时记录 /proc/cpuinfo 与 CPU 亲和性。
+
+使用精确 conda 环境清单恢复时，还需恢复 pip 覆盖层。原环境的 empy 为 3.3.4，而显式 conda 清单本身可能安装 empy 4；后者与当前 ROSIDL 不兼容。云端恢复采用：
+
+```bash
+python -m pip install --no-build-isolation empy==3.3.4
+python -m pip install --no-build-isolation mujoco==4.1.0 glfw==2.11.0 PyOpenGL==3.1.10 scipy==1.17.1
+```
+
+这是重建相同云端环境的记录，不是要求升级目标机软件。第一次因 empy 不兼容而失败的构建不纳入 A/B。两边正式测试使用同一恢复后的环境。仿真依赖安装不计入编译计时。
+
+生成依赖回归现在覆盖新增嵌套消息及服务，以及 C/C++ 生成头同时丢失后的恢复。若需复测原 colcon 入口，先完成一次 colcon 构建，然后设置 `S10_VALIDATION_BUILDER=colcon` 并重新运行生成内容、编译选项及 `regeneration_validation.py`；后者最后恢复原始消息集并干净重建。
+
+`compare_versions.py` 提供已发布 v4 与本轮候选三轮交替比较，用于判断改动净收益；它不产生悬赏原版 A。准备 v4 与候选工作区后通过 `--previous`、`--candidate`、`--output` 指定目录。`compare_json.py` 是未保留的单文件容器试验，需先构建候选并用 `--workspace` 指定，不能把其结果当全量成绩。

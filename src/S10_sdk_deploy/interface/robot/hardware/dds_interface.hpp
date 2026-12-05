@@ -22,6 +22,7 @@
 #include "robot_interface.h"
 #include "dds_types.h"
 #include <rclcpp/time.hpp>
+#include "robot_topics.h"
 
 #include "drdds/msg/detail/joints_data__struct.hpp"
 #include "drdds/msg/detail/joints_data_cmd__struct.hpp"
@@ -131,15 +132,20 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = s10_ros::Advertise<drdds::msg::JointsDataCmd>(node_, "/JOINTS_CMD", 10);
-        joint_data_sub_ = s10_ros::Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", 10,
-                                    [this](drdds::msg::JointsData::SharedPtr msg) { Handler(msg); },
-                                    s10_ros::SensorReliability());
-        imu_data_sub_ = s10_ros::Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", 10,
-                                    [this](drdds::msg::ImuData::SharedPtr msg) { HandlerIMU(msg); },
-                                    s10_ros::SensorReliability());
-        health_data_sub_ = s10_ros::Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", 10,
-                                    [this](drdds::msg::BatteryData::SharedPtr msg) { HandlerHealth(msg); });
+        auto topics = robot_topics::Connect(node_, this,
+            [](void *self, const drdds::msg::JointsData::SharedPtr msg) {
+                static_cast<DdsInterface *>(self)->Handler(msg);
+            },
+            [](void *self, const drdds::msg::ImuData::SharedPtr msg) {
+                static_cast<DdsInterface *>(self)->HandlerIMU(msg);
+            },
+            [](void *self, const drdds::msg::BatteryData::SharedPtr msg) {
+                static_cast<DdsInterface *>(self)->HandlerHealth(msg);
+            });
+        joint_cmd_pub_ = std::move(topics.commands);
+        joint_data_sub_ = std::move(topics.joints);
+        imu_data_sub_ = std::move(topics.imu);
+        health_data_sub_ = std::move(topics.battery);
         
         sleep(1);
 

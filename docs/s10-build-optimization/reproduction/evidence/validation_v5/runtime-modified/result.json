@@ -1,0 +1,19 @@
+{
+  "input": "keyboard",
+  "sensor_reliability": "reliable",
+  "udp_response_count": 0,
+  "command_messages": 3563,
+  "gain_match_messages": 250,
+  "sent_stand": true,
+  "sent_rl": true,
+  "sent_damping": true,
+  "finite_qpos": true,
+  "physics_steps": 21786,
+  "exit_code": 0,
+  "entered_rl": true,
+  "entered_damping": true,
+  "expected_kp": 81.0,
+  "expected_kd": 2.1,
+  "base_height_min": 0.08179274932104282,
+  "base_height_max": 0.4257433504769092
+}

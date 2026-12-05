@@ -20,6 +20,7 @@ file(GLOB_RECURSE GAMEPAD_SDK_SRC "${GAMEPAD_SDK_PATH}/src/*.cpp")
 
 add_library(interface_ros OBJECT
   implementations/robot_factory.cpp
+  implementations/robot_topics.cpp
   implementations/dds_factory.cpp)
 ament_target_dependencies(interface_ros PUBLIC rclcpp std_msgs ${S10_DRDDS_DEPENDENCY})
 if(S10_DRDDS_IN_TREE)

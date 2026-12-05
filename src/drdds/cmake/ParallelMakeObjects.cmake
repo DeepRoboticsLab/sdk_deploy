@@ -52,8 +52,20 @@ function(drdds_parallel_make_objects)
     endif()
   endforeach()
   foreach(_target IN LISTS _libraries)
-    # An order-only edge keeps arbitrary nested msg/srv dependencies safe;
-    # compiler depfiles still decide which objects need rebuilding afterwards.
-    add_dependencies(${_target}__objects ${_generators})
+    # Each backend needs its own complete generated sources plus the matching
+    # C or C++ message headers. Waiting for unrelated backends (in particular
+    # Python) is unnecessary. Unknown/new backends keep the conservative graph.
+    set(_required "${_target}__sources")
+    if(_target STREQUAL "${PROJECT_NAME}__rosidl_generator_c")
+      # Its source generator also produces every C message/function header.
+    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_cpp$")
+      list(APPEND _required ${PROJECT_NAME}__cpp)
+    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_c$"
+        OR _target STREQUAL "${PROJECT_NAME}__rosidl_generator_py")
+      list(APPEND _required ${PROJECT_NAME}__rosidl_generator_c__sources)
+    else()
+      set(_required ${_generators})
+    endif()
+    add_dependencies(${_target}__objects ${_required})
   endforeach()
 endfunction()

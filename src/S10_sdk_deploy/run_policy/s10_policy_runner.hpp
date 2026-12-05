@@ -53,23 +53,7 @@ private:
           tmp_action_eigen;
 
     RobotAction robot_action;
-    std::vector<std::string> robot_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint"};
-
-
-    std::vector<std::string> policy_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
-        "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
-    };
-
-
-    std::vector<float> action_scale_robot = {0.125, 0.25, 0.25, 5,
+    const std::array<float, 16> action_scale_robot = {0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5};
@@ -79,7 +63,11 @@ private:
     Ort::Session session_{nullptr};
     
     Ort::Env env_;
-    std::vector<int> robot2policy_idx, policy2robot_idx;
+    // Fixed S10 joint orders; retain generate_permutation for external callers.
+    const std::array<int, 16> robot2policy_idx =
+        {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 3, 7, 11, 15};
+    const std::array<int, 16> policy2robot_idx =
+        {0, 1, 2, 12, 3, 4, 5, 13, 6, 7, 8, 14, 9, 10, 11, 15};
 
     const char* input_names_[1] = {"obs"}; // must keep the same as model export
     const char* output_names_[1] = {"actions"};
@@ -120,15 +108,12 @@ public:
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
         const auto gains = GetS10PolicyGains();
-        kp_ = Eigen::Map<const Vec4f>(gains.kp.data()).replicate(4, 1);
-        kd_ = Eigen::Map<const Vec4f>(gains.kd.data()).replicate(4, 1);
-        
-        robot2policy_idx = generate_permutation(robot_order, policy_order);
-        policy2robot_idx = generate_permutation(policy_order, robot_order);
-        // for (int i = 0; i < action_dim; ++i){
-        //     std::cout << "robot2policy_idx[" << i << "]: " << robot2policy_idx[i] << std::endl;
-        //     std::cout << "policy2robot_idx[" << i << "]: " << policy2robot_idx[i] << std::endl;
-        // }
+        kp_.resize(motor_num);
+        kd_.resize(motor_num);
+        for (int i = 0; i < motor_num; ++i) {
+            kp_(i) = gains.kp[i % 4];
+            kd_(i) = gains.kd[i % 4];
+        }
 
         robot_action.kp = kp_;
         robot_action.kd = kd_;
@@ -191,19 +176,12 @@ public:
             input_observationShape.size()
         );
 
-        std::vector<Ort::Value> inputs;
-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
-        
-        auto outputs = session_.Run(
-            Ort::RunOptions{nullptr},
-            input_names_,
-            inputs.data(),
-            1,
-            output_names_,
-            1
-        );
+        Ort::Value output_tensor{nullptr};
+        session_.Run(
+            Ort::RunOptions{nullptr}, input_names_, &input_tensor, 1,
+            output_names_, &output_tensor, 1);
 
-        float* action_data = outputs[0].GetTensorMutableData<float>();
+        float* action_data = output_tensor.GetTensorMutableData<float>();
         Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
         return VecXf(action_map);  // 返回一个Eigen向量的副本
     }

@@ -23,6 +23,9 @@ endif()
 # subset can then reuse CMake's validated results within this configuration.
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.18")
   find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
+  set(_drdds_python_executable "${Python3_EXECUTABLE}")
+  set(_drdds_python_include_dirs "${Python3_INCLUDE_DIRS}")
+  set(_drdds_numpy_include_dirs "${Python3_NumPy_INCLUDE_DIRS}")
 endif()
 
 find_package(ament_cmake REQUIRED)
@@ -121,6 +124,12 @@ if(Python3_FOUND AND NOT CMAKE_CROSSCOMPILING AND _drdds_share_python
   if(NOT _drdds_py_shared STREQUAL _drdds_py_text)
     string(REPLACE "Python::" "Python3::" _drdds_py_shared "${_drdds_py_shared}")
     string(REPLACE "\${Python_" "\${Python3_" _drdds_py_shared "${_drdds_py_shared}")
+    # Intermediate Interpreter-only lookups can reset FindPython's component
+    # variables even though its validated development targets remain available.
+    # Restore the two generator inputs instead of importing NumPy again.
+    string(REPLACE "find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)"
+      "if(TARGET Python3::NumPy AND TARGET Python3::Python AND TARGET Python3::Module AND Python3_EXECUTABLE STREQUAL _drdds_python_executable)\n  set(Python3_INCLUDE_DIRS \"\${_drdds_python_include_dirs}\")\n  set(Python3_NumPy_INCLUDE_DIRS \"\${_drdds_numpy_include_dirs}\")\nelse()\n  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)\nendif()"
+      _drdds_py_shared "${_drdds_py_shared}")
     set(_drdds_shared_py_dir "${CMAKE_CURRENT_BINARY_DIR}/rosidl_py_shared_cmake")
     file(COPY "${rosidl_generator_py_DIR}/" DESTINATION "${_drdds_shared_py_dir}")
     file(WRITE "${_drdds_shared_py_dir}/rosidl_generator_py_generate_interfaces.cmake" "${_drdds_py_shared}")

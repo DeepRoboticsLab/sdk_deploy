@@ -15,7 +15,8 @@ def flags(database,package):
 base_d=flags(BASELINE/'build/drdds/compile_commands.json','drdds')
 base_s=flags(BASELINE/'build/s10_sdk_deploy/compile_commands.json','sdk')
 opt_db=BUILD/'compile_commands.json'
-opt_d=flags(opt_db,'drdds');opt_s=flags(opt_db,'sdk')
+opt_d=flags(DRDDS_BUILD/'compile_commands.json' if DRDDS_BUILD != BUILD/'drdds' else opt_db,'drdds')
+opt_s=flags(opt_db,'sdk')
 assert base_d==opt_d,(base_d,opt_d)
 assert base_s==opt_s,(base_s,opt_s)
 counts={}

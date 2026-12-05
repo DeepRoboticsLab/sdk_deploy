@@ -1,12 +1,16 @@
 """Differential check of the configuration-only ament path fast path."""
 from pathlib import Path
-import json, random, subprocess
+import itertools, json, random, subprocess
 from validation_paths import OUT, WS, BUILD
 r=random.Random(42)
 paths=['/','a','a/..','./x','../x','/a//b','/a/../b','/a/.','/a/','//a', '/a:b', '/a\\b']
 parts=['x','foo','bar','.','..','','a b','é','a:b','a\\b']
 for _ in range(2500):paths.append(('/' if r.random()<.8 else '')+'/'.join(r.choices(parts,k=r.randrange(1,10))))
 paths=[x for x in paths if x]
+# Exhaustive short absolute paths include root collapse, repeated separators,
+# leading parent components, spaces, and UTF-8; random tests retain fallbacks.
+paths += ['/'+'/'.join(p) for depth in range(1,5)
+          for p in itertools.product(['x','.','..','','a b','é'], repeat=depth)]
 script=OUT/'normalize.cmake'
 cache=(BUILD/'CMakeCache.txt').read_text()
 ament_dir=next(line.split('=',1)[1] for line in cache.splitlines() if line.startswith('ament_cmake_core_DIR:'))

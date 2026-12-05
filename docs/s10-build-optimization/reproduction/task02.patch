@@ -105,10 +105,10 @@ index 0000000..39f93ad
 +print('Complete SDK installed:', prefix, flush=True)
 diff --git a/cmake/FastNormalize.cmake b/cmake/FastNormalize.cmake
 new file mode 100644
-index 0000000..a096940
+index 0000000..f9cb353
 --- /dev/null
 +++ b/cmake/FastNormalize.cmake
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,31 @@
 +# Retain ament's exact implementation for unusual paths. The common absolute,
 +# already-normalized POSIX path needs no repeated CMake list surgery.
 +if(UNIX AND COMMAND normalize_path AND NOT COMMAND s10_original_normalize_path)
@@ -121,8 +121,17 @@ index 0000000..a096940
 +      file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ament_normalize_original.cmake" "${_renamed}")
 +      include("${CMAKE_CURRENT_BINARY_DIR}/ament_normalize_original.cmake")
 +      function(normalize_path var path)
-+        if(path MATCHES "^/[^;:\\\\]+$" AND NOT path MATCHES "/$|//|/\\.(/|$)|/\\.\\.(/|$)")
-+          set(${var} "${path}" PARENT_SCOPE)
++        if(path MATCHES "^/[^;:\\\\]*$")
++          # ABSOLUTE performs lexical normalization in CMake's native code;
++          # unlike REALPATH it does not resolve symlinks. ament represents a
++          # completely collapsed path as '.', including the POSIX root.
++          string(REGEX REPLACE "/+" "/" _normalized "${path}")
++          get_filename_component(_normalized "${_normalized}" ABSOLUTE)
++          string(REGEX REPLACE "/+$" "" _normalized "${_normalized}")
++          if(_normalized STREQUAL "")
++            set(_normalized ".")
++          endif()
++          set(${var} "${_normalized}" PARENT_SCOPE)
 +        else()
 +          s10_original_normalize_path(_normalized "${path}")
 +          set(${var} "${_normalized}" PARENT_SCOPE)
@@ -818,16 +827,17 @@ index 0000000..f461af4
 +    return 3.*a*pow(t, 2) + 2.*b*t + c;
 +}
 diff --git a/src/S10_sdk_deploy/interface/CMakeLists.txt b/src/S10_sdk_deploy/interface/CMakeLists.txt
-index 0909f11..b648121 100644
+index 0909f11..c3ea8aa 100644
 --- a/src/S10_sdk_deploy/interface/CMakeLists.txt
 +++ b/src/S10_sdk_deploy/interface/CMakeLists.txt
-@@ -18,14 +18,41 @@ set(GAMEPAD_SDK_PATH "${THIRD_PARTY}/gamepad")
+@@ -18,14 +18,42 @@ set(GAMEPAD_SDK_PATH "${THIRD_PARTY}/gamepad")
  include_directories(${GAMEPAD_SDK_PATH}/include)
  file(GLOB_RECURSE GAMEPAD_SDK_SRC "${GAMEPAD_SDK_PATH}/src/*.cpp")
  
 -add_library(interface STATIC ${USER_COMMAND_SRC} ${GAMEPAD_SDK_SRC})
 +add_library(interface_ros OBJECT
 +  implementations/robot_factory.cpp
++  implementations/robot_topics.cpp
 +  implementations/dds_factory.cpp)
 +ament_target_dependencies(interface_ros PUBLIC rclcpp std_msgs ${S10_DRDDS_DEPENDENCY})
 +if(S10_DRDDS_IN_TREE)
@@ -949,6 +959,33 @@ index 0000000..05f9daf
 +
 +std::shared_ptr<RobotInterface> CreateS10RobotInterface() {
 +    return std::shared_ptr<RobotInterface>(new S10Interface("S10"));
++}
+diff --git a/src/S10_sdk_deploy/interface/implementations/robot_topics.cpp b/src/S10_sdk_deploy/interface/implementations/robot_topics.cpp
+new file mode 100644
+index 0000000..4f3c9c3
+--- /dev/null
++++ b/src/S10_sdk_deploy/interface/implementations/robot_topics.cpp
+@@ -0,0 +1,21 @@
++#include "robot_topics.h"
++
++// ROS message allocation/copy adapters compile without the robot's Eigen math.
++namespace robot_topics {
++Handles Connect(const s10_ros::Node &node, void *receiver,
++    void (*joints)(void *, const drdds::msg::JointsData::SharedPtr),
++    void (*imu)(void *, const drdds::msg::ImuData::SharedPtr),
++    void (*battery)(void *, const drdds::msg::BatteryData::SharedPtr)) {
++  Handles result;
++  result.commands = s10_ros::Advertise<drdds::msg::JointsDataCmd>(node, "/JOINTS_CMD", 10);
++  result.joints = s10_ros::Subscribe<drdds::msg::JointsData>(node, "/JOINTS_DATA", 10,
++      [=](drdds::msg::JointsData::SharedPtr msg) { joints(receiver, std::move(msg)); },
++      s10_ros::SensorReliability());
++  result.imu = s10_ros::Subscribe<drdds::msg::ImuData>(node, "/IMU_DATA", 10,
++      [=](drdds::msg::ImuData::SharedPtr msg) { imu(receiver, std::move(msg)); },
++      s10_ros::SensorReliability());
++  result.battery = s10_ros::Subscribe<drdds::msg::BatteryData>(node, "/BATTERY_DATA", 10,
++      [=](drdds::msg::BatteryData::SharedPtr msg) { battery(receiver, std::move(msg)); });
++  return result;
++}
 +}
 diff --git a/src/S10_sdk_deploy/interface/implementations/ros_transport.cpp b/src/S10_sdk_deploy/interface/implementations/ros_transport.cpp
 new file mode 100644
@@ -1339,10 +1376,10 @@ index 9004a5f..183a5cb 100644
 +    std::shared_ptr<GamepadInterface> mGamepadInterface_;
 +};
 diff --git a/src/S10_sdk_deploy/interface/robot/hardware/dds_interface.hpp b/src/S10_sdk_deploy/interface/robot/hardware/dds_interface.hpp
-index fdee0c7..d062f1a 100644
+index fdee0c7..7c4b69b 100644
 --- a/src/S10_sdk_deploy/interface/robot/hardware/dds_interface.hpp
 +++ b/src/S10_sdk_deploy/interface/robot/hardware/dds_interface.hpp
-@@ -10,16 +10,23 @@
+@@ -10,16 +10,24 @@
   */
  
  #pragma once
@@ -1358,6 +1395,7 @@ index fdee0c7..d062f1a 100644
  #include "robot_interface.h"
  #include "dds_types.h"
 +#include <rclcpp/time.hpp>
++#include "robot_topics.h"
  
 -#include "drdds/msg/joints_data.hpp"
 -#include "drdds/msg/joints_data_cmd.hpp"
@@ -1370,7 +1408,7 @@ index fdee0c7..d062f1a 100644
  
  using namespace dds;
  
-@@ -49,10 +56,10 @@ protected:
+@@ -49,10 +57,10 @@ protected:
      double time_stamp_;
      float remain_bat;
  
@@ -1385,7 +1423,7 @@ index fdee0c7..d062f1a 100644
  
  
      bool IsDataUpdatedFinished() {
-@@ -73,7 +80,7 @@ protected:
+@@ -73,7 +81,7 @@ protected:
          while (!IsDataUpdatedFinished()) {
              ++cnt;
              this->RefreshRobotData();
@@ -1394,7 +1432,7 @@ index fdee0c7..d062f1a 100644
              current_joint_pos = this->GetJointPosition();
  
              for (int i = 0; i < dof_num_; ++i) {
-@@ -124,13 +131,15 @@ public:
+@@ -124,13 +132,20 @@ public:
          joint_data_id_.resize(dof_num_);
          battery_data_.resize(BATTERY_DATA_SIZE);
  
@@ -1405,15 +1443,20 @@ index fdee0c7..d062f1a 100644
 -                                    std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
 -        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
 -                                    std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
-+        joint_cmd_pub_ = s10_ros::Advertise<drdds::msg::JointsDataCmd>(node_, "/JOINTS_CMD", 10);
-+        joint_data_sub_ = s10_ros::Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", 10,
-+                                    [this](drdds::msg::JointsData::SharedPtr msg) { Handler(msg); },
-+                                    s10_ros::SensorReliability());
-+        imu_data_sub_ = s10_ros::Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", 10,
-+                                    [this](drdds::msg::ImuData::SharedPtr msg) { HandlerIMU(msg); },
-+                                    s10_ros::SensorReliability());
-+        health_data_sub_ = s10_ros::Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", 10,
-+                                    [this](drdds::msg::BatteryData::SharedPtr msg) { HandlerHealth(msg); });
++        auto topics = robot_topics::Connect(node_, this,
++            [](void *self, const drdds::msg::JointsData::SharedPtr msg) {
++                static_cast<DdsInterface *>(self)->Handler(msg);
++            },
++            [](void *self, const drdds::msg::ImuData::SharedPtr msg) {
++                static_cast<DdsInterface *>(self)->HandlerIMU(msg);
++            },
++            [](void *self, const drdds::msg::BatteryData::SharedPtr msg) {
++                static_cast<DdsInterface *>(self)->HandlerHealth(msg);
++            });
++        joint_cmd_pub_ = std::move(topics.commands);
++        joint_data_sub_ = std::move(topics.joints);
++        imu_data_sub_ = std::move(topics.imu);
++        health_data_sub_ = std::move(topics.battery);
          
          sleep(1);
  
@@ -1471,6 +1514,29 @@ index 7f2fc5e..d6f20b2 100644
          return node_;
      }
      /**
+diff --git a/src/S10_sdk_deploy/interface/robot_topics.h b/src/S10_sdk_deploy/interface/robot_topics.h
+new file mode 100644
+index 0000000..4c1472f
+--- /dev/null
++++ b/src/S10_sdk_deploy/interface/robot_topics.h
+@@ -0,0 +1,17 @@
++#pragma once
++#include "ros_transport.h"
++#include "drdds/msg/detail/joints_data__struct.hpp"
++#include "drdds/msg/detail/joints_data_cmd__struct.hpp"
++#include "drdds/msg/detail/imu_data__struct.hpp"
++#include "drdds/msg/detail/battery_data__struct.hpp"
++
++namespace robot_topics {
++struct Handles {
++  std::shared_ptr<s10_ros::Publisher<drdds::msg::JointsDataCmd>> commands;
++  s10_ros::Subscription joints, imu, battery;
++};
++Handles Connect(const s10_ros::Node &node, void *receiver,
++    void (*joints)(void *, const drdds::msg::JointsData::SharedPtr),
++    void (*imu)(void *, const drdds::msg::ImuData::SharedPtr),
++    void (*battery)(void *, const drdds::msg::BatteryData::SharedPtr));
++}
 diff --git a/src/S10_sdk_deploy/interface/ros_transport.h b/src/S10_sdk_deploy/interface/ros_transport.h
 new file mode 100644
 index 0000000..d5efded
@@ -2287,7 +2353,7 @@ index e8c9da3..89ec13e 100644
  using namespace types;
  
 diff --git a/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp b/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
-index b32fe3d..2df1e8c 100644
+index b32fe3d..f60ddbf 100644
 --- a/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
 +++ b/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
 @@ -10,9 +10,16 @@
@@ -2307,18 +2373,92 @@ index b32fe3d..2df1e8c 100644
  #include <ctime>
  #include <cmath>
  #include <utility>
-@@ -112,8 +119,9 @@ public:
+@@ -46,23 +53,7 @@ private:
+           tmp_action_eigen;
+ 
+     RobotAction robot_action;
+-    std::vector<std::string> robot_order = {
+-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
+-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
+-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
+-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint"};
+-
+-
+-    std::vector<std::string> policy_order = {
+-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
+-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
+-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
+-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
+-        "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
+-    };
+-
+-
+-    std::vector<float> action_scale_robot = {0.125, 0.25, 0.25, 5,
++    const std::array<float, 16> action_scale_robot = {0.125, 0.25, 0.25, 5,
+                                              0.125, 0.25, 0.25, 5,
+                                              0.125, 0.25, 0.25, 5,
+                                              0.125, 0.25, 0.25, 5};
+@@ -72,7 +63,11 @@ private:
+     Ort::Session session_{nullptr};
+     
+     Ort::Env env_;
+-    std::vector<int> robot2policy_idx, policy2robot_idx;
++    // Fixed S10 joint orders; retain generate_permutation for external callers.
++    const std::array<int, 16> robot2policy_idx =
++        {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 3, 7, 11, 15};
++    const std::array<int, 16> policy2robot_idx =
++        {0, 1, 2, 12, 3, 4, 5, 13, 6, 7, 8, 14, 9, 10, 11, 15};
+ 
+     const char* input_names_[1] = {"obs"}; // must keep the same as model export
+     const char* output_names_[1] = {"actions"};
+@@ -112,15 +107,13 @@ public:
  
          // 加载模型
          session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
 -        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
 -        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+-        
+-        robot2policy_idx = generate_permutation(robot_order, policy_order);
+-        policy2robot_idx = generate_permutation(policy_order, robot_order);
+-        // for (int i = 0; i < action_dim; ++i){
+-        //     std::cout << "robot2policy_idx[" << i << "]: " << robot2policy_idx[i] << std::endl;
+-        //     std::cout << "policy2robot_idx[" << i << "]: " << policy2robot_idx[i] << std::endl;
+-        // }
 +        const auto gains = GetS10PolicyGains();
-+        kp_ = Eigen::Map<const Vec4f>(gains.kp.data()).replicate(4, 1);
-+        kd_ = Eigen::Map<const Vec4f>(gains.kd.data()).replicate(4, 1);
-         
-         robot2policy_idx = generate_permutation(robot_order, policy_order);
-         policy2robot_idx = generate_permutation(policy_order, robot_order);
++        kp_.resize(motor_num);
++        kd_.resize(motor_num);
++        for (int i = 0; i < motor_num; ++i) {
++            kp_(i) = gains.kp[i % 4];
++            kd_(i) = gains.kd[i % 4];
++        }
+ 
+         robot_action.kp = kp_;
+         robot_action.kd = kd_;
+@@ -183,19 +176,12 @@ public:
+             input_observationShape.size()
+         );
+ 
+-        std::vector<Ort::Value> inputs;
+-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
+-        
+-        auto outputs = session_.Run(
+-            Ort::RunOptions{nullptr},
+-            input_names_,
+-            inputs.data(),
+-            1,
+-            output_names_,
+-            1
+-        );
++        Ort::Value output_tensor{nullptr};
++        session_.Run(
++            Ort::RunOptions{nullptr}, input_names_, &input_tensor, 1,
++            output_names_, &output_tensor, 1);
+ 
+-        float* action_data = outputs[0].GetTensorMutableData<float>();
++        float* action_data = output_tensor.GetTensorMutableData<float>();
+         Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
+         return VecXf(action_map);  // 返回一个Eigen向量的副本
+     }
 diff --git a/src/S10_sdk_deploy/state_machine/application.cpp b/src/S10_sdk_deploy/state_machine/application.cpp
 new file mode 100644
 index 0000000..eb2f44a
@@ -2616,10 +2756,10 @@ index dc8ed52..412d0de 100644
                  ri_ptr_->RefreshRobotData();
  
 diff --git a/src/drdds/CMakeLists.txt b/src/drdds/CMakeLists.txt
-index e9b9e23..862f4d9 100755
+index e9b9e23..5ae3999 100755
 --- a/src/drdds/CMakeLists.txt
 +++ b/src/drdds/CMakeLists.txt
-@@ -19,23 +19,157 @@ if(POLICY CMP0148)
+@@ -19,23 +19,166 @@ if(POLICY CMP0148)
    cmake_policy(SET CMP0148 OLD)
  endif()
  
@@ -2627,6 +2767,9 @@ index e9b9e23..862f4d9 100755
 +# subset can then reuse CMake's validated results within this configuration.
 +if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.18")
 +  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
++  set(_drdds_python_executable "${Python3_EXECUTABLE}")
++  set(_drdds_python_include_dirs "${Python3_INCLUDE_DIRS}")
++  set(_drdds_numpy_include_dirs "${Python3_NumPy_INCLUDE_DIRS}")
 +endif()
 +
  find_package(ament_cmake REQUIRED)
@@ -2727,6 +2870,12 @@ index e9b9e23..862f4d9 100755
 +  if(NOT _drdds_py_shared STREQUAL _drdds_py_text)
 +    string(REPLACE "Python::" "Python3::" _drdds_py_shared "${_drdds_py_shared}")
 +    string(REPLACE "\${Python_" "\${Python3_" _drdds_py_shared "${_drdds_py_shared}")
++    # Intermediate Interpreter-only lookups can reset FindPython's component
++    # variables even though its validated development targets remain available.
++    # Restore the two generator inputs instead of importing NumPy again.
++    string(REPLACE "find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)"
++      "if(TARGET Python3::NumPy AND TARGET Python3::Python AND TARGET Python3::Module AND Python3_EXECUTABLE STREQUAL _drdds_python_executable)\n  set(Python3_INCLUDE_DIRS \"\${_drdds_python_include_dirs}\")\n  set(Python3_NumPy_INCLUDE_DIRS \"\${_drdds_numpy_include_dirs}\")\nelse()\n  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)\nendif()"
++      _drdds_py_shared "${_drdds_py_shared}")
 +    set(_drdds_shared_py_dir "${CMAKE_CURRENT_BINARY_DIR}/rosidl_py_shared_cmake")
 +    file(COPY "${rosidl_generator_py_DIR}/" DESTINATION "${_drdds_shared_py_dir}")
 +    file(WRITE "${_drdds_shared_py_dir}/rosidl_generator_py_generate_interfaces.cmake" "${_drdds_py_shared}")
@@ -2781,10 +2930,10 @@ index e9b9e23..862f4d9 100755
  ament_package()
 diff --git a/src/drdds/cmake/ParallelMakeObjects.cmake b/src/drdds/cmake/ParallelMakeObjects.cmake
 new file mode 100644
-index 0000000..f3b20cd
+index 0000000..aeec863
 --- /dev/null
 +++ b/src/drdds/cmake/ParallelMakeObjects.cmake
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,71 @@
 +# Make orders an entire consumer target after each linked library. Generated
 +# headers need only code generation, not completion of every producer library.
 +# Keep the public libraries/links/exports, but compile their objects as peers.
@@ -2839,8 +2988,20 @@ index 0000000..f3b20cd
 +    endif()
 +  endforeach()
 +  foreach(_target IN LISTS _libraries)
-+    # An order-only edge keeps arbitrary nested msg/srv dependencies safe;
-+    # compiler depfiles still decide which objects need rebuilding afterwards.
-+    add_dependencies(${_target}__objects ${_generators})
++    # Each backend needs its own complete generated sources plus the matching
++    # C or C++ message headers. Waiting for unrelated backends (in particular
++    # Python) is unnecessary. Unknown/new backends keep the conservative graph.
++    set(_required "${_target}__sources")
++    if(_target STREQUAL "${PROJECT_NAME}__rosidl_generator_c")
++      # Its source generator also produces every C message/function header.
++    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_cpp$")
++      list(APPEND _required ${PROJECT_NAME}__cpp)
++    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_c$"
++        OR _target STREQUAL "${PROJECT_NAME}__rosidl_generator_py")
++      list(APPEND _required ${PROJECT_NAME}__rosidl_generator_c__sources)
++    else()
++      set(_required ${_generators})
++    endif()
++    add_dependencies(${_target}__objects ${_required})
 +  endforeach()
 +endfunction()
