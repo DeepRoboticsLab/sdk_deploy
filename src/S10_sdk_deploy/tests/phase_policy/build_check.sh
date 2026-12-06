@@ -10,4 +10,4 @@ g++ -std=c++17 -O2 "$test_dir/offline_runner_check.cpp" \
  -I/usr/include/eigen3 -I"$ort_root/include" -L"$ort_root/lib" \
  -Wl,-rpath,"$ort_root/lib" -lonnxruntime -pthread -o "$build_dir/offline_runner_check"
 "$build_dir/offline_runner_check" "$sdk_root/policy/policy.onnx" \
- "${1:-$sdk_root/policy/low_speed_v59.onnx}" "${2:-$build_dir/native_trace.csv}"
+ "${1:-$sdk_root/policy/low_speed_factory_v110.onnx}" "${2:-$build_dir/native_trace.csv}"

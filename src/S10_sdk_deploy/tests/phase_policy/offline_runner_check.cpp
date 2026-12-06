@@ -23,7 +23,7 @@ int main(int argc,char**argv){
     for(int step=0;step<600;++step){
         double t=step*.02;
         float angle=.02*std::sin(t*.3);
-        float roll=(step>=280 && step<310)?.23f:0.f;
+        float roll=(step>=280 && step<310)?.36f:0.f;
         state.base_rot_mat=(Eigen::AngleAxisf(angle,Vec3f::UnitZ())*Eigen::AngleAxisf(roll,Vec3f::UnitX())).toRotationMatrix();
         state.base_omega<<0.,0.,.006*std::cos(t*.3);
         for(int i=0;i<16;++i){state.joint_vel(i)=.01*std::sin(t+i);state.joint_tau(i)=i*.2f;}
