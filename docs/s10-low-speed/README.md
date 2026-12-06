@@ -1,5 +1,7 @@
-# S10 optional low-speed policy (bounty 1)
+# S10可选低速策略：当前v120仿真候选
 
-The current simulation candidate is [factory fine-tuning v110](factory-finetune-v110.md), with exact ONNX weights in "src/S10_sdk_deploy/policy/low_speed_factory_v110.onnx". The original default model remains available. The native offline harness now defaults to v110; pass a model path as the first argument to select another candidate.
+当前版本：[v120历史观测与连续恢复](sim-candidate-v120.md)。输入589，运行器同时兼容原厂57和历史76模型。默认原厂policy.onnx保留，v120需显式选择。离线测试默认加载v120。
 
-The shared 57/76-observation runner contract and command-unit documentation are in the [v59 reference](README_v59.md). Unlike v59, v110 consumes the existing measured torque channels for reference eligibility. Physical temperature, gait, obstacle, ARM and official acceptance remain pending.
+提交仿真结果，申请官方实机验证；步态平顺性/观感和逐关节真实温升等待实测，同时核对真实三轴响应、越障和ARM部署。尚未完成全部验收。
+
+历史说明：[v110](factory-finetune-v110.md) · [v59及指令单位](README_v59.md)。

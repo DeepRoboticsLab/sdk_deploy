@@ -16,6 +16,7 @@
 #include <ctime>
 #include <cmath>
 #include <utility>
+#include <deque>
 #include <onnxruntime_cxx_api.h>
 #include <onnxruntime_c_api.h>
 
@@ -29,6 +30,7 @@ private:
 
     const int motor_num = 16;
     int observation_dim = 57;
+    std::deque<VecXf> sensor_history_;
     const int action_dim = 16;
     double agent_timestep = 0.02;
     float current_time;
@@ -96,6 +98,14 @@ private:
     double recovery_trigger_tilt_ = 0.18;
     double recovery_settle_tilt_ = 0.06;
     double recovery_settle_gyro_ = 0.4;
+    double recovery_yaw_trigger_ = 0.3, recovery_yaw_settle_ = 0.22;
+    double recovery_raw_blend_margin_ = 0.0;
+    double recovery_soft_blend_start_ = 0.0, recovery_soft_blend_stop_ = 0.0;
+    double recovery_filter_tau_ = 0.0;
+    double recovery_filtered_trigger_ = 0.1;
+    double recovery_filtered_settle_ = 0.06;
+    bool recovery_filter_lateral_only_ = false;
+    Eigen::Vector2d recovery_filtered_gravity_ = Eigen::Vector2d::Zero();
     
     float time_step = 0.;
     int stop_count = 1000;
@@ -130,14 +140,22 @@ public:
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
         const auto shape = session_.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape();
-        if (shape.size() != 2 || shape[0] != 1 || (shape[1] != 57 && shape[1] != 76)) {
-            throw std::runtime_error("S10 policy requires obs [1,57] or [1,76]");
+        if (shape.size() != 2 || shape[0] != 1 || (shape[1] != 57 && shape[1] != 76 && shape[1] != 589)) {
+            throw std::runtime_error("S10 policy requires obs [1,57], [1,76] or history [1,589]");
         }
         observation_dim = static_cast<int>(shape[1]);
         input_observationShape[1] = shape[1];
-        if (observation_dim == 76) {
+        if (observation_dim >= 76) {
             Ort::AllocatorWithDefaultOptions allocator;
             const auto metadata = session_.GetModelMetadata();
+            if (observation_dim == 589) {
+                auto frames = metadata.LookupCustomMetadataMapAllocated("velocity_history_frames", allocator);
+                auto layout = metadata.LookupCustomMetadataMapAllocated("history_layout", allocator);
+                if (!frames || std::string(frames.get()) != "10" || !layout ||
+                    std::string(layout.get()) != "9past57_then_current76") {
+                    throw std::runtime_error("History policy requires explicit ten-frame SDK57 layout metadata");
+                }
+            }
             auto period = metadata.LookupCustomMetadataMapAllocated("phase_period_s", allocator);
             auto transition = metadata.LookupCustomMetadataMapAllocated("phase_transition_s", allocator);
             if (!period || !transition) {
@@ -170,6 +188,21 @@ public:
                 recovery_settle_tilt_ = read("recovery_settle_tilt");
                 recovery_settle_gyro_ = read("recovery_settle_gyro");
                 const double settle_s = read("recovery_settle_s");
+                auto optional = [&](const char* key,double fallback) {
+                    auto value=metadata.LookupCustomMetadataMapAllocated(key,allocator);
+                    return value ? std::stod(value.get()) : fallback;
+                };
+                recovery_yaw_trigger_=optional("recovery_yaw_trigger_tilt",recovery_trigger_tilt_);
+                recovery_yaw_settle_=optional("recovery_yaw_settle_tilt",recovery_settle_tilt_);
+                recovery_raw_blend_margin_=optional("recovery_raw_blend_margin",0.0);
+                recovery_soft_blend_start_=optional("recovery_soft_blend_start",0.0);
+                recovery_soft_blend_stop_=optional("recovery_soft_blend_stop",0.0);
+                if (!(recovery_yaw_trigger_>=0.05 && recovery_yaw_trigger_<=0.5 &&
+                      recovery_yaw_settle_>0.0 && recovery_yaw_settle_<recovery_yaw_trigger_ &&
+                      recovery_raw_blend_margin_>=0.0 && recovery_raw_blend_margin_<=0.2 &&
+                      recovery_soft_blend_start_>=0.0 && recovery_soft_blend_stop_>=recovery_soft_blend_start_)) {
+                    throw std::runtime_error("Smooth recovery metadata is out of range");
+                }
                 if (!(recovery_trigger_tilt_ >= 0.05 && recovery_trigger_tilt_ <= 0.5 &&
                       recovery_settle_tilt_ > 0.0 && recovery_settle_tilt_ < recovery_trigger_tilt_ &&
                       recovery_settle_gyro_ > 0.0 && recovery_settle_gyro_ <= 5.0 &&
@@ -177,6 +210,19 @@ public:
                     throw std::runtime_error("Recovery metadata is out of range");
                 }
                 recovery_required_ticks_ = static_cast<int>(std::round(settle_s / agent_timestep));
+                auto filter_tau = metadata.LookupCustomMetadataMapAllocated("recovery_tilt_filter_tau_s", allocator);
+                if (filter_tau) {
+                    recovery_filter_tau_ = std::stod(filter_tau.get());
+                    recovery_filtered_trigger_ = read("recovery_filtered_trigger_tilt");
+                    recovery_filtered_settle_ = read("recovery_filtered_settle_tilt");
+                    auto lateral_only = metadata.LookupCustomMetadataMapAllocated("recovery_filter_lateral_only", allocator);
+                    recovery_filter_lateral_only_ = lateral_only && std::string(lateral_only.get()) == "1";
+                    if (!(recovery_filter_tau_ >= 0.05 && recovery_filter_tau_ <= 5.0 &&
+                          recovery_filtered_trigger_ >= 0.03 && recovery_filtered_trigger_ <= 0.3 &&
+                          recovery_filtered_settle_ > 0.0 && recovery_filtered_settle_ < recovery_filtered_trigger_)) {
+                        throw std::runtime_error("Filtered recovery metadata is out of range");
+                    }
+                }
             }
         }
         kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
@@ -244,6 +290,8 @@ public:
         last_yaw_mode_ = false;
         recovering_ = false;
         recovery_settled_ticks_ = 0;
+        recovery_filtered_gravity_.setZero();
+        sensor_history_.clear();
     }
 
     int GetObservationDimension() const { return observation_dim; }
@@ -296,7 +344,11 @@ public:
                               joint_vel_rl, 
                               last_action_eigen;
 
-        if (observation_dim == 76) {
+        if (observation_dim >= 76) {
+            if (recovery_filter_tau_ > 0.0) {
+                const double alpha = agent_timestep / (recovery_filter_tau_ + agent_timestep);
+                recovery_filtered_gravity_ += alpha * (projected_gravity.head<2>().cast<double>() - recovery_filtered_gravity_);
+            }
             // These are SI commands after the existing joystick/DDS scaling.
             const bool lateral = command(1) > 0.005f && command(1) < 0.15f &&
                                  std::abs(command(0)) < 0.01f && std::abs(command(2)) < 0.01f;
@@ -318,15 +370,20 @@ public:
                 if (yaw_phase_enabled_) lateral_heading_reference_ += command(2) * agent_timestep;
             }
             if (active && recovery_enabled_) {
+                const double trigger=yaw_mode ? recovery_yaw_trigger_ : recovery_trigger_tilt_;
+                const double settle=yaw_mode ? recovery_yaw_settle_ : recovery_settle_tilt_;
                 const double tilt = projected_gravity.head<2>().norm();
-                if (tilt > recovery_trigger_tilt_) {
+                const bool use_filter = recovery_filter_tau_ > 0.0 && (!recovery_filter_lateral_only_ || !yaw_mode);
+                const double filtered_tilt = recovery_filtered_gravity_.norm();
+                if (tilt > trigger || (use_filter && filtered_tilt > recovery_filtered_trigger_)) {
                     recovering_ = true;
                     recovery_settled_ticks_ = 0;
                 }
                 if (recovering_) {
                     lateral_elapsed_ = 0.0;
                     if (!preserve_heading_on_recovery_) lateral_heading_reference_ = yaw;
-                    const bool quiet = tilt < recovery_settle_tilt_ && ro.base_omega.head<2>().norm() < recovery_settle_gyro_;
+                    const bool quiet = tilt < settle && ro.base_omega.head<2>().norm() < recovery_settle_gyro_ &&
+                        (!use_filter || filtered_tilt < recovery_filtered_settle_);
                     recovery_settled_ticks_ = quiet ? recovery_settled_ticks_ + 1 : 0;
                     if (recovery_settled_ticks_ >= recovery_required_ticks_) {
                         recovering_ = false;
@@ -337,7 +394,18 @@ public:
             last_yaw_mode_ = yaw_mode;
             const double phase = std::fmod(lateral_elapsed_ / (yaw_mode ? yaw_period_ : lateral_period_), 1.0);
             const double progress = std::max(0.0, std::min(1.0, lateral_elapsed_ / lateral_transition_));
-            const double blend = progress * progress * (3.0 - 2.0 * progress);
+            double blend = progress * progress * (3.0 - 2.0 * progress);
+            if (recovery_enabled_ && recovery_raw_blend_margin_>0.0) {
+                const double trigger=yaw_mode ? recovery_yaw_trigger_ : recovery_trigger_tilt_;
+                const double factor=std::max(0.0,std::min(1.0,(trigger-projected_gravity.head<2>().norm())/recovery_raw_blend_margin_));
+                blend*=factor*factor*(3.0-2.0*factor);
+            }
+            if (recovery_enabled_ && recovery_filter_tau_>0.0 && (!recovery_filter_lateral_only_ || !yaw_mode) &&
+                recovery_soft_blend_stop_>recovery_soft_blend_start_ && recovery_soft_blend_start_>0.0) {
+                const double factor=std::max(0.0,std::min(1.0,(recovery_soft_blend_stop_-recovery_filtered_gravity_.norm())/
+                    (recovery_soft_blend_stop_-recovery_soft_blend_start_)));
+                blend*=factor*factor*(3.0-2.0*factor);
+            }
             const double difference = yaw - lateral_heading_reference_;
             const double heading = active ? std::max(-0.5, std::min(0.5,
                 std::atan2(std::sin(difference), std::cos(difference)))) : 0.0;
@@ -351,6 +419,16 @@ public:
             }
         }
 
+        if (observation_dim == 589) {
+            const VecXf frame = current_observation_.head(76);
+            if (sensor_history_.empty()) {
+                for (int i=0; i<9; ++i) sensor_history_.push_back(frame.head(57));
+            }
+            for (int i=0; i<9; ++i) current_observation_.segment(i*57,57)=sensor_history_[i];
+            current_observation_.tail(76)=frame;
+            sensor_history_.pop_front();
+            sensor_history_.push_back(frame.head(57));
+        }
         current_action_eigen = Onnx_infer(current_observation_);
         last_action_eigen = current_action_eigen;
 

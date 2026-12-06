@@ -1,0 +1,8 @@
+{
+  "input_dimension": 76,
+  "samples": 600,
+  "state_max_abs_error": 7.450580596923828e-09,
+  "target_max_abs_error": 1.239431761668186e-07,
+  "robot_connected": false,
+  "temperature_measured": false
+}

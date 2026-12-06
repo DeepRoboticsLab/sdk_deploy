@@ -12,7 +12,7 @@ int main(int argc,char**argv){
     S10PolicyRunner compatible("compatible",argv[1]);
     S10PolicyRunner phase("phase",argv[2]);
     original.OnEnter();compatible.OnEnter();phase.OnEnter();
-    if(compatible.GetObservationDimension()!=57 || phase.GetObservationDimension()!=76)return 3;
+    if(compatible.GetObservationDimension()!=57 || (phase.GetObservationDimension()!=589 && phase.GetObservationDimension()!=76))return 3;
     RobotBasicState state;
     state.joint_pos<<.05,-.35,.65,0.,-.05,-.35,.65,0.,.05,.35,-.65,0.,-.05,.35,-.65,0.;
     UserCommand command;
@@ -23,7 +23,7 @@ int main(int argc,char**argv){
     for(int step=0;step<600;++step){
         double t=step*.02;
         float angle=.02*std::sin(t*.3);
-        float roll=(step>=280 && step<310)?.36f:0.f;
+        float roll=(step>=220 && step<280)||(step>=420 && step<480)?.15f:((step>=280 && step<310)?.36f:0.f);
         state.base_rot_mat=(Eigen::AngleAxisf(angle,Vec3f::UnitZ())*Eigen::AngleAxisf(roll,Vec3f::UnitX())).toRotationMatrix();
         state.base_omega<<0.,0.,.006*std::cos(t*.3);
         for(int i=0;i<16;++i){state.joint_vel(i)=.01*std::sin(t+i);state.joint_tau(i)=i*.2f;}
@@ -38,7 +38,7 @@ int main(int argc,char**argv){
         if(!c.allFinite())return 4;
         trace<<step;
         const auto& observation=phase.GetLastObservation();
-        for(int i=0;i<76;++i)trace<<","<<observation(i);
+        for(int i=0;i<phase.GetObservationDimension();++i)trace<<","<<observation(i);
         for(int i=0;i<16;++i)trace<<","<<c(i,1)<<","<<c(i,3);
         trace<<"\n";
     }
