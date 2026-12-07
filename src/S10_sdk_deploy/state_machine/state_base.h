@@ -17,6 +17,8 @@
 #include "motion_state_feedback.hpp"
 #include "basic_function.hpp"
 #include "parameters/control_parameters.h"
+#include <cstring>
+#include <memory>
 
 using namespace types;
 using namespace interface;
