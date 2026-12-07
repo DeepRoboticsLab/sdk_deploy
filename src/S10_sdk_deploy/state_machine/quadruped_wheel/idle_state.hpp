@@ -111,12 +111,9 @@ namespace qw {
 
         void PrintEigenVectorf(const VecXf &vec, int width = 6) {
             for (int i = 0; i < vec.size(); ++i) {
-                std::cout << std::setw(width)
-                          << std::setprecision(3)
-                          << std::right
-                          << vec(i) << " ";  // 输出矩阵元素
+                std::printf("%*.3g ", width, vec(i));
             }
-            std::cout << "\n";
+            std::printf("\n");
         }
 
 

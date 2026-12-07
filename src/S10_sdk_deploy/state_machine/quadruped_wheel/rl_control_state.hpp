@@ -11,10 +11,11 @@
 #pragma once
 #include "state_base.h"
 #include "policy_runner_base.hpp"
-#include "s10_policy_runner.hpp"
+#include "s10_policy_factory.hpp"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
+#include <climits>
+#include <cstdlib>
 #include "basic_function.hpp"
 
 namespace qw {
@@ -27,14 +28,13 @@ namespace qw {
         int state_run_cnt_;
 
         std::shared_ptr<PolicyRunnerBase> policy_ptr_;
-        std::shared_ptr<S10PolicyRunner> s10_policy_;
 
         std::thread run_policy_thread_;
         bool start_flag_ = true;
 
         float policy_cost_time_ = 1;
 
-        Eigen::MatrixXf acc_rot = Eigen::MatrixXf::Zero(20, 3);
+        MatXf acc_rot = MatXf::Zero(20, 3);
         int acc_rot_count = 0;
 
         void UpdateRobotObservation() {
@@ -82,13 +82,14 @@ namespace qw {
         RLControlState(const RobotName &robot_name, const std::string &state_name,
                        std::shared_ptr<ControllerData> data_ptr) : StateBase(robot_name, state_name, data_ptr) {
             if (robot_name_ == RobotName::S10) {
-                namespace fs = std::filesystem;
-                fs::path base = fs::path(__FILE__).parent_path();
-                auto model_path = fs::canonical(base / ".." / ".." / "policy" / "policy.onnx");
-                s10_policy_ = std::make_shared<S10PolicyRunner>("s10_policy", model_path.string());
+                std::string fpath(__FILE__);
+                auto slash = fpath.find_last_of("/");
+                std::string rel = (slash == std::string::npos ? "." : fpath.substr(0, slash)) + "/../../policy/policy.onnx";
+                char resolved[PATH_MAX];
+                std::string model_path = (::realpath(rel.c_str(), resolved) != nullptr) ? std::string(resolved) : rel;
+                policy_ptr_ = CreateS10PolicyRunner("s10_policy", model_path);
             }
 
-            policy_ptr_ = s10_policy_;
             if (!policy_ptr_) {
                 std::cerr << "error policy" << std::endl;
                 exit(0);
@@ -101,7 +102,7 @@ namespace qw {
         virtual void OnEnter() {
             state_run_cnt_ = -1;
             start_flag_ = true;
-            run_policy_thread_ = std::thread(std::bind(&RLControlState::PolicyRunner, this));
+            run_policy_thread_ = std::thread([this]() { this->PolicyRunner(); });
             policy_ptr_->OnEnter();
             StateBase::msfb_.UpdateCurrentState(RobotMotionState::RLControlMode);
         };

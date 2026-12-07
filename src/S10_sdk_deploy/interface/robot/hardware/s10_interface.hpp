@@ -16,7 +16,7 @@ protected:
             ++cnt;
             usleep(1000);
 
-            rclcpp::spin_some(this->get_node());
+            rcl_lite::spin_some(this->get_node());
             current_joint_pos = this->GetJointPosition();
             for (int i = 0; i < dof_num_; ++i) {
                 if (!data_updated_[i] && current_joint_pos(i) != last_joint_pos(i) &&
@@ -62,15 +62,16 @@ public:
     S10Interface(const std::string &robot_name) : DdsInterface(robot_name, 16) {
         battery_data_.resize(2 * BATTERY_DATA_SIZE);
 
-        float init_pos_offset[16] = 
-                            {-35, -145, 156, 0.,
-                             35, -145, 156, 0,
-                             -35, 145, -156, 0,
-                             35, 145, -156, 0};
-        float joint_dir[16] = {1, 1, -1, 1, 
-                               1, -1, 1, -1,
-                               -1, 1, -1, 1.,
-                               -1, -1, 1, -1};
+        float init_pos_offset[16] =
+            {-35, -145, 156, 0.,
+              35, -145, 156, 0,
+             -35,  145, -156, 0,
+              35,  145, -156, 0};
+        float joint_dir[16] =
+            { 1,  1, -1,  1,
+              1, -1,  1, -1,
+             -1,  1, -1,  1.,
+             -1, -1,  1, -1};
         for (int i = 0; i < dof_num_; ++i) {
             pos_offset_[i] = init_pos_offset[i];
             joint_dir_[i] = joint_dir[i];
@@ -80,31 +81,21 @@ public:
         }
     }
 
-    ~S10Interface() {
-    }
+    ~S10Interface() {}
 
     virtual void Start() {
         time_stamp_ = GetTimestampMs();
         ResetPositionOffset();
     }
 
-    virtual void Stop() {
-    }
+    virtual void Stop() {}
 
-    /**
-     * Sends joint commands to the robot.
-     * Input matrix layout: [dof × 5] → [kp, pos, kd, vel, torque_ff]
-     * 
-     * ⚠ Torque values (column 4) are protected by low-level hardware torque limits
-     *    → commands exceeding limits are saturated at the firmware/hardware level
-     * 
-     * Joints with index % 4 == 3 have kp forced to 0 (velocity/torque mode)
-     */
-    virtual void SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) {
-        auto msg = drdds::msg::JointsDataCmd();
+    virtual void SetJointCommand(MatXf input) {
+        drdds__msg__JointsDataCmd msg;
+        drdds__msg__JointsDataCmd__init(&msg);
         for (int i = 0; i < dof_num_; ++i) {
             msg.data.joints_data[i].position =
-                    (input(i, 1) - joint_config_[i].offset) * joint_config_[i].dir;
+                (input(i, 1) - joint_config_[i].offset) * joint_config_[i].dir;
             msg.data.joints_data[i].velocity = input(i, 3) * joint_dir_[i];
             msg.data.joints_data[i].torque = input(i, 4) * joint_dir_[i];
             msg.data.joints_data[i].kp = input(i, 0);
@@ -114,9 +105,7 @@ public:
             msg.data.joints_data[i].kd = input(i, 2);
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
-        joint_cmd_pub_->publish(msg);
-
+        (void)rcl_publish(&joint_cmd_pub_, &msg, nullptr);
+        drdds__msg__JointsDataCmd__fini(&msg);
     }
-
 };
-
