@@ -15,51 +15,27 @@
 #include <unistd.h>
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
-#include <functional>
-#include <iomanip>
+#include <ctime>
 #include <iostream>
-#include <list>
-#include <set>
-#include <sstream>
 #include <string>
-#include <thread>
-#include <unordered_map>
 #include <vector>
 
 #include "common_types.h"
 #include "custom_types.h"
 #include "heartbeat.hpp"
-#include "json.hpp"
+#include "mini_json.hpp"
 #include "user_command_interface.h"
 
-using json = nlohmann::json;
+using json = mini_json::json;
 
 class GamepadInterface : public UserCommandInterface {
 public:
     GamepadInterface(RobotName robot_name) : UserCommandInterface(robot_name) {
         mHeartbeat_ = std::make_unique<Heartbeat>();
-
-        // 实际手柄设备使用 M系列 ProductID(0x0010) 作为 Type 高位
-        constexpr uint32_t kCA9BasicType = (CA9TypeHigh << 16) | BasicTypeLow;   // 1048676
-        constexpr uint32_t kCA9MotionType = (CA9TypeHigh << 16) | MotionTypeLow; // 1048577
-        constexpr uint32_t kCA9SDKType   = (CA9TypeHigh << 16) | SDKTypeLow;     // 1048581
-
-        // === 心跳 === type=1048676, command=5
-        mHandleMap_[kCA9BasicType][kCmdHeartbeat] = std::bind(
-            &GamepadInterface::Handle_Heartbeat, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
-
-        // === 摇杆(轴指令) === type=1048577(运动模块), command=1048578
-        mHandleMap_[kCA9MotionType][kCmdSteer] = std::bind(
-            &GamepadInterface::Handle_Steer, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
-
-        // === 按键 === type=1048581(SDK模块), command=1048578
-        mHandleMap_[kCA9SDKType][kCmdSteer] = std::bind(
-            &GamepadInterface::Handle_Key, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
     }
 
     ~GamepadInterface() {}
@@ -193,11 +169,16 @@ public:
         cmd_info.type = type;
         cmd_info.command = command;
 
-        if (mHandleMap_[type][command]) {
-            mHandleMap_[type][command](items, response, cmd_info);
+        constexpr int kCA9BasicType = static_cast<int>((CA9TypeHigh << 16) | BasicTypeLow);
+        constexpr int kCA9MotionType = static_cast<int>((CA9TypeHigh << 16) | MotionTypeLow);
+        constexpr int kCA9SDKType   = static_cast<int>((CA9TypeHigh << 16) | SDKTypeLow);
+        if (type == kCA9BasicType && command == static_cast<int>(kCmdHeartbeat)) {
+            Handle_Heartbeat(items, response, cmd_info);
+        } else if (type == kCA9MotionType && command == static_cast<int>(kCmdSteer)) {
+            Handle_Steer(items, response, cmd_info);
+        } else if (type == kCA9SDKType && command == static_cast<int>(kCmdSteer)) {
+            Handle_Key(items, response, cmd_info);
         } else {
-            // std::cout << "[CMD] Unknown command from " << cmd_info.ip
-            //           << " Type=" << type << " Command=" << command << std::endl;
             response = buildResponse(cmd_info, 1, "Unknown command");
         }
         return true;
@@ -260,7 +241,8 @@ public:
         }
         size_t offset = 0;
         while (offset < in.size()) {
-            size_t chunkLen = std::min(max_packet_size, in.size() - offset);
+            size_t rem = in.size() - offset;
+            size_t chunkLen = (max_packet_size < rem) ? max_packet_size : rem;
             out.push_back(in.substr(offset, chunkLen));
             offset += chunkLen;
         }
@@ -268,10 +250,6 @@ public:
 
 private:
     std::unique_ptr<Heartbeat> mHeartbeat_;
-
-    using HANDLE_FUNC = std::function<void(json& item, std::string& res, const CmdInfo& cmd_info)>;
-
-    std::unordered_map<int, std::unordered_map<int, HANDLE_FUNC>> mHandleMap_;
 
     bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
         if (!buf || len == 0) return false;
@@ -297,7 +275,7 @@ private:
             type = root["Type"].get<int>();
             command = root["Command"].get<int>();
 
-        } catch (const json::parse_error& e) {
+        } catch (const mini_json::parse_error& e) {
             std::cerr << "JSON Parse Error: " << e.what() << std::endl;
             return false;
         } catch (const std::exception& e) {
@@ -310,8 +288,12 @@ private:
     void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
         if (isNew) {
             root = json::object();
-            root["PatrolDevice"] = {
-                {"Items", json::object()}, {"Type", type}, {"Command", command}, {"Time", getCurrentDateTime()}};
+            json pd = json::object();
+            pd["Items"] = json::object();
+            pd["Type"] = type;
+            pd["Command"] = command;
+            pd["Time"] = getCurrentDateTime();
+            root["PatrolDevice"] = std::move(pd);
         } else {
             root["PatrolDevice"]["Type"] = type;
             root["PatrolDevice"]["Command"] = command;
@@ -394,10 +376,13 @@ private:
     }
 
     void Handle_Key(json& items, std::string& res, const CmdInfo& cmd_info) {
-        static std::unordered_map<std::string, KeyCode> keyMap = {{"G12_KEY_C", KeyCode::L1},
-                                                                  {"G12_KEY_A", KeyCode::L2},
-                                                                  {"G12_KEY_B", KeyCode::R1},
-                                                                  {"G12_KEY_D", KeyCode::R2}};
+        auto lookupKey = [](const std::string& s, KeyCode& out) -> bool {
+            if (s == "G12_KEY_C") { out = KeyCode::L1; return true; }
+            if (s == "G12_KEY_A") { out = KeyCode::L2; return true; }
+            if (s == "G12_KEY_B") { out = KeyCode::R1; return true; }
+            if (s == "G12_KEY_D") { out = KeyCode::R2; return true; }
+            return false;
+        };
 
         if (items.contains("KeyList") && items["KeyList"].is_array()) {
             std::cout << "[CMD] Key from " << cmd_info.ip << " keys=[";
@@ -411,8 +396,8 @@ private:
                 if (key.is_string()) {
                     std::string keyStr = key.get<std::string>();
 
-                    if (keyMap.count(keyStr)) {
-                        KeyCode code = keyMap[keyStr];
+                    KeyCode code;
+                    if (lookupKey(keyStr, code)) {
                         switch (code) {
                             case KeyCode::L1:
                                 if (msfb_->GetCurrentState() == RobotMotionState::WaitingForStand 
@@ -453,8 +438,9 @@ private:
         std::time_t currentTime = std::chrono::system_clock::to_time_t(now);
         std::tm* localTime = std::localtime(&currentTime);
         auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
-        std::stringstream ss;
-        ss << std::put_time(localTime, "%Y-%m-%d %H:%M:%S") << "." << std::setw(3) << std::setfill('0') << ms.count();
-        return ss.str();
+        char buf[32], out[40];
+        std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", localTime);
+        std::snprintf(out, sizeof(out), "%s.%03d", buf, static_cast<int>(ms.count()));
+        return std::string(out);
     }
 };

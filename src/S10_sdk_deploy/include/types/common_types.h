@@ -1,45 +1,41 @@
-
 #pragma once
 
-#include <Eigen/Dense>
-#include <iostream>
-#include <iomanip>
-#include <vector>
-#include <deque>
-#include <map>
+#include "mini_math.hpp"
+#include <arpa/inet.h>
+#include <climits>
 #include <cmath>
+#include <csignal>
+#include <fcntl.h>
+#include <iostream>
+#include <limits.h>
+#include <map>
 #include <memory>
-#include <thread>
-#include <algorithm>
-#include <sstream>
-#include <fstream>
-#include <sys/timerfd.h>
+#include <netinet/in.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string>
 #include <sys/epoll.h>
 #include <sys/socket.h>
-#include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/timerfd.h>
+#include <sys/types.h>
+#include <thread>
 #include <unistd.h>
-#include <stdint.h>
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <csignal>
-#include <pthread.h>
-
+#include <vector>
 
 namespace types {
-using Vec3f = Eigen::Vector3f;
-using Vec3d = Eigen::Vector3d;
-using Vec4f = Eigen::Vector4f;
-using Vec4d = Eigen::Vector4d;
-using VecXf = Eigen::VectorXf;
-using VecXd = Eigen::VectorXd;
+using Vec3f = mini_math::SmallVec<float, 3>;
+using Vec3d = mini_math::SmallVec<double, 3>;
+using Vec4f = mini_math::SmallVec<float, 4>;
+using Vec4d = mini_math::SmallVec<double, 4>;
+using VecXf = mini_math::DynVec<float>;
+using VecXd = mini_math::DynVec<double>;
 
-using Mat3f = Eigen::Matrix3f;
-using Mat3d = Eigen::Matrix3d;
-using MatXf = Eigen::MatrixXf;
-using MatXd = Eigen::MatrixXd;
+using Mat3f = mini_math::Mat3<float>;
+using Mat3d = mini_math::Mat3<double>;
+using MatXf = mini_math::DynMat<float>;
+using MatXd = mini_math::DynMat<double>;
 
 const float gravity = 9.815;
 
@@ -60,7 +56,7 @@ struct RobotBasicState {
         base_rot_mat.setIdentity();
         base_omega.setZero();
         base_acc.setZero();
-        flt_base_acc_mat = Eigen::MatrixXf::Zero(20, 3);
+        flt_base_acc_mat = MatXf::Zero(20, 3);
         joint_pos = VecXf::Zero(dof);
         joint_vel = VecXf::Zero(dof);
         joint_tau = VecXf::Zero(dof);
@@ -85,10 +81,9 @@ struct RobotAction {
     }
 };
 
-
 struct UserCommand {
     double time_stamp;
-        uint8_t safe_control_mode; //0 normal, 1 stand, 2 sit, 3 joint damping
+    uint8_t safe_control_mode; //0 normal, 1 stand, 2 sit, 3 joint damping
     uint8_t target_mode;
     float forward_vel_scale = 0;
     float side_vel_scale = 0;
@@ -97,13 +92,12 @@ struct UserCommand {
 };
 
 enum FromType {
-    inside = 0,   // 内部：手柄/巡检平台下发的指令
-    user,         // 用户：用户下发的指令
+    inside = 0,
+    user,
 };
 
 enum class HandleType : uint8_t { xml = 0x00, json = 0x01 };
 
-// 协议头常量定义（与实际手柄设备协议对齐）
 constexpr int kHeaderSize = 16;
 constexpr int kMaxPacketCount = 255;
 constexpr uint8_t kMagicByte0 = 0xeb;
@@ -113,13 +107,11 @@ constexpr uint8_t kFromTypeInside = 0x90;
 constexpr uint8_t kFromTypeUser = 0x91;
 constexpr uint8_t kProtocolVersion = 0x01;
 
-// 协议头字节索引（与实际手柄设备对齐）
-// 格式: [0xeb][FromType][0xeb][0x90][bodyLen_lo][bodyLen_hi][dataId_lo][dataId_hi][dataFlag][reserved x7]
 enum HeaderIndex {
-    IDX_MAGIC0 = 0,         // 0xeb
-    IDX_FROM_TYPE_BYTE = 1, // 0x90(inside) / 0x91(user)
-    IDX_MAGIC1 = 2,         // 0xeb
-    IDX_MAGIC2 = 3,         // 0x90
+    IDX_MAGIC0 = 0,
+    IDX_FROM_TYPE_BYTE = 1,
+    IDX_MAGIC1 = 2,
+    IDX_MAGIC2 = 3,
     IDX_BODYLEN_LO = 4,
     IDX_BODYLEN_HI = 5,
     IDX_DATAID_LO = 6,
@@ -130,7 +122,6 @@ enum HeaderIndex {
     IDX_RESERVED_START = 11,
 };
 
-// Type 高位定义（参考 basic_server）
 enum TypeHigh : uint32_t {
     BaseTypeHigh = 0x0000,
     CA9TypeHigh  = 0x0010,
@@ -138,50 +129,44 @@ enum TypeHigh : uint32_t {
     CR1TypeHigh  = 0x0030,
 };
 
-// Type 低位定义
 enum TypeLow : uint32_t {
-    BasicTypeLow      = 0x0064,  // 100 - 基础模块
-    MotionTypeLow     = 0x0001,  // 运动模块
-    DeviceTypeLow     = 0x0002,  // 设备模块
-    NavigationTypeLow = 0x0003,  // 导航模块
-    AutoChargeTypeLow = 0x0004,  // 自主充电
-    SDKTypeLow        = 0x0005,  // SDK/二开协议
+    BasicTypeLow      = 0x0064,
+    MotionTypeLow     = 0x0001,
+    DeviceTypeLow     = 0x0002,
+    NavigationTypeLow = 0x0003,
+    AutoChargeTypeLow = 0x0004,
+    SDKTypeLow        = 0x0005,
 };
 
-// Command 高位定义
 enum CommandHigh : uint32_t {
-    PeriodCommandHigh = 0x00f0,  // 周期上报
+    PeriodCommandHigh = 0x00f0,
 };
 
-// Command 低位定义
 enum CommandLow : uint32_t {
-    ReportCommandLow         = 0x0000,  // 主动上报
-    GetCommandLow            = 0x0001,  // 查询
-    SetCommandLow            = 0x0002,  // 修改
-    AddCommandLow            = 0x0003,  // 增加
-    DeleteCommandLow         = 0x0004,  // 删除
-    PeriodDistributeCommandLow = 0x0005,  // 周期下发
+    ReportCommandLow           = 0x0000,
+    GetCommandLow              = 0x0001,
+    SetCommandLow              = 0x0002,
+    AddCommandLow              = 0x0003,
+    DeleteCommandLow           = 0x0004,
+    PeriodDistributeCommandLow = 0x0005,
 };
 
-// 常用组合 Type 值
-constexpr uint32_t kBasicType   = (BaseTypeHigh << 16) | BasicTypeLow;      // 100
-constexpr uint32_t kMotionType  = (BaseTypeHigh << 16) | MotionTypeLow;     // 1
-constexpr uint32_t kDeviceType  = (BaseTypeHigh << 16) | DeviceTypeLow;     // 2
-constexpr uint32_t kNavType     = (BaseTypeHigh << 16) | NavigationTypeLow; // 3
-constexpr uint32_t kSDKType     = (BaseTypeHigh << 16) | SDKTypeLow;        // 5
+constexpr uint32_t kBasicType   = (BaseTypeHigh << 16) | BasicTypeLow;
+constexpr uint32_t kMotionType  = (BaseTypeHigh << 16) | MotionTypeLow;
+constexpr uint32_t kDeviceType  = (BaseTypeHigh << 16) | DeviceTypeLow;
+constexpr uint32_t kNavType     = (BaseTypeHigh << 16) | NavigationTypeLow;
+constexpr uint32_t kSDKType     = (BaseTypeHigh << 16) | SDKTypeLow;
 
-// 常用组合 Command 值
-constexpr uint32_t kCmdHeartbeat = (0x0000 << 16) | PeriodDistributeCommandLow;  // 5
-constexpr uint32_t kCmdSteer     = (0x0010 << 16) | SetCommandLow;              // 1048578
-constexpr uint32_t kCmdGet       = (0x0000 << 16) | GetCommandLow;              // 1
-constexpr uint32_t kCmdSet       = (0x0000 << 16) | SetCommandLow;              // 2
+constexpr uint32_t kCmdHeartbeat = (0x0000 << 16) | PeriodDistributeCommandLow;
+constexpr uint32_t kCmdSteer     = (0x0010 << 16) | SetCommandLow;
+constexpr uint32_t kCmdGet       = (0x0000 << 16) | GetCommandLow;
+constexpr uint32_t kCmdSet       = (0x0000 << 16) | SetCommandLow;
 
-// 帧信息（用于多包合并）
 struct frameInfo_t {
-    int frameLen{-1};       // 帧体长度
-    int packetLen{-1};      // 当前包总长度
-    uint16_t frameId{0};    // 帧ID
-    uint8_t packetId{0};    // 分包序号
+    int frameLen{-1};
+    int packetLen{-1};
+    uint16_t frameId{0};
+    uint8_t packetId{0};
 };
 
 struct NetInfo {

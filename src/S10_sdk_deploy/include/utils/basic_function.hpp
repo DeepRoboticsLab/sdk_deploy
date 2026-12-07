@@ -1,13 +1,3 @@
-/**
- * @file basic_function.hpp
- * @brief basic function
- * @author DeepRobotics
- * @version 1.0
- * @date 2025-11-07
- * 
- * @copyright Copyright (c) 2025  DeepRobotics
- * 
- */
 #pragma once
 #include "common_types.h"
 #include "custom_types.h"
@@ -15,7 +5,7 @@
 using namespace types;
 
 inline float Deg2Rad(float deg){
-    return deg /180.f * M_PI;
+    return deg / 180.f * M_PI;
 }
 
 inline float Rad2Deg(float rad){
@@ -40,11 +30,20 @@ inline float LimitNumber(float data, float low, float high){
 }
 
 inline Mat3f RpyToRm(const Vec3f &rpy){
-    Eigen::AngleAxisf yawAngle(rpy(2), Vec3f::UnitZ());
-    Eigen::AngleAxisf pitchAngle(rpy(1), Vec3f::UnitY());
-    Eigen::AngleAxisf rollAngle(rpy(0), Vec3f::UnitX());
-    Eigen::Quaternion<float> q = yawAngle*pitchAngle*rollAngle;
-    return q.matrix();
+    const float cr = std::cos(rpy(0)), sr = std::sin(rpy(0));
+    const float cp = std::cos(rpy(1)), sp = std::sin(rpy(1));
+    const float cy = std::cos(rpy(2)), sy = std::sin(rpy(2));
+    Mat3f R;
+    R(0, 0) = cy * cp;
+    R(0, 1) = cy * sp * sr - sy * cr;
+    R(0, 2) = cy * sp * cr + sy * sr;
+    R(1, 0) = sy * cp;
+    R(1, 1) = sy * sp * sr + cy * cr;
+    R(1, 2) = sy * sp * cr - cy * sr;
+    R(2, 0) = -sp;
+    R(2, 1) = cp * sr;
+    R(2, 2) = cp * cr;
+    return R;
 }
 
 inline float NormalizeAngle(float angle) {
@@ -68,24 +67,25 @@ inline float Sign(const float &i){
     }
 }
 
-inline  double GetTimestampMs(){
+inline double GetTimestampMs(){
     static timespec startup_timestamp;
     timespec now_timestamp;
     if (startup_timestamp.tv_sec + startup_timestamp.tv_nsec == 0) {
-        clock_gettime(CLOCK_MONOTONIC,&startup_timestamp);
+        clock_gettime(CLOCK_MONOTONIC, &startup_timestamp);
     }
-    clock_gettime(CLOCK_MONOTONIC,&now_timestamp);
-    return (now_timestamp.tv_sec-startup_timestamp.tv_sec)*1e3 + (now_timestamp.tv_nsec-startup_timestamp.tv_nsec)/1e6;
+    clock_gettime(CLOCK_MONOTONIC, &now_timestamp);
+    return (now_timestamp.tv_sec - startup_timestamp.tv_sec) * 1e3 +
+           (now_timestamp.tv_nsec - startup_timestamp.tv_nsec) / 1e6;
 }
 
 inline float GetCubicSplinePos(float x0, float v0, float xf, float vf, float t, float T){
-        if(t >= T) return xf;
-        float a, b, c, d;
-        d = x0;
-        c = v0;
-        a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
-        b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
-        return a*pow(t, 3)+b*pow(t, 2)+c*t+d;
+    if(t >= T) return xf;
+    float a, b, c, d;
+    d = x0;
+    c = v0;
+    a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
+    b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
+    return a*pow(t, 3) + b*pow(t, 2) + c*t + d;
 }
 
 inline float GetCubicSplineVel(float x0, float v0, float xf, float vf, float t, float T){
