@@ -1,0 +1,25 @@
+"""Run the installed generator, sharing its parsed IDLs within this process."""
+from copy import deepcopy
+import runpy
+import sys
+
+from rosidl_parser import parser
+
+original_parse = parser.parse_idl_file
+parsed = {}
+
+
+def parse_once(locator, *args, **kwargs):
+    # Only memoize the normal file read. Keep optional diagnostic outputs.
+    if args or kwargs or not hasattr(locator, 'get_absolute_path'):
+        return original_parse(locator, *args, **kwargs)
+    key = (locator.basepath, locator.relative_path)
+    if key not in parsed:
+        parsed[key] = original_parse(locator)
+    # Templates and the package-level pass receive independent mutable trees.
+    return deepcopy(parsed[key])
+
+
+parser.parse_idl_file = parse_once
+sys.argv[0] = r"""@rosidl_generator_py_BIN@"""
+runpy.run_path(sys.argv[0], run_name='__main__')

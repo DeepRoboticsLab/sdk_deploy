@@ -98,11 +98,11 @@ private:
             usr_cmd_->target_mode = uint8_t(RobotMotionState::JointDamping);
             std::cout << "[MODE] Joint Damping\n";
         }
-        else if (keycode == KEY_Z && msfb_->GetCurrentState() == RobotMotionState::WaitingForStand) {
+        else if (keycode == KEY_Z && CurrentMotionState(msfb_) == RobotMotionState::WaitingForStand) {
             usr_cmd_->target_mode = uint8_t(RobotMotionState::StandingUp);
             std::cout << "[MODE] Standing Up\n";
         }
-        else if (keycode == KEY_C && msfb_->GetCurrentState() == RobotMotionState::StandingUp) {
+        else if (keycode == KEY_C && CurrentMotionState(msfb_) == RobotMotionState::StandingUp) {
             usr_cmd_->target_mode = uint8_t(RobotMotionState::RLControlMode);
             std::cout << "[MODE] RL Control\n";
         }
@@ -229,7 +229,7 @@ private:
                 std::chrono::steady_clock::now().time_since_epoch()).count() / 1000.0;
 
             // Optional nice live display
-            if (msfb_->GetCurrentState() == RobotMotionState::RLControlMode) {
+            if (CurrentMotionState(msfb_) == RobotMotionState::RLControlMode) {
                 std::cout << "\rvel: " << fwd << "  " << side << "  " << yaw << std::flush;
             }
 

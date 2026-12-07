@@ -9,6 +9,9 @@
  * 
  */
 #pragma once
+#include "s10_vector_log.h"
+#include <iomanip>
+
 
 
 #include "state_base.h"
@@ -95,9 +98,9 @@ namespace qw {
             std::cout << "tau: ";
             PrintEigenVectorf(joint_tau_);
             std::cout << "Imu Data: \n";
-            std::cout << "rpy: " << rpy_.transpose() << std::endl;
-            std::cout << "acc: " << acc_.transpose() << std::endl;
-            std::cout << "omg: " << omg_.transpose() << std::endl;
+            std::cout << "rpy: " << s10_log::Vector(rpy_) << std::endl;
+            std::cout << "acc: " << s10_log::Vector(acc_) << std::endl;
+            std::cout << "omg: " << s10_log::Vector(omg_) << std::endl;
         }
 
         void DisplayAxisValue() {

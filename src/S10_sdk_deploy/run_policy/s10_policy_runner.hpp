@@ -10,9 +10,18 @@
  */
 
 #pragma once
+#include <unistd.h>
+
+#include <iostream>
+
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include "policy_gains.h"
+#include <Eigen/LU>
+#include <algorithm>
+#include <array>
+#include <unordered_map>
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -21,8 +30,13 @@
 
 class S10PolicyRunner : public PolicyRunnerBase {
 private:
-    VecXf kp_, kd_;
-    VecXf dof_default_eigen_policy, dof_default_eigen_robot;
+    std::array<float, 16> kp_{}, kd_{};
+    const std::array<float, 16> dof_default_eigen_policy = {
+        0.05f, -0.35f, 0.65f, -0.05f, -0.35f, 0.65f,
+        0.05f, 0.35f, -0.65f, -0.05f, 0.35f, -0.65f, 0.f, 0.f, 0.f, 0.f};
+    const std::array<float, 16> dof_default_eigen_robot = {
+        0.05f, -0.35f, 0.65f, 0.f, -0.05f, -0.35f, 0.65f, 0.f,
+        0.05f, 0.35f, -0.65f, 0.f, -0.05f, 0.35f, -0.65f, 0.f};
     Vec3f max_cmd_vel_, gravity_direction = Vec3f(0., 0., -1.);
     VecXf dof_pos_default_;
     timespec system_time;
@@ -34,35 +48,16 @@ private:
     float current_time;
     bool is_fallen = true;
 
-    VecXf joint_pos_rl = VecXf(action_dim);// in rl squenece
-    VecXf joint_vel_rl = VecXf(action_dim);
-    
     const std::string policy_path_;
 
     float omega_scale_ = 0.25;
     float dof_vel_scale_ = 0.05;
-    VecXf imu_w_eigen, base_acc_eigen, motor_p_eigen, motor_v_eigen,
-          current_action_eigen, last_action_eigen, current_observation_, projected_gravity,
-          tmp_action_eigen;
+
+    std::array<float, 16> current_action_eigen{}, last_action_eigen{}, tmp_action_eigen{};
+    std::array<float, 57> current_observation_{};
 
     RobotAction robot_action;
-    std::vector<std::string> robot_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint"};
-
-
-    std::vector<std::string> policy_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
-        "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
-    };
-
-
-    std::vector<float> action_scale_robot = {0.125, 0.25, 0.25, 5,
+    const std::array<float, 16> action_scale_robot = {0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5};
@@ -72,11 +67,14 @@ private:
     Ort::Session session_{nullptr};
     
     Ort::Env env_;
-    std::vector<int> robot2policy_idx, policy2robot_idx;
+    // Fixed S10 joint orders; retain generate_permutation for external callers.
+    const std::array<int, 16> robot2policy_idx =
+        {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 3, 7, 11, 15};
+    const std::array<int, 16> policy2robot_idx =
+        {0, 1, 2, 12, 3, 4, 5, 13, 6, 7, 8, 14, 9, 10, 11, 15};
 
     const char* input_names_[1] = {"obs"}; // must keep the same as model export
     const char* output_names_[1] = {"actions"};
-    VecXf command;
     Ort::MemoryInfo memory_info{nullptr};
     const std::array<int64_t, 2> input_observationShape = {1, observation_dim};
     
@@ -90,17 +88,6 @@ public:
             session_{nullptr},
             memory_info(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {
 
-        dof_default_eigen_policy.setZero(action_dim);
-        dof_default_eigen_robot.setZero(action_dim);
-        dof_default_eigen_policy << 0.05, -0.35,  0.65, 
-                                    -0.05, -0.35,  0.65,  
-                                    0.05,  0.35, -0.65,  
-                                    -0.05,  0.35, -0.65, 
-                                    0.0, 0.0, 0.0, 0.0;
-        dof_default_eigen_robot << 0.05, -0.35,  0.65, 0.0,
-                                   -0.05, -0.35,  0.65, 0.0,
-                                   0.05,  0.35, -0.65, 0.0,
-                                   -0.05,  0.35, -0.65, 0.0;
         SetDecimation(4);
         session_options_.SetIntraOpNumThreads(4);
         session_options_.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
@@ -112,27 +99,25 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
-        
-        robot2policy_idx = generate_permutation(robot_order, policy_order);
-        policy2robot_idx = generate_permutation(policy_order, robot_order);
-        // for (int i = 0; i < action_dim; ++i){
-        //     std::cout << "robot2policy_idx[" << i << "]: " << robot2policy_idx[i] << std::endl;
-        //     std::cout << "policy2robot_idx[" << i << "]: " << policy2robot_idx[i] << std::endl;
-        // }
+        const auto gains = GetS10PolicyGains();
+        for (int i = 0; i < motor_num; ++i) {
+            kp_[i] = gains.kp[i % 4];
+            kd_[i] = gains.kd[i % 4];
+        }
 
-        robot_action.kp = kp_;
-        robot_action.kd = kd_;
+        robot_action.kp.resize(motor_num);
+        robot_action.kd.resize(motor_num);
+        std::copy_n(kp_.data(), motor_num, robot_action.kp.data());
+        std::copy_n(kd_.data(), motor_num, robot_action.kd.data());
         robot_action.tau_ff = VecXf::Zero(motor_num);
         robot_action.goal_joint_pos = VecXf::Zero(motor_num);
         robot_action.goal_joint_vel = VecXf::Zero(motor_num);
 
 
-        current_observation_.setZero(observation_dim);
-        last_action_eigen.setZero(action_dim);
-        tmp_action_eigen.setZero(action_dim);
-        current_action_eigen.setZero(action_dim);
+        current_observation_.fill(0.f);
+        last_action_eigen.fill(0.f);
+        tmp_action_eigen.fill(0.f);
+        current_action_eigen.fill(0.f);
 
         memory_info = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault);
     }
@@ -167,37 +152,25 @@ public:
     void OnEnter() {
         run_cnt_ = 0;
         cmd_vel_input_.setZero();
-        last_action_eigen.setZero(action_dim);
-        tmp_action_eigen.setZero(action_dim);
-        motor_p_eigen.setZero(12);
-        motor_v_eigen.setZero(motor_num);
+        last_action_eigen.fill(0.f);
+        tmp_action_eigen.fill(0.f);
     }
 
-    VecXf Onnx_infer(VecXf current_observation){
-        
+private:
+    void RunOnnx(float *observation, std::size_t count, float *actions) {
         Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
-            memory_info,
-            current_observation.data(),
-            current_observation.size(),
-            input_observationShape.data(), 
-            input_observationShape.size()
-        );
-
-        std::vector<Ort::Value> inputs;
-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
-        
-        auto outputs = session_.Run(
-            Ort::RunOptions{nullptr},
-            input_names_,
-            inputs.data(),
-            1,
-            output_names_,
-            1
-        );
-
-        float* action_data = outputs[0].GetTensorMutableData<float>();
-        Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
-        return VecXf(action_map);  // 返回一个Eigen向量的副本
+            memory_info, observation, count,
+            input_observationShape.data(), input_observationShape.size());
+        Ort::Value output_tensor{nullptr};
+        session_.Run(Ort::RunOptions{nullptr}, input_names_, &input_tensor, 1,
+                     output_names_, &output_tensor, 1);
+        std::copy_n(output_tensor.GetTensorMutableData<float>(), action_dim, actions);
+    }
+public:
+    VecXf Onnx_infer(VecXf current_observation) {
+        VecXf actions(action_dim);
+        RunOnnx(current_observation.data(), current_observation.size(), actions.data());
+        return actions;
     }
 
     RobotAction getRobotAction(const RobotBasicState &ro, const UserCommand &uc) {
@@ -206,47 +179,56 @@ public:
         Vec3f projected_gravity = ro.base_rot_mat.inverse() * gravity_direction;
         Vec3f command = Vec3f(uc.forward_vel_scale * 1.5, uc.side_vel_scale * 0.5, uc.turnning_vel_scale * 0.6);
 
-        for (int i = 0; i < action_dim; ++i){
-            joint_pos_rl(i) = ro.joint_pos(robot2policy_idx[i]);
-            joint_vel_rl(i) = ro.joint_vel(robot2policy_idx[i]) * dof_vel_scale_;
+        // The model consumes 3 + 3 + 3 + 16 + 16 + 16 contiguous floats.
+        float *observation = current_observation_.data();
+        auto positions = std::copy_n(base_omgea.data(), 3, observation);
+        positions = std::copy_n(projected_gravity.data(), 3, positions);
+        positions = std::copy_n(command.data(), 3, positions);
+        auto velocities = positions + action_dim;
+        for (int i = 0; i < action_dim; ++i) {
+            const int joint = robot2policy_idx[i];
+            const float position = i < 12 ? ro.joint_pos(joint) : 0.f;
+            positions[i] = position - dof_default_eigen_policy[i];
+            velocities[i] = ro.joint_vel(joint) * dof_vel_scale_;
         }
-        joint_pos_rl.segment(12, 4).setZero();
+        std::copy_n(last_action_eigen.data(), action_dim, velocities + action_dim);
 
-        joint_pos_rl -= dof_default_eigen_policy;
-        current_observation_<<base_omgea, 
-                              projected_gravity, 
-                              command, 
-                              joint_pos_rl, 
-                              joint_vel_rl, 
-                              last_action_eigen;
-
-        current_action_eigen = Onnx_infer(current_observation_);
+        // Retain the old by-value observation input and copy model output before
+        // releasing its Ort::Value; fixed dimensions need no dynamic vectors.
+        auto input_observation = current_observation_;
+        RunOnnx(input_observation.data(), input_observation.size(), current_action_eigen.data());
         last_action_eigen = current_action_eigen;
 
         if (run_cnt_ < 150){
             float ratio = run_cnt_/ 150.0;
-            current_action_eigen *= ratio; 
-            robot_action.kp = kp_ * (0.2 + 0.8 * ratio);
-            robot_action.kd = kd_ * 1.5;
+            const float kp_scale = 0.2 + 0.8 * ratio;
+            for (int i = 0; i < action_dim; ++i) {
+                current_action_eigen[i] *= ratio;
+                robot_action.kp(i) = kp_[i] * kp_scale;
+                robot_action.kd(i) = kd_[i] * 1.5f;
+            }
         }
         else{
-            robot_action.kp = kp_;
-            robot_action.kd = kd_;
+            std::copy_n(kp_.data(), action_dim, robot_action.kp.data());
+            std::copy_n(kd_.data(), action_dim, robot_action.kd.data());
         }
 
         
-        for (int i = 0; i < action_dim; ++i){
-            tmp_action_eigen(i) = current_action_eigen(policy2robot_idx[i]);
-            tmp_action_eigen(i) *= action_scale_robot[i];
+        for (int joint = 0; joint < action_dim; ++joint) {
+            tmp_action_eigen[joint] = current_action_eigen[policy2robot_idx[joint]] * action_scale_robot[joint];
         }
-        tmp_action_eigen += dof_default_eigen_robot;
-        
-        for (int i = 0; i < 4; ++i){
-            robot_action.goal_joint_pos.segment(i*4, 3) = tmp_action_eigen.segment(i*4, 3);
-            robot_action.goal_joint_vel(i*4+3) = tmp_action_eigen(i*4+3);
+        for (int joint = 0; joint < action_dim; ++joint) {
+            tmp_action_eigen[joint] += dof_default_eigen_robot[joint];
+        }
+        for (int joint = 0; joint < action_dim; ++joint) {
+            const float target = tmp_action_eigen[joint];
+            if (joint % 4 == 3) {
+                robot_action.goal_joint_vel(joint) = target;
+            } else {
+                robot_action.goal_joint_pos(joint) = target;
+            }
         }
 
-        
         ++run_cnt_;
         ++time_step;
         return robot_action;

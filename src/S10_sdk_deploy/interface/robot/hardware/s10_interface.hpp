@@ -16,7 +16,7 @@ protected:
             ++cnt;
             usleep(1000);
 
-            rclcpp::spin_some(this->get_node());
+            s10_ros::SpinSome(this->get_node());
             current_joint_pos = this->GetJointPosition();
             for (int i = 0; i < dof_num_; ++i) {
                 if (!data_updated_[i] && current_joint_pos(i) != last_joint_pos(i) &&

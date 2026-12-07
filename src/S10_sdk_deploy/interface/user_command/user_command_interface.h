@@ -10,9 +10,10 @@
  */
 #pragma once
 
-#include "common_types.h"
+#include "command_types.h"
+#include <cstring>
 #include "custom_types.h"
-#include "motion_state_feedback.hpp"
+#include "motion_state_access.h"
 
 using namespace types;
 
