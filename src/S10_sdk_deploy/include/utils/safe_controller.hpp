@@ -28,6 +28,14 @@
  */
 
 #pragma once
+#include "s10_vector_log.h"
+#include <iostream>
+#include <thread>
+#include <map>
+#include <sys/epoll.h>
+#include <sys/timerfd.h>
+#include <unistd.h>
+
 
 #include "robot_interface.h"
 #include "user_command_interface.h"
@@ -164,8 +172,8 @@ private:
         last_joint_vel_ = joint_vel;
         last_joint_tau_ = joint_tau;
         if (run_cnt_ % 5000 == 0) {
-            std::cout << "joint_pos: " << joint_pos.transpose() << std::endl;
-            std::cout << "joint_vel: " << joint_vel.transpose() << std::endl;
+            std::cout << "joint_pos: " << s10_log::Vector(joint_pos) << std::endl;
+            std::cout << "joint_vel: " << s10_log::Vector(joint_vel) << std::endl;
         }
         return res;
     }
@@ -195,7 +203,7 @@ private:
         max_temp_ = max_temp;
         max_temp_idx_ = max_idx;
         if (run_cnt_ % 5000 == 0) {
-            std::cout << "Motor Temperture: " << m_t.transpose() << std::endl;
+            std::cout << "Motor Temperture: " << s10_log::Vector(m_t) << std::endl;
             std::cout << "Max&Min:          " << max_idx << " : " << max_temp << "  |  " << min_idx << " : " << min_temp
                       << std::endl;
         }
@@ -245,9 +253,9 @@ private:
 
         if (robot_error_state_.imu_num_error) {
             std::cout << "IMU number error: invalid IMU data count | "
-                    << ri_ptr_->GetImuRpy().transpose() << " | "
-                    << ri_ptr_->GetImuAcc().transpose() << " | "
-                    << ri_ptr_->GetImuOmega().transpose() << std::endl;
+                    << s10_log::Vector(ri_ptr_->GetImuRpy()) << " | "
+                    << s10_log::Vector(ri_ptr_->GetImuAcc()) << " | "
+                    << s10_log::Vector(ri_ptr_->GetImuOmega()) << std::endl;
         }
 
         if (robot_error_state_.imu_update_overtime) {
@@ -271,9 +279,9 @@ private:
 
         if (robot_error_state_.joint_num_error) {
             std::cout << "Joint number error: mismatched joint count | pos: "
-                    << ri_ptr_->GetJointPosition().transpose() << " | vel: "
-                    << ri_ptr_->GetJointVelocity().transpose() << " | tau: "
-                    << ri_ptr_->GetJointTorque().transpose() << std::endl;
+                    << s10_log::Vector(ri_ptr_->GetJointPosition()) << " | vel: "
+                    << s10_log::Vector(ri_ptr_->GetJointVelocity()) << " | tau: "
+                    << s10_log::Vector(ri_ptr_->GetJointTorque()) << std::endl;
         }
 
         if (robot_error_state_.joint_update_error) {

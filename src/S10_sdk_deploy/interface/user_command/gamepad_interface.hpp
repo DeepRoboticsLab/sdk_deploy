@@ -25,41 +25,23 @@
 #include <sstream>
 #include <string>
 #include <thread>
-#include <unordered_map>
+#include "key_code_lookup.h"
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "custom_types.h"
 #include "heartbeat.hpp"
-#include "json.hpp"
+#include "gamepad_json.h"
 #include "user_command_interface.h"
 
-using json = nlohmann::json;
+
 
 class GamepadInterface : public UserCommandInterface {
 public:
     GamepadInterface(RobotName robot_name) : UserCommandInterface(robot_name) {
         mHeartbeat_ = std::make_unique<Heartbeat>();
 
-        // 实际手柄设备使用 M系列 ProductID(0x0010) 作为 Type 高位
-        constexpr uint32_t kCA9BasicType = (CA9TypeHigh << 16) | BasicTypeLow;   // 1048676
-        constexpr uint32_t kCA9MotionType = (CA9TypeHigh << 16) | MotionTypeLow; // 1048577
-        constexpr uint32_t kCA9SDKType   = (CA9TypeHigh << 16) | SDKTypeLow;     // 1048581
 
-        // === 心跳 === type=1048676, command=5
-        mHandleMap_[kCA9BasicType][kCmdHeartbeat] = std::bind(
-            &GamepadInterface::Handle_Heartbeat, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
-
-        // === 摇杆(轴指令) === type=1048577(运动模块), command=1048578
-        mHandleMap_[kCA9MotionType][kCmdSteer] = std::bind(
-            &GamepadInterface::Handle_Steer, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
-
-        // === 按键 === type=1048581(SDK模块), command=1048578
-        mHandleMap_[kCA9SDKType][kCmdSteer] = std::bind(
-            &GamepadInterface::Handle_Key, this, std::placeholders::_1,
-            std::placeholders::_2, std::placeholders::_3);
     }
 
     ~GamepadInterface() {}
@@ -85,7 +67,7 @@ public:
      *   [8] dataFlag  [9-15] reserved
      */
     int ParseHeader(const char* buffer, int len) {
-        if (len < kHeaderSize) return -1;
+        if (len < types::kHeaderSize) return -1;
 
         // 检查魔数: [0]=0xeb, [2]=0xeb, [3]=0x90
         if ((uint8_t)buffer[IDX_MAGIC0] != kMagicByte0 ||
@@ -101,7 +83,7 @@ public:
         }
 
         int bodyLen = ((uint16_t)buffer[IDX_BODYLEN_HI] << 8) | (uint8_t)buffer[IDX_BODYLEN_LO];
-        return bodyLen + kHeaderSize;
+        return bodyLen + types::kHeaderSize;
     }
 
     /**
@@ -109,7 +91,7 @@ public:
      */
     frameInfo_t ParseHeaderInfo(const char* buffer, int len) {
         frameInfo_t info;
-        if (len < kHeaderSize) {
+        if (len < types::kHeaderSize) {
             info.frameLen = -1;
             return info;
         }
@@ -138,7 +120,7 @@ public:
     }
 
     bool ParseHeader(const char* buffer, int len, int& data_id, char* body, FromType& fromType) {
-        if (len < kHeaderSize) return false;
+        if (len < types::kHeaderSize) return false;
 
         // 检查魔数: [0]=0xeb, [2]=0xeb, [3]=0x90
         if ((uint8_t)buffer[IDX_MAGIC0] != kMagicByte0 ||
@@ -159,12 +141,12 @@ public:
         int bodyLen = ((uint16_t)buffer[IDX_BODYLEN_HI] << 8) | (uint8_t)buffer[IDX_BODYLEN_LO];
         data_id = ((uint16_t)buffer[IDX_DATAID_HI] << 8) | (uint8_t)buffer[IDX_DATAID_LO];
 
-        if (bodyLen != len - kHeaderSize) {
+        if (bodyLen != len - types::kHeaderSize) {
             return false;
         }
 
         // 拷贝 body 数据
-        memcpy(body, buffer + kHeaderSize, bodyLen);
+        memcpy(body, buffer + types::kHeaderSize, bodyLen);
         body[bodyLen] = '\0';
 
         return true;
@@ -174,13 +156,12 @@ public:
         int type = 0, command = 0;
         bool ret = false;
 
-        mHeartbeat_->isConntected_ = true;
-        mHeartbeat_->lastHeartbeatTime_ = std::chrono::steady_clock::now();
+        mHeartbeat_->ReceivedPacket();
 
-        json document;
-        json items;
-
-        ret = ParseJson(dataInfo.buffer, dataInfo.len, document, type, command, items);
+        gamepad_json::Packet items;
+        ret = gamepad_json::Parse(dataInfo.buffer, dataInfo.len, items);
+        type = items.type;
+        command = items.command;
         if (!ret) {
             response = "JSON format parsing failed";
             return false;
@@ -193,11 +174,16 @@ public:
         cmd_info.type = type;
         cmd_info.command = command;
 
-        if (mHandleMap_[type][command]) {
-            mHandleMap_[type][command](items, response, cmd_info);
+        constexpr int basic = (CA9TypeHigh << 16) | BasicTypeLow;
+        constexpr int motion = (CA9TypeHigh << 16) | MotionTypeLow;
+        constexpr int sdk = (CA9TypeHigh << 16) | SDKTypeLow;
+        if (type == basic && command == kCmdHeartbeat) {
+            Handle_Heartbeat(items, response, cmd_info);
+        } else if (type == motion && command == kCmdSteer) {
+            Handle_Steer(items, response, cmd_info);
+        } else if (type == sdk && command == kCmdSteer) {
+            Handle_Key(items, response, cmd_info);
         } else {
-            // std::cout << "[CMD] Unknown command from " << cmd_info.ip
-            //           << " Type=" << type << " Command=" << command << std::endl;
             response = buildResponse(cmd_info, 1, "Unknown command");
         }
         return true;
@@ -215,7 +201,7 @@ public:
      */
     void PackingHeaderWithData(const std::string& in, std::string& out, int data_id = 0,
                                 NetInfo perNetInfo = {0}, size_t totalSize = 0, uint8_t packetId = 0) {
-        out.resize(kHeaderSize);
+        out.resize(types::kHeaderSize);
 
         // 魔数: [0]=0xeb, [2]=0xeb, [3]=0x90
         out[IDX_MAGIC0] = kMagicByte0;
@@ -242,7 +228,7 @@ public:
         out[IDX_DATATYPE] = 0x01;
 
         // 保留字节清零
-        for (int i = IDX_FRAME_PACKETID; i < kHeaderSize; i++) {
+        for (int i = IDX_FRAME_PACKETID; i < types::kHeaderSize; i++) {
             out[i] = 0x00;
         }
 
@@ -269,73 +255,11 @@ public:
 private:
     std::unique_ptr<Heartbeat> mHeartbeat_;
 
-    using HANDLE_FUNC = std::function<void(json& item, std::string& res, const CmdInfo& cmd_info)>;
-
-    std::unordered_map<int, std::unordered_map<int, HANDLE_FUNC>> mHandleMap_;
-
-    bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
-        if (!buf || len == 0) return false;
-
-        try {
-            document = json::parse(buf, buf + len);
-
-            if (!document.is_object() || !document.contains("PatrolDevice"))
-                throw std::runtime_error("No PatrolDevice");
-
-            json& root = document["PatrolDevice"];
-            if (!root.is_object()) throw std::runtime_error("PatrolDevice not object");
-
-            if (!root.contains("Items")) throw std::runtime_error("No Items");
-
-            items = root["Items"];
-
-            if (!root.contains("Type") || !root.contains("Command")) throw std::runtime_error("No Type/Command");
-
-            if (!root["Type"].is_number_integer() || !root["Command"].is_number_integer())
-                throw std::runtime_error("Type/Command not Int");
-
-            type = root["Type"].get<int>();
-            command = root["Command"].get<int>();
-
-        } catch (const json::parse_error& e) {
-            std::cerr << "JSON Parse Error: " << e.what() << std::endl;
-            return false;
-        } catch (const std::exception& e) {
-            std::cerr << "JSON Logic Error: " << e.what() << std::endl;
-            return false;
-        }
-        return true;
-    }
-
-    void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
-        if (isNew) {
-            root = json::object();
-            root["PatrolDevice"] = {
-                {"Items", json::object()}, {"Type", type}, {"Command", command}, {"Time", getCurrentDateTime()}};
-        } else {
-            root["PatrolDevice"]["Type"] = type;
-            root["PatrolDevice"]["Command"] = command;
-            root["PatrolDevice"]["Time"] = getCurrentDateTime();
-        }
-    }
-
     std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, std::string errorMsg = "") {
-        std::string res;
-        json document;
-
-        JSONRootToBroker(cmd_info.type, cmd_info.command, document, true);
-
-        document["PatrolDevice"]["Items"]["ErrorCode"] = errorCode;
-
-        if (!errorMsg.empty()) {
-            document["PatrolDevice"]["Items"]["ErrorMessage"] = errorMsg;
-        }
-
-        res = document.dump();
-        return res;
+        return gamepad_json::Response(cmd_info.type, cmd_info.command, errorCode, errorMsg);
     }
 
-    void Handle_Heartbeat(json& items, std::string& res, const CmdInfo& cmd_info) {
+    void Handle_Heartbeat(gamepad_json::Packet& items, std::string& res, const CmdInfo& cmd_info) {
         NetInfo netInfo;
         netInfo.ip = cmd_info.ip;
         netInfo.port = cmd_info.port;
@@ -346,27 +270,19 @@ private:
         res = buildResponse(cmd_info, 0);
     }
 
-    void Handle_SteerOrKey(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (items.contains("KeyList")) {
+    void Handle_SteerOrKey(gamepad_json::Packet& items, std::string& res, const CmdInfo& cmd_info) {
+        if (gamepad_json::HasKeyList(items)) {
             Handle_Key(items, res, cmd_info);
         } else {
             Handle_Steer(items, res, cmd_info);
         }
     }
 
-    void Handle_Steer(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (!items.contains("X") || !items.contains("Y")) {
-            res = buildResponse(cmd_info, 2, "Missing fields");
-            return;
-        }
-
-        try {
-            if (items["X"].is_number()) usr_cmd_->forward_vel_scale = items["X"].get<float>();
-            if (items["Y"].is_number()) usr_cmd_->side_vel_scale = items["Y"].get<float>();
-            if (items.contains("Yaw") && items["Yaw"].is_number())
-                usr_cmd_->turnning_vel_scale = items["Yaw"].get<float>();
-        } catch (const std::exception& e) {
-            res = buildResponse(cmd_info, 3, "Data type error");
+    void Handle_Steer(gamepad_json::Packet& items, std::string& res, const CmdInfo& cmd_info) {
+        const int error = gamepad_json::ReadAxes(items, usr_cmd_->forward_vel_scale,
+            usr_cmd_->side_vel_scale, usr_cmd_->turnning_vel_scale);
+        if (error != 0) {
+            res = buildResponse(cmd_info, error, error == 2 ? "Missing fields" : "Data type error");
             return;
         }
 
@@ -393,43 +309,41 @@ private:
         }
     }
 
-    void Handle_Key(json& items, std::string& res, const CmdInfo& cmd_info) {
-        static std::unordered_map<std::string, KeyCode> keyMap = {{"G12_KEY_C", KeyCode::L1},
-                                                                  {"G12_KEY_A", KeyCode::L2},
-                                                                  {"G12_KEY_B", KeyCode::R1},
-                                                                  {"G12_KEY_D", KeyCode::R2}};
+    void Handle_Key(gamepad_json::Packet& items, std::string& res, const CmdInfo& cmd_info) {
 
-        if (items.contains("KeyList") && items["KeyList"].is_array()) {
+
+        std::vector<std::string> keys;
+        if (gamepad_json::ReadKeys(items, keys)) {
             std::cout << "[CMD] Key from " << cmd_info.ip << " keys=[";
-            for (size_t i = 0; i < items["KeyList"].size(); i++) {
+            for (size_t i = 0; i < keys.size(); i++) {
                 if (i > 0) std::cout << ",";
-                std::cout << items["KeyList"][i].get<std::string>();
+                std::cout << keys[i];
             }
             std::cout << "]" << std::endl;
 
-            for (const auto& key : items["KeyList"]) {
-                if (key.is_string()) {
-                    std::string keyStr = key.get<std::string>();
+            for (const auto& key : keys) {
+                {
+                    const std::string& keyStr = key;
 
-                    if (keyMap.count(keyStr)) {
-                        KeyCode code = keyMap[keyStr];
+                    const KeyCode code = interface_key_detail::G12(keyStr);
+                    if (code != KeyCode::UNKNOWN) {
                         switch (code) {
                             case KeyCode::L1:
-                                if (msfb_->GetCurrentState() == RobotMotionState::WaitingForStand 
-                                    || msfb_->GetCurrentState() == RobotMotionState::LieDown) {
+                                if (CurrentMotionState(msfb_) == RobotMotionState::WaitingForStand
+                                    || CurrentMotionState(msfb_) == RobotMotionState::LieDown) {
                                     usr_cmd_->target_mode = uint8_t(RobotMotionState::StandingUp);
                                     std::cout << "[MODE] Standing Up\n";
                                 }
                                 break;
                             case KeyCode::L2:
-                                if (msfb_->GetCurrentState() == RobotMotionState::StandingUp) {
+                                if (CurrentMotionState(msfb_) == RobotMotionState::StandingUp) {
                                     usr_cmd_->target_mode = uint8_t(RobotMotionState::RLControlMode);
                                     std::cout << "[MODE] RL Control\n";
                                 }
                                 break;
                             case KeyCode::R1:
-                                if (msfb_->GetCurrentState() == RobotMotionState::StandingUp
-                                    || msfb_->GetCurrentState() == RobotMotionState::RLControlMode) {
+                                if (CurrentMotionState(msfb_) == RobotMotionState::StandingUp
+                                    || CurrentMotionState(msfb_) == RobotMotionState::RLControlMode) {
                                     usr_cmd_->target_mode = uint8_t(RobotMotionState::LieDown);
                                     std::cout << "[MODE] Lie Down\n";
                                 }
@@ -448,13 +362,4 @@ private:
         res = buildResponse(cmd_info, 0);
     }
 
-    std::string getCurrentDateTime() {
-        auto now = std::chrono::system_clock::now();
-        std::time_t currentTime = std::chrono::system_clock::to_time_t(now);
-        std::tm* localTime = std::localtime(&currentTime);
-        auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
-        std::stringstream ss;
-        ss << std::put_time(localTime, "%Y-%m-%d %H:%M:%S") << "." << std::setw(3) << std::setfill('0') << ms.count();
-        return ss.str();
-    }
 };

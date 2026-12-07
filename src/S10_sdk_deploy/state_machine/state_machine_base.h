@@ -10,6 +10,12 @@
  */
 
 #pragma once
+#include <sys/timerfd.h>
+#include <sys/epoll.h>
+#include <thread>
+#include <iostream>
+#include <unistd.h>
+
 
 #include "state_base.h"
 #include "safe_controller.hpp"
@@ -108,7 +114,7 @@ public:
 
     virtual void Run() {
         run_thread_ = std::thread(&StateMachineBase::RunThread, this);
-        rclcpp::spin(ri_ptr_->get_node());
+        s10_ros::Spin(ri_ptr_->get_node());
 
         if (run_thread_.joinable()) 
             run_thread_.join();
@@ -118,7 +124,7 @@ public:
         set_timer.time_init(5);
         startTime = set_timer.get_start_time();
 
-        while (rclcpp::ok()) {
+        while (s10_ros::Ok()) {
             if (set_timer.time_interrupt()) {
                 ri_ptr_->RefreshRobotData();
 

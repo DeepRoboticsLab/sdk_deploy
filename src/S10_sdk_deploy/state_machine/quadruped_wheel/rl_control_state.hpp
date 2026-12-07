@@ -11,11 +11,11 @@
 #pragma once
 #include "state_base.h"
 #include "policy_runner_base.hpp"
-#include "s10_policy_runner.hpp"
+#include "policy_factory.h"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
-#include "basic_function.hpp"
+#include <filesystem>
+#include "s10_rotation_core.hpp"
 
 namespace qw {
     class RLControlState : public StateBase {
@@ -27,7 +27,7 @@ namespace qw {
         int state_run_cnt_;
 
         std::shared_ptr<PolicyRunnerBase> policy_ptr_;
-        std::shared_ptr<S10PolicyRunner> s10_policy_;
+        std::shared_ptr<PolicyRunnerBase> s10_policy_;
 
         std::thread run_policy_thread_;
         bool start_flag_ = true;
@@ -42,7 +42,7 @@ namespace qw {
             RobotBasicState& buffer = rbs_[write_idx];
 
             buffer.base_rpy = ri_ptr_->GetImuRpy();
-            buffer.base_rot_mat = RpyToRm(buffer.base_rpy);
+            buffer.base_rot_mat = s10_rotation::RpyToRm(buffer.base_rpy);
             buffer.base_omega = ri_ptr_->GetImuOmega();
             buffer.base_acc = ri_ptr_->GetImuAcc();
             buffer.joint_pos = ri_ptr_->GetJointPosition();
@@ -85,7 +85,7 @@ namespace qw {
                 namespace fs = std::filesystem;
                 fs::path base = fs::path(__FILE__).parent_path();
                 auto model_path = fs::canonical(base / ".." / ".." / "policy" / "policy.onnx");
-                s10_policy_ = std::make_shared<S10PolicyRunner>("s10_policy", model_path.string());
+                s10_policy_ = CreateS10Policy("s10_policy", model_path.string());
             }
 
             policy_ptr_ = s10_policy_;

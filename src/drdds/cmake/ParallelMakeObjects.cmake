@@ -1,0 +1,71 @@
+# Make orders an entire consumer target after each linked library. Generated
+# headers need only code generation, not completion of every producer library.
+# Keep the public libraries/links/exports, but compile their objects as peers.
+function(drdds_parallel_make_objects)
+  if(NOT CMAKE_GENERATOR STREQUAL "Unix Makefiles" OR CMAKE_VERSION VERSION_LESS "3.16")
+    return()
+  endif()
+  get_property(_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  set(_libraries)
+  set(_generators)
+  # Header-only C++ generation is a producer too. Waiting only for library
+  # source generators races when an individual generated header is deleted.
+  if(TARGET ${PROJECT_NAME}__cpp)
+    list(APPEND _generators ${PROJECT_NAME}__cpp)
+  endif()
+  foreach(_target IN LISTS _targets)
+    get_target_property(_kind ${_target} TYPE)
+    if((_kind STREQUAL "SHARED_LIBRARY" OR _kind STREQUAL "MODULE_LIBRARY")
+        AND _target MATCHES "^${PROJECT_NAME}__")
+      get_target_property(_sources ${_target} SOURCES)
+      if(NOT _sources)
+        continue()
+      endif()
+      if(_target STREQUAL "${PROJECT_NAME}__rosidl_generator_py" OR _target MATCHES "__pyext$")
+        add_custom_target(${_target}__sources)
+        add_dependencies(${_target}__sources ${PROJECT_NAME}__py)
+      else()
+        add_custom_target(${_target}__sources DEPENDS ${_sources})
+      endif()
+      list(APPEND _libraries ${_target})
+      list(APPEND _generators ${_target}__sources)
+      add_library(${_target}__objects OBJECT ${_sources})
+      foreach(_property INCLUDE_DIRECTORIES COMPILE_DEFINITIONS COMPILE_OPTIONS)
+        set_property(TARGET ${_target}__objects PROPERTY ${_property}
+          "$<TARGET_PROPERTY:${_target},${_property}>")
+      endforeach()
+      foreach(_property C_STANDARD C_STANDARD_REQUIRED C_EXTENSIONS
+          CXX_STANDARD CXX_STANDARD_REQUIRED CXX_EXTENSIONS UNITY_BUILD
+          UNITY_BUILD_BATCH_SIZE UNITY_BUILD_CODE_BEFORE_INCLUDE UNITY_BUILD_CODE_AFTER_INCLUDE)
+        get_target_property(_value ${_target} ${_property})
+        if(NOT _value STREQUAL "_value-NOTFOUND")
+          set_property(TARGET ${_target}__objects PROPERTY ${_property} "${_value}")
+        endif()
+      endforeach()
+      get_target_property(_symbol ${_target} DEFINE_SYMBOL)
+      if(_symbol STREQUAL "_symbol-NOTFOUND")
+        string(MAKE_C_IDENTIFIER "${_target}_EXPORTS" _symbol)
+      endif()
+      target_compile_definitions(${_target}__objects PRIVATE "${_symbol}")
+      set_target_properties(${_target}__objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
+      set_property(TARGET ${_target} PROPERTY SOURCES "$<TARGET_OBJECTS:${_target}__objects>")
+    endif()
+  endforeach()
+  foreach(_target IN LISTS _libraries)
+    # Each backend needs its own complete generated sources plus the matching
+    # C or C++ message headers. Waiting for unrelated backends (in particular
+    # Python) is unnecessary. Unknown/new backends keep the conservative graph.
+    set(_required "${_target}__sources")
+    if(_target STREQUAL "${PROJECT_NAME}__rosidl_generator_c")
+      # Its source generator also produces every C message/function header.
+    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_cpp$")
+      list(APPEND _required ${PROJECT_NAME}__cpp)
+    elseif(_target MATCHES "__rosidl_typesupport(_fastrtps|_introspection)?_c$"
+        OR _target STREQUAL "${PROJECT_NAME}__rosidl_generator_py" OR _target MATCHES "__pyext$")
+      list(APPEND _required ${PROJECT_NAME}__rosidl_generator_c__sources)
+    else()
+      set(_required ${_generators})
+    endif()
+    add_dependencies(${_target}__objects ${_required})
+  endforeach()
+endfunction()
