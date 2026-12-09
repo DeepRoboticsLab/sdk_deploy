@@ -1,0 +1,22 @@
+if(_drdds_python_generic_ready AND TARGET Python::Interpreter AND NOT Python_FIND_VERSION_RANGE AND
+    (NOT Python_FIND_VERSION OR
+     (Python_VERSION VERSION_GREATER_EQUAL Python_FIND_VERSION AND
+      (NOT Python_FIND_VERSION_EXACT OR Python_VERSION VERSION_EQUAL Python_FIND_VERSION))))
+  set(_drdds_python_generic_reuse TRUE)
+  if(NOT Python_FIND_COMPONENTS AND NOT Python_Interpreter_FOUND)
+    set(_drdds_python_generic_reuse FALSE)
+  endif()
+  foreach(_component IN LISTS Python_FIND_COMPONENTS)
+    if(NOT Python_${_component}_FOUND)
+      set(_drdds_python_generic_reuse FALSE)
+    endif()
+  endforeach()
+  if(_drdds_python_generic_reuse)
+    set(Python_FOUND TRUE)
+    return()
+  endif()
+endif()
+include("${CMAKE_ROOT}/Modules/FindPython.cmake")
+if(Python_FOUND AND TARGET Python::Interpreter AND NOT Python_FIND_VERSION_RANGE)
+  set(_drdds_python_generic_ready TRUE)
+endif()

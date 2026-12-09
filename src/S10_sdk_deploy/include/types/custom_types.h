@@ -1,5 +1,9 @@
 #pragma once
 
+#include <climits>
+#include <string>
+#include <unistd.h>
+
 #include "common_types.h"
 
 namespace types{

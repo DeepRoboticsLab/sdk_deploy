@@ -10,6 +10,8 @@
  */
 #pragma once
 
+#include <cstring>
+
 #include "common_types.h"
 #include "custom_types.h"
 #include "motion_state_feedback.hpp"
