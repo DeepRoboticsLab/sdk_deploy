@@ -9,6 +9,10 @@
  * 
  */
 #pragma once
+#include <cmath>
+#include <cstdio>
+#include <ctime>
+
 #include "common_types.h"
 #include "custom_types.h"
 
@@ -31,7 +35,7 @@ inline float LimitNumber(float data, float limit){
 
 inline float LimitNumber(float data, float low, float high){
     if(low > high){
-        std::cerr << "error limit range" << std::endl;
+        std::fprintf(stderr, "error limit range\n");
         return data;
     }
     if(data > high) return high;
@@ -40,11 +44,47 @@ inline float LimitNumber(float data, float low, float high){
 }
 
 inline Mat3f RpyToRm(const Vec3f &rpy){
-    Eigen::AngleAxisf yawAngle(rpy(2), Vec3f::UnitZ());
-    Eigen::AngleAxisf pitchAngle(rpy(1), Vec3f::UnitY());
-    Eigen::AngleAxisf rollAngle(rpy(0), Vec3f::UnitX());
-    Eigen::Quaternion<float> q = yawAngle*pitchAngle*rollAngle;
-    return q.matrix();
+    const float hz = rpy(2) / 2.0f, hy = rpy(1) / 2.0f, hx = rpy(0) / 2.0f;
+    const float sz = std::sin(hz), cz = std::cos(hz);
+    const float sy = std::sin(hy), cy = std::cos(hy);
+    const float sx = std::sin(hx), cx = std::cos(hx);
+    // q_zy = AngleAxisf(yaw, Z) * AngleAxisf(pitch, Y)
+    const float w1 = cz * cy;
+    const float x1 = -(sz * sy);
+    const float y1 = cz * sy;
+    const float z1 = sz * cy;
+    // q = q_zy * AngleAxisf(roll, X)
+    const float qw = w1 * cx - x1 * sx;
+    const float qx = w1 * sx + x1 * cx;
+    const float qy = y1 * cx + z1 * sx;
+    const float qz = z1 * cx - y1 * sx;
+
+    const float tx = 2.0f * qx, ty = 2.0f * qy, tz = 2.0f * qz;
+    const float twx = tx * qw, twy = ty * qw, twz = tz * qw;
+    const float txx = tx * qx, txy = ty * qx, txz = tz * qx;
+    const float tyy = ty * qy, tyz = tz * qy, tzz = tz * qz;
+
+    Mat3f rotation;
+    rotation(0, 0) = 1.0f - (tyy + tzz);
+    rotation(0, 1) = txy - twz;
+    rotation(0, 2) = txz + twy;
+    rotation(1, 0) = txy + twz;
+    rotation(1, 1) = 1.0f - (txx + tzz);
+    rotation(1, 2) = tyz - twx;
+    rotation(2, 0) = txz - twy;
+    rotation(2, 1) = tyz + twx;
+    rotation(2, 2) = 1.0f - (txx + tyy);
+    return rotation;
+}
+
+inline VecXf RepeatVec4(const Vec4f &value){
+    VecXf result(16);
+    for (int leg = 0; leg < 4; ++leg) {
+        for (int joint = 0; joint < 4; ++joint) {
+            result(leg * 4 + joint) = value(joint);
+        }
+    }
+    return result;
 }
 
 inline float NormalizeAngle(float angle) {

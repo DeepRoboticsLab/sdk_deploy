@@ -1,45 +1,24 @@
 
 #pragma once
 
-#include <Eigen/Dense>
-#include <iostream>
-#include <iomanip>
-#include <vector>
-#include <deque>
-#include <map>
-#include <cmath>
-#include <memory>
-#include <thread>
-#include <algorithm>
-#include <sstream>
-#include <fstream>
-#include <sys/timerfd.h>
-#include <sys/epoll.h>
-#include <sys/socket.h>
+#include "mini_math.hpp"
+#include <string>
 #include <sys/types.h>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <stdint.h>
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <csignal>
-#include <pthread.h>
 
 
 namespace types {
-using Vec3f = Eigen::Vector3f;
-using Vec3d = Eigen::Vector3d;
-using Vec4f = Eigen::Vector4f;
-using Vec4d = Eigen::Vector4d;
-using VecXf = Eigen::VectorXf;
-using VecXd = Eigen::VectorXd;
+using Vec3f = mini_math::Vector<float, 3>;
+using Vec3d = mini_math::Vector<double, 3>;
+using Vec4f = mini_math::Vector<float, 4>;
+using Vec4d = mini_math::Vector<double, 4>;
+using VecXf = mini_math::Vector<float, 64>;
+using VecXd = mini_math::Vector<double, 64>;
 
-using Mat3f = Eigen::Matrix3f;
-using Mat3d = Eigen::Matrix3d;
-using MatXf = Eigen::MatrixXf;
-using MatXd = Eigen::MatrixXd;
+using Mat3f = mini_math::Matrix<float, 3, 3>;
+using Mat3d = mini_math::Matrix<double, 3, 3>;
+using MatXf = mini_math::Matrix<float, 20, 20>;
+using MatXd = mini_math::Matrix<double, 20, 20>;
 
 const float gravity = 9.815;
 
@@ -60,7 +39,7 @@ struct RobotBasicState {
         base_rot_mat.setIdentity();
         base_omega.setZero();
         base_acc.setZero();
-        flt_base_acc_mat = Eigen::MatrixXf::Zero(20, 3);
+        flt_base_acc_mat = MatXf::Zero(20, 3);
         joint_pos = VecXf::Zero(dof);
         joint_vel = VecXf::Zero(dof);
         joint_tau = VecXf::Zero(dof);
@@ -74,8 +53,8 @@ struct RobotAction {
     VecXf kd;
     VecXf tau_ff;
 
-    MatXf ConvertToMat() {
-        MatXf res(goal_joint_pos.rows(), 5);
+    MatXf ConvertToMat() const {
+        MatXf res = MatXf::Zero(goal_joint_pos.rows(), 5);
         res.col(0) = kp;
         res.col(1) = goal_joint_pos;
         res.col(2) = kd;

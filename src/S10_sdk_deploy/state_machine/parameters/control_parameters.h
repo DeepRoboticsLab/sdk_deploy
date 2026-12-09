@@ -12,6 +12,8 @@
 
 #include "common_types.h"
 #include "custom_types.h"
+#include <cstdio>
+#include <cstdlib>
 
 using namespace types;
 
@@ -23,8 +25,8 @@ public:
     ControlParameters(RobotName robot_name){
         if(robot_name==RobotName::S10) GenerateS10Parameters();
         else{
-            std::cerr << "Not Deafult Robot" << std::endl;
-            exit(0);
+            std::fprintf(stderr, "Not Deafult Robot\n");
+            std::exit(0);
         }
     }
     ~ControlParameters(){}
