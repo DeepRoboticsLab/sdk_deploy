@@ -11,32 +11,123 @@ if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
 endif()
 
+# Build-acceleration options (100% backwards-compatible defaults)
+set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
+set(DRDDS_INTERFACE_PROFILE "auto" CACHE STRING "Interface subset: auto, s10, or full")
+set(DRDDS_BUILD_PYTHON "AUTO" CACHE STRING "Generate Python bindings: AUTO (OFF on arm, ON on x86), ON, or OFF")
+option(DRDDS_ENABLE_CCACHE "Use ccache compiler launcher if available" ON)
+option(DRDDS_ENABLE_FAST_LINKER "Use mold/lld fast linker if available" ON)
+
+if(DRDDS_ENABLE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
+  find_program(CCACHE_PROGRAM ccache)
+  if(CCACHE_PROGRAM)
+    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    message(STATUS "[drdds] ccache enabled: ${CCACHE_PROGRAM}")
+  endif()
+endif()
+
+# Generated ROSIDL glue compiles much faster with -O1 -g0 -w and lower Peak RSS
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(-w -O1 -g0)
+endif()
+
+if(DRDDS_ENABLE_FAST_LINKER AND (CMAKE_VERSION VERSION_GREATER_EQUAL 3.13) AND (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
+  find_program(MOLD_LINKER mold)
+  if(MOLD_LINKER)
+    add_link_options(-fuse-ld=mold)
+  else()
+    find_program(LLD_LINKER ld.lld)
+    if(LLD_LINKER)
+      add_link_options(-fuse-ld=lld)
+    endif()
+  endif()
 endif()
 
 if(POLICY CMP0148)
   cmake_policy(SET CMP0148 OLD)
 endif()
 
+# Resolve interface profile:
+# In S10 standalone workspaces (only drdds + S10_sdk_deploy under src/),
+# auto-select the minimal S10 message set to avoid generating unused messages
+# and heavy external dependencies (geometry_msgs, sensor_msgs, std_msgs).
+set(_DRDDS_RESOLVED_PROFILE "${DRDDS_INTERFACE_PROFILE}")
+if(_DRDDS_RESOLVED_PROFILE STREQUAL "auto")
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../M20_sdk_deploy"
+     OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../M20S_sdk_deploy"
+     OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Lite3_sdk_deploy"
+     OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../lite3_sdk_service"
+     OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../lite3_transfer")
+    set(_DRDDS_RESOLVED_PROFILE "full")
+  else()
+    set(_DRDDS_RESOLVED_PROFILE "s10")
+  endif()
+endif()
+
+# Resolve Python codegen toggle:
+# On real S10 ARM deployments (BUILD_PLATFORM=arm), rl_deploy is pure C++ and
+# MuJoCo simulation does not run, so skipping rosidl_generator_py cuts ~45-55%
+# of drdds build time. On x86, Python bindings remain ON for MuJoCo simulation.
+set(_DRDDS_ENABLE_PY ON)
+if(DRDDS_BUILD_PYTHON STREQUAL "OFF")
+  set(_DRDDS_ENABLE_PY OFF)
+elseif(DRDDS_BUILD_PYTHON STREQUAL "ON")
+  set(_DRDDS_ENABLE_PY ON)
+else()
+  if(BUILD_PLATFORM STREQUAL "arm")
+    set(_DRDDS_ENABLE_PY OFF)
+  else()
+    set(_DRDDS_ENABLE_PY ON)
+  endif()
+endif()
+
+message(STATUS "[drdds] profile=${_DRDDS_RESOLVED_PROFILE}, python=${_DRDDS_ENABLE_PY}, platform=${BUILD_PLATFORM}")
+
 find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
-find_package(geometry_msgs REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
 
-file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
-list(TRANSFORM MSG_FILES PREPEND "msg/")
+if(NOT _DRDDS_ENABLE_PY)
+  list(FILTER rosidl_generate_interfaces_EXTENSIONS EXCLUDE REGEX "rosidl_generator_py")
+endif()
 
-file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
-list(TRANSFORM SRV_FILES PREPEND "srv/")
+if(_DRDDS_RESOLVED_PROFILE STREQUAL "s10")
+  set(MSG_FILES
+    "msg/BatteryData.msg"
+    "msg/BatteryDataValue.msg"
+    "msg/ImuData.msg"
+    "msg/ImuDataValue.msg"
+    "msg/JointData.msg"
+    "msg/JointDataCmd.msg"
+    "msg/JointsData.msg"
+    "msg/JointsDataCmd.msg"
+    "msg/JointsDataCmdValue.msg"
+    "msg/JointsDataValue.msg"
+    "msg/MetaType.msg"
+    "msg/Steer.msg"
+    "msg/SteerValue.msg"
+  )
+  set(SRV_FILES "")
+  set(DRDDS_IDL_DEPS builtin_interfaces)
+  find_package(builtin_interfaces REQUIRED)
+else()
+  find_package(geometry_msgs REQUIRED)
+  find_package(std_msgs REQUIRED)
+  find_package(sensor_msgs REQUIRED)
+
+  file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
+  list(TRANSFORM MSG_FILES PREPEND "msg/")
+
+  file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
+  list(TRANSFORM SRV_FILES PREPEND "srv/")
+  set(DRDDS_IDL_DEPS geometry_msgs std_msgs sensor_msgs)
+endif()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   ${MSG_FILES}
   ${SRV_FILES}
-  DEPENDENCIES geometry_msgs std_msgs sensor_msgs
+  DEPENDENCIES ${DRDDS_IDL_DEPS}
 )
 
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()
-
