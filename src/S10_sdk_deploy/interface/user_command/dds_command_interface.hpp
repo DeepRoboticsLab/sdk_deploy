@@ -151,7 +151,7 @@ public:
 };
 
 // 静态成员初始化（G20 + G12 兼容映射）
-std::unordered_map<std::string, KeyCode> DdsCommandInterface::keyMap = {
+inline std::unordered_map<std::string, KeyCode> DdsCommandInterface::keyMap = {
     {"G20_KEY_L1", KeyCode::L1},
     {"G20_KEY_L2", KeyCode::L2},
     {"G20_KEY_R1", KeyCode::R1},

@@ -9,6 +9,7 @@
  * 
  */
 #pragma once
+#include <Eigen/Geometry>
 #include "common_types.h"
 #include "custom_types.h"
 
