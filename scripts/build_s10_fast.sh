@@ -14,7 +14,10 @@ if [ "$GENERATOR" = "Ninja" ] && ! command -v ninja >/dev/null 2>&1; then
   exit 1
 fi
 
+# ROS setup scripts are not safe under `set -u`; restore strict mode afterward.
+set +u
 source /opt/ros/humble/setup.bash
+set -u
 rm -rf "$BUILD_DIR" install log
 ccache -z >/dev/null
 colcon build \
