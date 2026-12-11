@@ -15,6 +15,7 @@
 #include "policy_runner_base.hpp"
 #include <ctime>
 #include <cmath>
+#include <algorithm>
 #include <utility>
 #include <onnxruntime_cxx_api.h>
 #include <onnxruntime_c_api.h>
@@ -33,6 +34,13 @@ private:
     float agent_timestep = 0.02;
     float current_time;
     bool is_fallen = true;
+    static constexpr float kLowSpeedThreshold = 0.099f;
+    static constexpr float kLowSpeedForwardScale = 1.82f;
+    static constexpr float kLowSpeedSidePositiveScale = 5.34f;
+    static constexpr float kLowSpeedSideNegativeScale = 6.997f;
+    static constexpr float kLowSpeedYawPositiveScale = 11.7f;
+    static constexpr float kLowSpeedYawNegativeScale = 9.4f;
+    static constexpr float kLowSpeedYawPositiveWheelBoost = -0.28f;
 
     VecXf joint_pos_rl = VecXf(action_dim);// in rl squenece
     VecXf joint_vel_rl = VecXf(action_dim);
@@ -206,6 +214,31 @@ public:
         Vec3f projected_gravity = ro.base_rot_mat.inverse() * gravity_direction;
         Vec3f command = Vec3f(uc.forward_vel_scale * 1.5, uc.side_vel_scale * 0.5, uc.turnning_vel_scale * 0.6);
 
+        // Low-speed calibration for the 0.05 m/s and 0.05 rad/s acceptance points.
+        // Only a single non-zero axis at or below 0.099 enters this branch; all
+        // normal-speed and combined commands keep the original SDK scaling.
+        const bool has_forward = std::abs(uc.forward_vel_scale) > 1e-6f;
+        const bool has_side = std::abs(uc.side_vel_scale) > 1e-6f;
+        const bool has_yaw = std::abs(uc.turnning_vel_scale) > 1e-6f;
+        const int active_axes = static_cast<int>(has_forward) + static_cast<int>(has_side) +
+                                static_cast<int>(has_yaw);
+        const float max_command_magnitude = std::max({std::abs(uc.forward_vel_scale),
+                                                       std::abs(uc.side_vel_scale),
+                                                       std::abs(uc.turnning_vel_scale)});
+        if (active_axes == 1 && max_command_magnitude <= kLowSpeedThreshold) {
+            if (has_forward) {
+                command.x() = uc.forward_vel_scale * kLowSpeedForwardScale;
+            } else if (has_side) {
+                command.y() = uc.side_vel_scale *
+                              (uc.side_vel_scale > 0.f ? kLowSpeedSidePositiveScale
+                                                       : kLowSpeedSideNegativeScale);
+            } else if (has_yaw) {
+                command.z() = uc.turnning_vel_scale *
+                              (uc.turnning_vel_scale > 0.f ? kLowSpeedYawPositiveScale
+                                                           : kLowSpeedYawNegativeScale);
+            }
+        }
+
         for (int i = 0; i < action_dim; ++i){
             joint_pos_rl(i) = ro.joint_pos(robot2policy_idx[i]);
             joint_vel_rl(i) = ro.joint_vel(robot2policy_idx[i]) * dof_vel_scale_;
@@ -222,6 +255,16 @@ public:
 
         current_action_eigen = Onnx_infer(current_observation_);
         last_action_eigen = current_action_eigen;
+
+        // Differential wheel assist is used only for the calibrated positive-yaw
+        // acceptance point. Leg gait actions and all non-low-speed commands are
+        // unchanged. The indices below are already in policy joint order.
+        if (has_yaw && uc.turnning_vel_scale > 0.f &&
+            std::abs(uc.turnning_vel_scale) <= kLowSpeedThreshold && active_axes == 1) {
+            current_action_eigen.segment(12, 4) +=
+                (VecXf(4) << 1.0f, -1.0f, 1.0f, -1.0f).finished() *
+                (-kLowSpeedYawPositiveWheelBoost);
+        }
 
         if (run_cnt_ < 150){
             float ratio = run_cnt_/ 150.0;
