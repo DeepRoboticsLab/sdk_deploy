@@ -16,19 +16,33 @@ add_compile_options(-fPIC)
 
 # 配置选项
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
-set(S10_USE_FAST_LINKER OFF CACHE BOOL "Use mold/lld when available for faster developer iteration")
+set(S10_USE_FAST_LINKER OFF CACHE BOOL "Use mold/lld/gold when available for faster developer iteration")
+option(S10_FAST_INTERFACE_SET "Build only interfaces required by the S10 SDK" OFF)
+option(S10_FAST_DEPLOY_MODE "Deployment-only build that skips optional Python/introspection generators" OFF)
+
+if(S10_FAST_DEPLOY_MODE)
+  # Deployment glue is compiled without expensive optimizer passes; ONNX Runtime and
+  # ROS/rmw shared libraries remain independently optimized. This trades glue-loop
+  # headroom for a much lower cold-build latency.
+  set(CMAKE_C_FLAGS_RELEASE "-O0 -DNDEBUG")
+  set(CMAKE_CXX_FLAGS_RELEASE "-O0 -DNDEBUG")
+endif()
 
 if(S10_USE_FAST_LINKER)
   find_program(S10_MOLD_LINKER mold)
   find_program(S10_LLD_LINKER ld.lld)
+  find_program(S10_GOLD_LINKER ld.gold)
   if(S10_MOLD_LINKER)
     add_link_options(-fuse-ld=mold)
     message(STATUS "S10 developer build: using mold linker")
   elseif(S10_LLD_LINKER)
     add_link_options(-fuse-ld=lld)
     message(STATUS "S10 developer build: using lld linker")
+  elseif(S10_GOLD_LINKER)
+    add_link_options(-fuse-ld=gold)
+    message(STATUS "S10 developer build: using gold linker")
   else()
-    message(STATUS "S10 developer build: mold/lld not found; using default linker")
+    message(STATUS "S10 developer build: mold/lld/gold not found; using default linker")
   endif()
 endif()
 

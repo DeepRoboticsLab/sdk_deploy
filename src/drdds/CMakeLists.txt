@@ -219,8 +219,17 @@ if(NOT TARGET Python3::Interpreter)
 endif()
 
 # Skip extraneous third-party generators (e.g. Rust) unused by C++/Python SDK packages.
+option(S10_FAST_INTERFACE_SET "Build only interfaces required by the S10 SDK" OFF)
+option(S10_FAST_DEPLOY_MODE "Deployment-only build that skips optional Python/introspection generators" OFF)
 if(DEFINED AMENT_EXTENSIONS_rosidl_generate_idl_interfaces)
   list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_generator_rs:")
+endif()
+if(S10_FAST_DEPLOY_MODE)
+  # The deployment executable uses C/C++ and Fast DDS type support. Python bindings and
+  # C++ introspection remain available in the default full build for simulation/tools.
+  # The C introspection library is retained because rl_deploy uses the rcl C API.
+  list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_generator_py:")
+  list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_typesupport_introspection_cpp:")
 endif()
 
 # Unblock Python ROSIDL codegen from waiting on all C/C++ library links when only .msg/.srv
@@ -241,8 +250,6 @@ if(EXISTS "${rosidl_generator_py_DIR}/custom_command.cmake")
     set(rosidl_generator_py_DIR "${_drdds_fast_py_dir}")
   endif()
 endif()
-
-option(S10_FAST_INTERFACE_SET "Build only interfaces required by the S10 SDK and simulation" OFF)
 
 if(S10_FAST_INTERFACE_SET)
   # Topologically ordered S10 deployment/simulation subset. Gamepad and generic
@@ -322,7 +329,7 @@ if(EXISTS "${_drdds_batch_script}" AND TARGET Python3::Interpreter)
     ament_index_get_resources(_drdds_ts_c "rosidl_typesupport_c")
     ament_index_get_resources(_drdds_ts_cpp "rosidl_typesupport_cpp")
   endif()
-  if(COMMAND rosidl_generator_py_get_typesupports)
+  if(NOT S10_FAST_DEPLOY_MODE AND COMMAND rosidl_generator_py_get_typesupports)
     rosidl_generator_py_get_typesupports(_drdds_ts_py)
   endif()
   string(REPLACE ";" "," _drdds_ts_c_csv "${_drdds_ts_c}")
