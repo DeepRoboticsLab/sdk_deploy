@@ -27,5 +27,6 @@ colcon build \
     -G "$GENERATOR" \
     -DBUILD_PLATFORM="$PLATFORM" \
     -DS10_USE_FAST_LINKER=ON \
+    -DS10_FAST_INTERFACE_SET=ON \
     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 ccache -s

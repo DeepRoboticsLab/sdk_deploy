@@ -40,8 +40,9 @@ For sim-to-real deployment, use the `arm` build described in Section 4.
 
 ### 2.4. Faster Development Builds
 
-For repeated developer builds, `scripts/build_s10_fast.sh` uses Ninja, `ccache`
-and an optional `mold`/`lld` linker. Install the tools once:
+For repeated developer builds, `scripts/build_s10_fast.sh` uses Ninja, `ccache`,
+the reduced S10 interface set, and an optional `mold`/`lld` linker. Install the
+tools once:
 
 ```bash
 sudo apt-get install -y ccache ninja-build

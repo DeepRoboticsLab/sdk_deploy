@@ -242,37 +242,60 @@ if(EXISTS "${rosidl_generator_py_DIR}/custom_command.cmake")
   endif()
 endif()
 
-# Topologically ordered (leaf messages before composite messages) so CMake UNITY_BUILD
-# defines nested template specializations before parent messages instantiate them.
-set(MSG_FILES
-  # Level 0: leaf messages (no intra-drdds dependencies)
-  "msg/MetaType.msg"
-  "msg/BatteryDataValue.msg"
-  "msg/ImuDataValue.msg"
-  "msg/JointCmdValue.msg"
-  "msg/JointData.msg"
-  "msg/JointDataCmd.msg"
-  "msg/JointValue.msg"
-  "msg/RobotStatus.msg"
-  "msg/StdMsgFloat32.msg"
-  "msg/StdMsgInt32.msg"
-  "msg/StdStatus.msg"
-  "msg/SteerValue.msg"
-  # Level 1: depend only on Level 0
-  "msg/JointsDataValue.msg"
-  "msg/JointsDataCmdValue.msg"
-  "msg/BatteryData.msg"
-  "msg/GamepadData.msg"
-  "msg/ImuData.msg"
-  "msg/Steer.msg"
-  # Level 2: depend on Level 0 & Level 1
-  "msg/JointsData.msg"
-  "msg/JointsDataCmd.msg"
-)
+option(S10_FAST_INTERFACE_SET "Build only interfaces required by the S10 SDK and simulation" OFF)
 
-set(SRV_FILES
-  "srv/StdSrvInt32.srv"
-)
+if(S10_FAST_INTERFACE_SET)
+  # Topologically ordered S10 deployment/simulation subset. Gamepad and generic
+  # status interfaces stay available in the default full build.
+  set(MSG_FILES
+    "msg/MetaType.msg"
+    "msg/BatteryDataValue.msg"
+    "msg/ImuDataValue.msg"
+    "msg/JointData.msg"
+    "msg/JointDataCmd.msg"
+    "msg/SteerValue.msg"
+    "msg/JointsDataValue.msg"
+    "msg/JointsDataCmdValue.msg"
+    "msg/BatteryData.msg"
+    "msg/ImuData.msg"
+    "msg/Steer.msg"
+    "msg/JointsData.msg"
+    "msg/JointsDataCmd.msg"
+  )
+  set(SRV_FILES)
+else()
+  # Topologically ordered (leaf messages before composite messages) so CMake UNITY_BUILD
+  # defines nested template specializations before parent messages instantiate them.
+  set(MSG_FILES
+    # Level 0: leaf messages (no intra-drdds dependencies)
+    "msg/MetaType.msg"
+    "msg/BatteryDataValue.msg"
+    "msg/ImuDataValue.msg"
+    "msg/JointCmdValue.msg"
+    "msg/JointData.msg"
+    "msg/JointDataCmd.msg"
+    "msg/JointValue.msg"
+    "msg/RobotStatus.msg"
+    "msg/StdMsgFloat32.msg"
+    "msg/StdMsgInt32.msg"
+    "msg/StdStatus.msg"
+    "msg/SteerValue.msg"
+    # Level 1: depend only on Level 0
+    "msg/JointsDataValue.msg"
+    "msg/JointsDataCmdValue.msg"
+    "msg/BatteryData.msg"
+    "msg/GamepadData.msg"
+    "msg/ImuData.msg"
+    "msg/Steer.msg"
+    # Level 2: depend on Level 0 & Level 1
+    "msg/JointsData.msg"
+    "msg/JointsDataCmd.msg"
+  )
+
+  set(SRV_FILES
+    "srv/StdSrvInt32.srv"
+  )
+endif()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   ${MSG_FILES}
