@@ -38,6 +38,36 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
 
+### 2.4. Faster Development Builds
+
+For repeated developer builds, `scripts/build_s10_fast.sh` uses Ninja, `ccache`,
+the reduced S10 interface set, the C-type-support deployment generator set, and an optional
+`mold`/`lld`/`gold` linker. The default full build still generates all interfaces,
+Python bindings, and introspection support. The fast deployment build is intended
+for `rl_deploy` and the S10 runtime interfaces; use the default build for MuJoCo
+simulation or C++/Python ROS introspection tools. It keeps the generated C
+support required by `rl_deploy` and omits optional Python, generic C++ type
+support, and C++ introspection code.
+Install the tools once:
+
+```bash
+sudo apt-get install -y ccache ninja-build
+sudo apt-get install -y mold   # optional; lld or gold is used when mold is absent
+```
+
+From the repository root, run:
+
+```bash
+./scripts/build_s10_fast.sh
+```
+
+After editing only `run_policy/s10_policy_gains.cpp`, rebuild just the S10
+executable:
+
+```bash
+./scripts/build_s10_gains_only.sh
+```
+
 ## 3. Sim-to-Sim
 
 The simulation workflow requires two terminals with the same `ROS_DOMAIN_ID`.

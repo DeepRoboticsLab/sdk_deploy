@@ -1,4 +1,5 @@
-#include "common_types.h"
+#pragma once
+#include "basic_types.h"
 
 namespace dds{
     typedef struct{      // BatterySensorData  BatteryBaseInfoTag

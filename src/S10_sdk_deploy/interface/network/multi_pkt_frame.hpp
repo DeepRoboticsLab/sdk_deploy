@@ -10,15 +10,16 @@
  */
 #pragma once
 
-#include <chrono>
-#include <map>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
 #include <memory>
-#include <mutex>
-#include <thread>
-#include <unordered_map>
+#include <unistd.h>
+#include <utility>
 #include <vector>
 
-#include "common_types.h"
+#include "basic_types.h"
+#include "posix_sync.hpp"
 
 class MultiPktFrame {
 public:
@@ -26,18 +27,22 @@ public:
         int frame_Id{0};
         size_t total_length{0};
         size_t received_length{0};
-        std::map<int, std::vector<char>> packets;
+        // Kept sorted by packet_id for deterministic contiguous assembly
+        std::vector<std::pair<int, std::vector<char>>> packets;
         bool has_header{false};
-        uint64_t lastTime{0};
+        int64_t lastTime{0};
     };
 
     MultiPktFrame() {
-        mClearBufferThread_ = std::make_unique<std::thread>(&MultiPktFrame::clearBuffer, this);
+        mRunning_.store(true);
+        mClearBufferThread_.StartMember<MultiPktFrame, &MultiPktFrame::clearBuffer>(this);
     }
 
     ~MultiPktFrame() {
-        // 标记退出（简单处理，线程会在超时逻辑中自然退出）
-        mRecvBufferMap_.clear();
+        mRunning_.store(false);
+        mClearBufferThread_.Join();
+        s10_sync::PosixLockGuard lock(mBufferMutex_);
+        mRecvBuffers_.clear();
     }
 
     /**
@@ -46,74 +51,74 @@ public:
     bool dealMultiPacket(frameInfo_t& frameInfo, std::shared_ptr<char> data) {
         int recvFrameId = frameInfo.frameId;
         int recvPacketId = frameInfo.packetId;
-        size_t packet_data_len = frameInfo.packetLen - kHeaderSize;
+        int64_t timestamp = s10_sync::EpochWholeSec();
 
-        auto now = std::chrono::system_clock::now();
-        auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
-
-        std::lock_guard<std::mutex> lock(mBufferMutex_);
-        auto& frame_buffer = mRecvBufferMap_[recvFrameId];
-        frame_buffer.frame_Id = recvFrameId;
-        frame_buffer.total_length = frameInfo.frameLen + kHeaderSize;
-        frame_buffer.lastTime = timestamp;
+        s10_sync::PosixLockGuard lock(mBufferMutex_);
+        FrameBuffer* fb = findOrCreateBuffer(recvFrameId);
+        fb->frame_Id = recvFrameId;
+        fb->total_length = static_cast<size_t>(frameInfo.frameLen + kHeaderSize);
+        fb->lastTime = timestamp;
 
         // 包编号有效性检查
         if (recvPacketId < 0 || recvPacketId > kMaxPacketCount) {
-            std::cout << "[MultiPkt] Invalid packet ID: " << recvPacketId << std::endl;
+            std::printf("[MultiPkt] Invalid packet ID: %d\n", recvPacketId);
             return false;
         }
 
-        // 去重
-        if (frame_buffer.packets.find(recvPacketId) != frame_buffer.packets.end()) {
-            std::cout << "[MultiPkt] Duplicate packet ID: " << recvPacketId << std::endl;
+        // 去重并按 packetId 有序插入
+        auto insert_pos = fb->packets.begin();
+        while (insert_pos != fb->packets.end() && insert_pos->first < recvPacketId) {
+            ++insert_pos;
+        }
+        if (insert_pos != fb->packets.end() && insert_pos->first == recvPacketId) {
+            std::printf("[MultiPkt] Duplicate packet ID: %d\n", recvPacketId);
             return false;
         }
 
         // 存储数据包：packetId==0 包含完整协议头，后续包只含 body
         if (recvPacketId == 0) {
-            frame_buffer.has_header = true;
+            fb->has_header = true;
             std::vector<char> packet_data(data.get(), data.get() + frameInfo.packetLen);
-            frame_buffer.packets[recvPacketId] = packet_data;
-            frame_buffer.received_length += packet_data.size();
+            fb->received_length += packet_data.size();
+            fb->packets.emplace(insert_pos, recvPacketId, std::move(packet_data));
         } else {
             std::vector<char> packet_data(data.get() + kHeaderSize, data.get() + frameInfo.packetLen);
-            frame_buffer.packets[recvPacketId] = packet_data;
-            frame_buffer.received_length += packet_data.size();
+            fb->received_length += packet_data.size();
+            fb->packets.emplace(insert_pos, recvPacketId, std::move(packet_data));
         }
 
-        return checkFrameComplete(recvFrameId);
+        return checkFrameComplete(*fb);
     }
 
     /**
      * @brief 将已完整的帧拼接为连续 buffer
      */
     std::shared_ptr<char> assembleAndProcessFrame(int frame_id) {
-        std::lock_guard<std::mutex> lock(mBufferMutex_);
-        auto it = mRecvBufferMap_.find(frame_id);
-        if (it == mRecvBufferMap_.end()) {
+        s10_sync::PosixLockGuard lock(mBufferMutex_);
+        FrameBuffer* fb = findBuffer(frame_id);
+        if (!fb) {
             return nullptr;
         }
-        auto& frame_buffer = it->second;
-        std::shared_ptr<char> complete_buffer =
-            std::shared_ptr<char>(new char[frame_buffer.total_length], [](char* p) { delete[] p; });
+        std::shared_ptr<char> complete_buffer(
+            new char[fb->total_length], [](char* p) { delete[] p; });
 
         size_t current_pos = 0;
-        for (const auto& packet_pair : frame_buffer.packets) {
+        for (const auto& packet_pair : fb->packets) {
             const auto& packet_data = packet_pair.second;
             size_t packet_size = packet_data.size();
 
-            if (current_pos + packet_size > frame_buffer.total_length) {
-                std::cout << "[MultiPkt] Assembly overflow!" << std::endl;
+            if (current_pos + packet_size > fb->total_length) {
+                std::printf("[MultiPkt] Assembly overflow!\n");
                 return nullptr;
             }
 
-            memcpy(complete_buffer.get() + current_pos, packet_data.data(), packet_size);
+            std::memcpy(complete_buffer.get() + current_pos, packet_data.data(), packet_size);
             current_pos += packet_size;
         }
 
-        if (current_pos != frame_buffer.total_length) {
-            std::cout << "[MultiPkt] Length mismatch: expected=" << frame_buffer.total_length
-                      << " actual=" << current_pos << std::endl;
+        if (current_pos != fb->total_length) {
+            std::printf("[MultiPkt] Length mismatch: expected=%zu actual=%zu\n",
+                        fb->total_length, current_pos);
             return nullptr;
         }
 
@@ -121,31 +126,45 @@ public:
     }
 
     void clearFrameBuffer(int frame_id) {
-        std::lock_guard<std::mutex> lock(mBufferMutex_);
-        mRecvBufferMap_.erase(frame_id);
+        s10_sync::PosixLockGuard lock(mBufferMutex_);
+        for (auto it = mRecvBuffers_.begin(); it != mRecvBuffers_.end(); ++it) {
+            if (it->frame_Id == frame_id) {
+                mRecvBuffers_.erase(it);
+                return;
+            }
+        }
     }
 
 private:
-    bool checkFrameComplete(int frame_id) {
-        auto it = mRecvBufferMap_.find(frame_id);
-        if (it == mRecvBufferMap_.end()) return false;
-        auto& frame_buffer = it->second;
+    FrameBuffer* findBuffer(int frame_id) {
+        for (auto& fb : mRecvBuffers_) {
+            if (fb.frame_Id == frame_id) return &fb;
+        }
+        return nullptr;
+    }
 
+    FrameBuffer* findOrCreateBuffer(int frame_id) {
+        if (FrameBuffer* fb = findBuffer(frame_id)) return fb;
+        mRecvBuffers_.emplace_back();
+        mRecvBuffers_.back().frame_Id = frame_id;
+        return &mRecvBuffers_.back();
+    }
+
+    bool checkFrameComplete(const FrameBuffer& frame_buffer) {
         if (frame_buffer.received_length < frame_buffer.total_length) return false;
 
-        // 检查包编号连续性
         int expected_packet = 0;
         for (const auto& packet_pair : frame_buffer.packets) {
             if (packet_pair.first != expected_packet) {
-                std::cout << "[MultiPkt] Packet ID not contiguous, expected=" << expected_packet
-                          << " actual=" << packet_pair.first << std::endl;
+                std::printf("[MultiPkt] Packet ID not contiguous, expected=%d actual=%d\n",
+                            expected_packet, packet_pair.first);
                 return false;
             }
-            expected_packet++;
+            ++expected_packet;
         }
 
         if (!frame_buffer.has_header) {
-            std::cout << "[MultiPkt] Missing header packet (ID=0)" << std::endl;
+            std::printf("[MultiPkt] Missing header packet (ID=0)\n");
             return false;
         }
 
@@ -156,16 +175,18 @@ private:
      * @brief 后台线程：清理超时帧缓冲区（>3秒未更新）
      */
     void clearBuffer() {
-        while (true) {
-            std::this_thread::sleep_for(std::chrono::seconds(1));
-            auto now = std::chrono::system_clock::now();
-            auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
+        while (mRunning_.load()) {
+            for (int i = 0; i < 10 && mRunning_.load(); ++i) {
+                usleep(100 * 1000);
+            }
+            if (!mRunning_.load()) break;
+            int64_t timestamp = s10_sync::EpochWholeSec();
 
-            std::lock_guard<std::mutex> lock(mBufferMutex_);
-            for (auto it = mRecvBufferMap_.begin(); it != mRecvBufferMap_.end();) {
-                if (timestamp - it->second.lastTime > 3) {
-                    std::cout << "[MultiPkt] Frame " << it->first << " timeout, auto-cleared" << std::endl;
-                    it = mRecvBufferMap_.erase(it);
+            s10_sync::PosixLockGuard lock(mBufferMutex_);
+            for (auto it = mRecvBuffers_.begin(); it != mRecvBuffers_.end();) {
+                if (timestamp - it->lastTime > 3) {
+                    std::printf("[MultiPkt] Frame %d timeout, auto-cleared\n", it->frame_Id);
+                    it = mRecvBuffers_.erase(it);
                 } else {
                     ++it;
                 }
@@ -173,7 +194,8 @@ private:
         }
     }
 
-    std::unique_ptr<std::thread> mClearBufferThread_;
-    std::unordered_map<int, FrameBuffer> mRecvBufferMap_;
-    std::mutex mBufferMutex_;
+    std::atomic<bool> mRunning_{false};
+    s10_sync::PosixThread mClearBufferThread_;
+    std::vector<FrameBuffer> mRecvBuffers_;
+    s10_sync::PosixMutex mBufferMutex_;
 };

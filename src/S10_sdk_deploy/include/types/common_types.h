@@ -1,45 +1,334 @@
-
 #pragma once
 
-#include <Eigen/Dense>
-#include <iostream>
-#include <iomanip>
-#include <vector>
-#include <deque>
-#include <map>
+#include "basic_types.h"
 #include <cmath>
-#include <memory>
-#include <thread>
-#include <algorithm>
-#include <sstream>
-#include <fstream>
-#include <sys/timerfd.h>
-#include <sys/epoll.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <stdint.h>
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <csignal>
-#include <pthread.h>
-
+#include <cstring>
+#include <vector>
 
 namespace types {
-using Vec3f = Eigen::Vector3f;
-using Vec3d = Eigen::Vector3d;
-using Vec4f = Eigen::Vector4f;
-using Vec4d = Eigen::Vector4d;
-using VecXf = Eigen::VectorXf;
-using VecXd = Eigen::VectorXd;
 
-using Mat3f = Eigen::Matrix3f;
-using Mat3d = Eigen::Matrix3d;
-using MatXf = Eigen::MatrixXf;
-using MatXd = Eigen::MatrixXd;
+struct Vec3f;
+struct Vec4f;
+struct VecXf;
+struct Mat3f;
+struct MatXf;
+
+struct Vec3f {
+    float d[3] = {0.0f, 0.0f, 0.0f};
+
+    Vec3f() = default;
+    Vec3f(float x, float y, float z) : d{x, y, z} {}
+
+    float& operator()(int i) { return d[i]; }
+    const float& operator()(int i) const { return d[i]; }
+    int size() const { return 3; }
+    int rows() const { return 3; }
+    float* data() { return d; }
+    const float* data() const { return d; }
+
+    void setZero() { d[0] = d[1] = d[2] = 0.0f; }
+    static Vec3f Zero() { return Vec3f(0.0f, 0.0f, 0.0f); }
+    float norm() const { return std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); }
+    const Vec3f& transpose() const { return *this; }
+
+    Vec3f operator*(float s) const { return Vec3f(d[0] * s, d[1] * s, d[2] * s); }
+    Vec3f operator+(const Vec3f& o) const { return Vec3f(d[0] + o.d[0], d[1] + o.d[1], d[2] + o.d[2]); }
+    Vec3f operator-(const Vec3f& o) const { return Vec3f(d[0] - o.d[0], d[1] - o.d[1], d[2] - o.d[2]); }
+    Vec3f& operator+=(const Vec3f& o) { d[0] += o.d[0]; d[1] += o.d[1]; d[2] += o.d[2]; return *this; }
+    Vec3f& operator-=(const Vec3f& o) { d[0] -= o.d[0]; d[1] -= o.d[1]; d[2] -= o.d[2]; return *this; }
+
+    struct CommaInit {
+        float* ptr;
+        int idx;
+        CommaInit& operator,(float v) {
+            if (idx < 3) ptr[idx++] = v;
+            return *this;
+        }
+    };
+    CommaInit operator<<(float v) {
+        d[0] = v;
+        return CommaInit{d, 1};
+    }
+};
+
+inline Vec3f operator*(float s, const Vec3f& v) { return v * s; }
+
+struct VecXf {
+    using Index = int;
+    std::vector<float> d;
+
+    VecXf() = default;
+    explicit VecXf(int n) : d(static_cast<size_t>(n), 0.0f) {}
+    VecXf(const float* p, int n) : d(p, p + n) {}
+
+    float& operator()(int i) { return d[static_cast<size_t>(i)]; }
+    const float& operator()(int i) const { return d[static_cast<size_t>(i)]; }
+    int size() const { return static_cast<int>(d.size()); }
+    int rows() const { return static_cast<int>(d.size()); }
+    float* data() { return d.data(); }
+    const float* data() const { return d.data(); }
+    void resize(int n) { d.resize(static_cast<size_t>(n), 0.0f); }
+
+    void setZero() {
+        for (float& v : d) v = 0.0f;
+    }
+    void setZero(int n) { d.assign(static_cast<size_t>(n), 0.0f); }
+
+    static VecXf Zero(int n) { return VecXf(n); }
+    static VecXf Ones(int n) {
+        VecXf v;
+        v.d.assign(static_cast<size_t>(n), 1.0f);
+        return v;
+    }
+
+    const VecXf& transpose() const { return *this; }
+
+    VecXf operator*(float s) const {
+        VecXf out(size());
+        for (size_t i = 0; i < d.size(); ++i) out.d[i] = d[i] * s;
+        return out;
+    }
+    VecXf& operator*=(float s) {
+        for (float& v : d) v *= s;
+        return *this;
+    }
+    VecXf& operator+=(const VecXf& o) {
+        for (size_t i = 0; i < d.size(); ++i) d[i] += o.d[i];
+        return *this;
+    }
+    VecXf& operator-=(const VecXf& o) {
+        for (size_t i = 0; i < d.size(); ++i) d[i] -= o.d[i];
+        return *this;
+    }
+    VecXf operator+(const VecXf& o) const {
+        VecXf out(*this);
+        out += o;
+        return out;
+    }
+    VecXf operator-(const VecXf& o) const {
+        VecXf out(*this);
+        out -= o;
+        return out;
+    }
+
+    float maxCoeff(Index* idx = nullptr) const {
+        if (d.empty()) {
+            if (idx) *idx = 0;
+            return 0.0f;
+        }
+        int best = 0;
+        for (int i = 1; i < size(); ++i) {
+            if (d[static_cast<size_t>(i)] > d[static_cast<size_t>(best)]) best = i;
+        }
+        if (idx) *idx = best;
+        return d[static_cast<size_t>(best)];
+    }
+
+    float minCoeff(Index* idx = nullptr) const {
+        if (d.empty()) {
+            if (idx) *idx = 0;
+            return 0.0f;
+        }
+        int best = 0;
+        for (int i = 1; i < size(); ++i) {
+            if (d[static_cast<size_t>(i)] < d[static_cast<size_t>(best)]) best = i;
+        }
+        if (idx) *idx = best;
+        return d[static_cast<size_t>(best)];
+    }
+
+    struct SegmentProxy {
+        float* ptr;
+        int len;
+        void setZero() {
+            for (int i = 0; i < len; ++i) ptr[i] = 0.0f;
+        }
+        SegmentProxy& operator=(const SegmentProxy& o) {
+            for (int i = 0; i < len; ++i) ptr[i] = o.ptr[i];
+            return *this;
+        }
+        SegmentProxy& operator=(const VecXf& o) {
+            for (int i = 0; i < len; ++i) ptr[i] = o(i);
+            return *this;
+        }
+        operator VecXf() const { return VecXf(ptr, len); }
+    };
+
+    SegmentProxy segment(int start, int len) { return SegmentProxy{d.data() + start, len}; }
+    VecXf segment(int start, int len) const { return VecXf(d.data() + start, len); }
+
+    struct CommaInit {
+        VecXf* vec;
+        int idx;
+        CommaInit& operator,(float v) {
+            if (idx < vec->size()) (*vec)(idx++) = v;
+            return *this;
+        }
+        CommaInit& operator,(const Vec3f& v) {
+            for (int i = 0; i < 3 && idx < vec->size(); ++i) (*vec)(idx++) = v(i);
+            return *this;
+        }
+        CommaInit& operator,(const Vec4f& v);
+        CommaInit& operator,(const VecXf& v) {
+            for (int i = 0; i < v.size() && idx < vec->size(); ++i) (*vec)(idx++) = v(i);
+            return *this;
+        }
+    };
+
+    CommaInit operator<<(float v) {
+        if (!d.empty()) d[0] = v;
+        return CommaInit{this, 1};
+    }
+    CommaInit operator<<(const Vec3f& v) {
+        CommaInit ci{this, 0};
+        return (ci, v);
+    }
+    CommaInit operator<<(const Vec4f& v);
+    CommaInit operator<<(const VecXf& v) {
+        CommaInit ci{this, 0};
+        return (ci, v);
+    }
+};
+
+inline VecXf operator*(float s, const VecXf& v) { return v * s; }
+
+struct Vec4f {
+    float d[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    Vec4f() = default;
+    Vec4f(float a, float b, float c, float e) : d{a, b, c, e} {}
+
+    float& operator()(int i) { return d[i]; }
+    const float& operator()(int i) const { return d[i]; }
+    int size() const { return 4; }
+    int rows() const { return 4; }
+    float* data() { return d; }
+    const float* data() const { return d; }
+
+    void setZero() { d[0] = d[1] = d[2] = d[3] = 0.0f; }
+    static Vec4f Zero() { return Vec4f(0.0f, 0.0f, 0.0f, 0.0f); }
+
+    VecXf replicate(int times, int /*cols*/ = 1) const {
+        VecXf out(4 * times);
+        for (int t = 0; t < times; ++t) {
+            for (int i = 0; i < 4; ++i) {
+                out(t * 4 + i) = d[i];
+            }
+        }
+        return out;
+    }
+
+    struct CommaInit {
+        float* ptr;
+        int idx;
+        CommaInit& operator,(float v) {
+            if (idx < 4) ptr[idx++] = v;
+            return *this;
+        }
+        CommaInit& operator,(const Vec3f& v) {
+            for (int i = 0; i < 3 && idx < 4; ++i) ptr[idx++] = v(i);
+            return *this;
+        }
+    };
+    CommaInit operator<<(float v) {
+        d[0] = v;
+        return CommaInit{d, 1};
+    }
+    CommaInit operator<<(const Vec3f& v) {
+        d[0] = v(0); d[1] = v(1); d[2] = v(2);
+        return CommaInit{d, 3};
+    }
+};
+
+inline VecXf::CommaInit& VecXf::CommaInit::operator,(const Vec4f& v) {
+    for (int i = 0; i < 4 && idx < vec->size(); ++i) (*vec)(idx++) = v(i);
+    return *this;
+}
+
+inline VecXf::CommaInit VecXf::operator<<(const Vec4f& v) {
+    CommaInit ci{this, 0};
+    return (ci, v);
+}
+
+struct Mat3f {
+    float d[9] = {0.0f};
+
+    Mat3f() = default;
+    float& operator()(int r, int c) { return d[r * 3 + c]; }
+    const float& operator()(int r, int c) const { return d[r * 3 + c]; }
+
+    void setZero() { std::memset(d, 0, sizeof(d)); }
+    void setIdentity() {
+        setZero();
+        d[0] = d[4] = d[8] = 1.0f;
+    }
+    static Mat3f Zero() { return Mat3f(); }
+    static Mat3f Identity() {
+        Mat3f m;
+        m.setIdentity();
+        return m;
+    }
+
+    Mat3f transpose() const {
+        Mat3f m;
+        for (int r = 0; r < 3; ++r) {
+            for (int c = 0; c < 3; ++c) {
+                m(r, c) = (*this)(c, r);
+            }
+        }
+        return m;
+    }
+
+    Vec3f operator*(const Vec3f& v) const {
+        return Vec3f(
+            d[0] * v(0) + d[1] * v(1) + d[2] * v(2),
+            d[3] * v(0) + d[4] * v(1) + d[5] * v(2),
+            d[6] * v(0) + d[7] * v(1) + d[8] * v(2));
+    }
+};
+
+struct MatXf {
+    int r_ = 0;
+    int c_ = 0;
+    std::vector<float> d;
+
+    MatXf() = default;
+    MatXf(int r, int c) : r_(r), c_(c), d(static_cast<size_t>(r * c), 0.0f) {}
+
+    static MatXf Zero(int r, int c) { return MatXf(r, c); }
+
+    int rows() const { return r_; }
+    int cols() const { return c_; }
+    float& operator()(int r, int c) { return d[static_cast<size_t>(r * c_ + c)]; }
+    const float& operator()(int r, int c) const { return d[static_cast<size_t>(r * c_ + c)]; }
+
+    struct ColProxy {
+        MatXf* m;
+        int col;
+        ColProxy& operator=(const VecXf& v) {
+            for (int i = 0; i < m->r_ && i < v.size(); ++i) {
+                (*m)(i, col) = v(i);
+            }
+            return *this;
+        }
+    };
+
+    struct RowProxy {
+        MatXf* m;
+        int row;
+        RowProxy& operator=(const Vec3f& v) {
+            for (int j = 0; j < m->c_ && j < 3; ++j) {
+                (*m)(row, j) = v(j);
+            }
+            return *this;
+        }
+    };
+
+    ColProxy col(int c) { return ColProxy{this, c}; }
+    RowProxy row(int r) { return RowProxy{this, r}; }
+};
+
+using JointCmdMat = MatXf;
 
 const float gravity = 9.815;
 
@@ -60,7 +349,7 @@ struct RobotBasicState {
         base_rot_mat.setIdentity();
         base_omega.setZero();
         base_acc.setZero();
-        flt_base_acc_mat = Eigen::MatrixXf::Zero(20, 3);
+        flt_base_acc_mat = MatXf::Zero(20, 3);
         joint_pos = VecXf::Zero(dof);
         joint_vel = VecXf::Zero(dof);
         joint_tau = VecXf::Zero(dof);
@@ -85,117 +374,4 @@ struct RobotAction {
     }
 };
 
-
-struct UserCommand {
-    double time_stamp;
-        uint8_t safe_control_mode; //0 normal, 1 stand, 2 sit, 3 joint damping
-    uint8_t target_mode;
-    float forward_vel_scale = 0;
-    float side_vel_scale = 0;
-    float turnning_vel_scale = 0;
-    float reserved_scale;
-};
-
-enum FromType {
-    inside = 0,   // 内部：手柄/巡检平台下发的指令
-    user,         // 用户：用户下发的指令
-};
-
-enum class HandleType : uint8_t { xml = 0x00, json = 0x01 };
-
-// 协议头常量定义（与实际手柄设备协议对齐）
-constexpr int kHeaderSize = 16;
-constexpr int kMaxPacketCount = 255;
-constexpr uint8_t kMagicByte0 = 0xeb;
-constexpr uint8_t kMagicByte2 = 0xeb;
-constexpr uint8_t kMagicByte3 = 0x90;
-constexpr uint8_t kFromTypeInside = 0x90;
-constexpr uint8_t kFromTypeUser = 0x91;
-constexpr uint8_t kProtocolVersion = 0x01;
-
-// 协议头字节索引（与实际手柄设备对齐）
-// 格式: [0xeb][FromType][0xeb][0x90][bodyLen_lo][bodyLen_hi][dataId_lo][dataId_hi][dataFlag][reserved x7]
-enum HeaderIndex {
-    IDX_MAGIC0 = 0,         // 0xeb
-    IDX_FROM_TYPE_BYTE = 1, // 0x90(inside) / 0x91(user)
-    IDX_MAGIC1 = 2,         // 0xeb
-    IDX_MAGIC2 = 3,         // 0x90
-    IDX_BODYLEN_LO = 4,
-    IDX_BODYLEN_HI = 5,
-    IDX_DATAID_LO = 6,
-    IDX_DATAID_HI = 7,
-    IDX_DATATYPE = 8,
-    IDX_FRAME_PACKETID = 9,
-    IDX_PROTOCOL_VERSION = 10,
-    IDX_RESERVED_START = 11,
-};
-
-// Type 高位定义（参考 basic_server）
-enum TypeHigh : uint32_t {
-    BaseTypeHigh = 0x0000,
-    CA9TypeHigh  = 0x0010,
-    CC3TypeHigh  = 0x0020,
-    CR1TypeHigh  = 0x0030,
-};
-
-// Type 低位定义
-enum TypeLow : uint32_t {
-    BasicTypeLow      = 0x0064,  // 100 - 基础模块
-    MotionTypeLow     = 0x0001,  // 运动模块
-    DeviceTypeLow     = 0x0002,  // 设备模块
-    NavigationTypeLow = 0x0003,  // 导航模块
-    AutoChargeTypeLow = 0x0004,  // 自主充电
-    SDKTypeLow        = 0x0005,  // SDK/二开协议
-};
-
-// Command 高位定义
-enum CommandHigh : uint32_t {
-    PeriodCommandHigh = 0x00f0,  // 周期上报
-};
-
-// Command 低位定义
-enum CommandLow : uint32_t {
-    ReportCommandLow         = 0x0000,  // 主动上报
-    GetCommandLow            = 0x0001,  // 查询
-    SetCommandLow            = 0x0002,  // 修改
-    AddCommandLow            = 0x0003,  // 增加
-    DeleteCommandLow         = 0x0004,  // 删除
-    PeriodDistributeCommandLow = 0x0005,  // 周期下发
-};
-
-// 常用组合 Type 值
-constexpr uint32_t kBasicType   = (BaseTypeHigh << 16) | BasicTypeLow;      // 100
-constexpr uint32_t kMotionType  = (BaseTypeHigh << 16) | MotionTypeLow;     // 1
-constexpr uint32_t kDeviceType  = (BaseTypeHigh << 16) | DeviceTypeLow;     // 2
-constexpr uint32_t kNavType     = (BaseTypeHigh << 16) | NavigationTypeLow; // 3
-constexpr uint32_t kSDKType     = (BaseTypeHigh << 16) | SDKTypeLow;        // 5
-
-// 常用组合 Command 值
-constexpr uint32_t kCmdHeartbeat = (0x0000 << 16) | PeriodDistributeCommandLow;  // 5
-constexpr uint32_t kCmdSteer     = (0x0010 << 16) | SetCommandLow;              // 1048578
-constexpr uint32_t kCmdGet       = (0x0000 << 16) | GetCommandLow;              // 1
-constexpr uint32_t kCmdSet       = (0x0000 << 16) | SetCommandLow;              // 2
-
-// 帧信息（用于多包合并）
-struct frameInfo_t {
-    int frameLen{-1};       // 帧体长度
-    int packetLen{-1};      // 当前包总长度
-    uint16_t frameId{0};    // 帧ID
-    uint8_t packetId{0};    // 分包序号
-};
-
-struct NetInfo {
-    std::string ip;
-    int port;
-    FromType fromType;
-};
-
-struct DataInfo : public NetInfo {
-    const char* buffer;
-    ssize_t len;
-};
-struct CmdInfo : public NetInfo {
-    int type;
-    int command;
-};
-};  // namespace types
+}  // namespace types

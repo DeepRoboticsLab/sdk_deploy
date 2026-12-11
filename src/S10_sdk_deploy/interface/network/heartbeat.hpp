@@ -9,24 +9,28 @@
  *
  */
 #pragma once
-#include <chrono>
-#include <list>
-#include <mutex>
-#include <thread>
+#include <atomic>
+#include <cstdio>
+#include <unistd.h>
+#include <vector>
+#include "basic_types.h"
+#include "posix_sync.hpp"
 
 class Heartbeat {
 public:
     Heartbeat() {
-        mIsRunning_ = true;
-        heartbeatCheckThread_ = std::make_unique<std::thread>(&Heartbeat::heartbeatCheckThread, this);
+        mIsRunning_.store(true);
+        lastHeartbeatSec_.store(0);
+        heartbeatCheckThread_.StartMember<Heartbeat, &Heartbeat::heartbeatCheckThread>(this);
     }
     ~Heartbeat() {
-        mIsRunning_ = false;
-        heartbeatCheckThread_.get()->join();
+        mIsRunning_.store(false);
+        heartbeatCheckThread_.Join();
     }
 
-    void wakeUp(const NetInfo& netInfo) {
-        std::lock_guard<std::mutex> lock(mutex_);
+    void wakeUp(const types::NetInfo& netInfo) {
+        s10_sync::PosixLockGuard lock(mutex_);
+        lastHeartbeatSec_.store(s10_sync::MonotonicWholeSec());
         for (auto& clientInfo : clientInfoList_) {
             if (clientInfo.ip == netInfo.ip && clientInfo.port == netInfo.port) {
                 clientInfo.isLive = true;
@@ -42,25 +46,13 @@ public:
         clientInfoList_.push_back(clientInfo);
     }
 
-    void GetLiveList(std::list<NetInfo>& netInfos) {
-        netInfos.clear();
-        std::lock_guard<std::mutex> lock(mutex_);
-        for (auto& clientInfo : clientInfoList_) {
-            NetInfo netInfo;
-            netInfo.ip = clientInfo.ip;
-            netInfo.port = clientInfo.port;
-            netInfo.fromType = clientInfo.fromType;
-            netInfos.push_back(netInfo);
-        }
-    }
-
-    void DeleteClient(const NetInfo& netInfo) {
-        std::lock_guard<std::mutex> lock(mutex_);
+    void DeleteClient(const types::NetInfo& netInfo) {
+        s10_sync::PosixLockGuard lock(mutex_);
         for (auto it = clientInfoList_.begin(); it != clientInfoList_.end();) {
             if (it->ip == netInfo.ip && it->port == netInfo.port) {
                 it = clientInfoList_.erase(it);
             } else {
-                it++;
+                ++it;
             }
         }
     }
@@ -68,29 +60,39 @@ public:
 private:
     void heartbeatCheckThread() {
         bool flag = false;
-        while (mIsRunning_) {
-            std::this_thread::sleep_for(std::chrono::seconds(2));
-            auto now = std::chrono::steady_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - lastHeartbeatTime_).count();
+        while (mIsRunning_.load()) {
+            for (int i = 0; i < 20 && mIsRunning_.load(); ++i) {
+                usleep(100 * 1000);
+            }
+            if (!mIsRunning_.load()) break;
+
+            int64_t now_sec = s10_sync::MonotonicWholeSec();
+            int64_t elapsed = now_sec - lastHeartbeatSec_.load();
             if (elapsed >= 2) {
-                if (!flag) std::cout<<"Heartbeat timeout!"<<std::endl;
+                if (!flag) {
+                    std::printf("Heartbeat timeout!\n");
+                    std::fflush(stdout);
+                }
                 isConntected_ = false;
                 flag = true;
 
+                s10_sync::PosixLockGuard lock(mutex_);
                 clientInfoList_.clear();
             } else {
                 isConntected_ = true;
                 flag = false;
             }
 
-            if (clientInfoList_.size() > 0) {
-                std::lock_guard<std::mutex> lock(mutex_);
-                for (auto it = clientInfoList_.begin(); it != clientInfoList_.end();) {
-                    if (it->isLive == false) {
-                        it = clientInfoList_.erase(it);
-                    } else {
-                        it->isLive = false;
-                        it++;
+            {
+                s10_sync::PosixLockGuard lock(mutex_);
+                if (!clientInfoList_.empty()) {
+                    for (auto it = clientInfoList_.begin(); it != clientInfoList_.end();) {
+                        if (!it->isLive) {
+                            it = clientInfoList_.erase(it);
+                        } else {
+                            it->isLive = false;
+                            ++it;
+                        }
                     }
                 }
             }
@@ -98,15 +100,15 @@ private:
     }
 
 public:
-    bool mIsRunning_;
-    std::chrono::time_point<std::chrono::steady_clock> lastHeartbeatTime_;
-    std::unique_ptr<std::thread> heartbeatCheckThread_;
+    std::atomic<bool> mIsRunning_{false};
+    std::atomic<int64_t> lastHeartbeatSec_{0};
+    s10_sync::PosixThread heartbeatCheckThread_;
     bool isConntected_ = false;
 
-    struct ClientInfo : public NetInfo {
+    struct ClientInfo : public types::NetInfo {
         bool isLive;
     };
 
-    std::mutex mutex_;
-    std::list<ClientInfo> clientInfoList_;
+    s10_sync::PosixMutex mutex_;
+    std::vector<ClientInfo> clientInfoList_;
 };

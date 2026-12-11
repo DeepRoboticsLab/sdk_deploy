@@ -1,4 +1,6 @@
 #include "quadruped_wheel/qw_state_machine.hpp"
+#include "ros_node.hpp"
+#include <cstdio>
 
 #ifdef USE_SIMULATION
     #define BACKWARD_HAS_DW 1
@@ -12,8 +14,9 @@ using namespace types;
 MotionStateFeedback StateBase::msfb_ = MotionStateFeedback();
 
 int main(){
-    std::cout << "State Machine Start Running" << std::endl;
-    rclcpp::init(0, 0);
+    std::printf("State Machine Start Running\n");
+    std::fflush(stdout);
+    s10_ros::init(0, nullptr);
     //KeyBoard control
     std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kKeyBoard);
     //Gamepad control (UDP)
@@ -25,6 +28,6 @@ int main(){
     fsm->Run();
     fsm->Stop();
 
-    rclcpp::shutdown();
+    s10_ros::shutdown();
     return 0;
 }
