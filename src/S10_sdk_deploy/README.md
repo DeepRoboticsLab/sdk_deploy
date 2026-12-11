@@ -38,6 +38,29 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
 
+### 2.4. Faster Development Builds
+
+For repeated developer builds, `scripts/build_s10_fast.sh` uses Ninja, `ccache`
+and an optional `mold`/`lld` linker. Install the tools once:
+
+```bash
+sudo apt-get install -y ccache ninja-build
+sudo apt-get install -y mold   # optional, but usually faster linking
+```
+
+From the repository root, run:
+
+```bash
+./scripts/build_s10_fast.sh
+```
+
+After editing only `run_policy/s10_policy_gains.cpp`, rebuild just the S10
+executable:
+
+```bash
+./scripts/build_s10_gains_only.sh
+```
+
 ## 3. Sim-to-Sim
 
 The simulation workflow requires two terminals with the same `ROS_DOMAIN_ID`.

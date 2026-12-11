@@ -16,6 +16,21 @@ add_compile_options(-fPIC)
 
 # 配置选项
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
+set(S10_USE_FAST_LINKER OFF CACHE BOOL "Use mold/lld when available for faster developer iteration")
+
+if(S10_USE_FAST_LINKER)
+  find_program(S10_MOLD_LINKER mold)
+  find_program(S10_LLD_LINKER ld.lld)
+  if(S10_MOLD_LINKER)
+    add_link_options(-fuse-ld=mold)
+    message(STATUS "S10 developer build: using mold linker")
+  elseif(S10_LLD_LINKER)
+    add_link_options(-fuse-ld=lld)
+    message(STATUS "S10 developer build: using lld linker")
+  else()
+    message(STATUS "S10 developer build: mold/lld not found; using default linker")
+  endif()
+endif()
 
 if(BUILD_PLATFORM STREQUAL "arm")
   set(CMAKE_C_COMPILER "aarch64-linux-gnu-gcc")
