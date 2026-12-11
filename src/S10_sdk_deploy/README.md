@@ -41,12 +41,13 @@ For sim-to-real deployment, use the `arm` build described in Section 4.
 ### 2.4. Faster Development Builds
 
 For repeated developer builds, `scripts/build_s10_fast.sh` uses Ninja, `ccache`,
-the reduced S10 interface set, the deployment-only generator set, and an optional
+the reduced S10 interface set, the C-type-support deployment generator set, and an optional
 `mold`/`lld`/`gold` linker. The default full build still generates all interfaces,
 Python bindings, and introspection support. The fast deployment build is intended
 for `rl_deploy` and the S10 runtime interfaces; use the default build for MuJoCo
-simulation or C++/Python ROS introspection tools. It keeps the C introspection
-support required by `rl_deploy` and omits optional Python/C++ introspection code.
+simulation or C++/Python ROS introspection tools. It keeps the generated C
+support required by `rl_deploy` and omits optional Python, generic C++ type
+support, and C++ introspection code.
 Install the tools once:
 
 ```bash

@@ -209,9 +209,15 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.20")
 endif()
 
 find_package(rosidl_default_generators REQUIRED)
-find_package(geometry_msgs REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
+if(S10_FAST_INTERFACE_SET)
+  find_package(builtin_interfaces REQUIRED)
+  set(_drdds_interface_deps builtin_interfaces)
+else()
+  find_package(geometry_msgs REQUIRED)
+  find_package(std_msgs REQUIRED)
+  find_package(sensor_msgs REQUIRED)
+  set(_drdds_interface_deps geometry_msgs std_msgs sensor_msgs)
+endif()
 
 # Ensure Python3 is resolved via standard FindPython3 if the single-probe fast path was skipped.
 if(NOT TARGET Python3::Interpreter)
@@ -220,16 +226,18 @@ endif()
 
 # Skip extraneous third-party generators (e.g. Rust) unused by C++/Python SDK packages.
 option(S10_FAST_INTERFACE_SET "Build only interfaces required by the S10 SDK" OFF)
-option(S10_FAST_DEPLOY_MODE "Deployment-only build that skips optional Python/introspection generators" OFF)
+option(S10_FAST_DEPLOY_MODE "Deployment-only build that keeps C support and skips optional Python/C++ generators" OFF)
 if(DEFINED AMENT_EXTENSIONS_rosidl_generate_idl_interfaces)
   list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_generator_rs:")
 endif()
 if(S10_FAST_DEPLOY_MODE)
-  # The deployment executable uses C/C++ and Fast DDS type support. Python bindings and
-  # C++ introspection remain available in the default full build for simulation/tools.
-  # The C introspection library is retained because rl_deploy uses the rcl C API.
+  # rl_deploy consumes the generated C type support through the rcl C API.
+  # Python bindings, generic/C++ type support and C++ introspection remain available
+  # in the default full build for simulation/tools.
   list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_generator_py:")
   list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_typesupport_introspection_cpp:")
+  list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_typesupport_cpp:")
+  list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces EXCLUDE REGEX "^rosidl_typesupport_fastrtps_cpp:")
 endif()
 
 # Unblock Python ROSIDL codegen from waiting on all C/C++ library links when only .msg/.srv
@@ -307,7 +315,7 @@ endif()
 rosidl_generate_interfaces(${PROJECT_NAME}
   ${MSG_FILES}
   ${SRV_FILES}
-  DEPENDENCIES geometry_msgs std_msgs sensor_msgs
+  DEPENDENCIES ${_drdds_interface_deps}
 )
 
 set(rosidl_generator_py_DIR "${_drdds_orig_py_dir}")
