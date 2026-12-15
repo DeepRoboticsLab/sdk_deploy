@@ -71,9 +71,9 @@ struct S10PolicyRunner::Impl {
                                              0.125f, 0.25f, 0.25f, 5.f,
                                              0.125f, 0.25f, 0.25f, 5.f};
 
+    Ort::Env env_;
     Ort::SessionOptions session_options_{};
     Ort::Session session_{nullptr};
-    Ort::Env env_;
     std::vector<int> robot2policy_idx, policy2robot_idx;
 
     const char* input_names_[1] = {"obs"};
@@ -143,8 +143,6 @@ S10PolicyRunner::S10PolicyRunner(const std::string& policy_name, const std::stri
 }
 
 S10PolicyRunner::~S10PolicyRunner() = default;
-S10PolicyRunner::S10PolicyRunner(S10PolicyRunner&&) noexcept = default;
-S10PolicyRunner& S10PolicyRunner::operator=(S10PolicyRunner&&) noexcept = default;
 
 std::vector<int> S10PolicyRunner::generate_permutation(
     const std::vector<std::string>& from,

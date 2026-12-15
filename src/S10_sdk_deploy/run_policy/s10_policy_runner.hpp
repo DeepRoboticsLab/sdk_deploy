@@ -27,8 +27,8 @@ public:
 
     S10PolicyRunner(const S10PolicyRunner&) = delete;
     S10PolicyRunner& operator=(const S10PolicyRunner&) = delete;
-    S10PolicyRunner(S10PolicyRunner&&) noexcept;
-    S10PolicyRunner& operator=(S10PolicyRunner&&) noexcept;
+    S10PolicyRunner(S10PolicyRunner&&) = delete;
+    S10PolicyRunner& operator=(S10PolicyRunner&&) = delete;
 
     std::vector<int> generate_permutation(
         const std::vector<std::string>& from,

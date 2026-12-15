@@ -18,9 +18,12 @@
 
 #include "common_types.h"
 #include "custom_types.h"
-#include "user_command_interface.h"
+using namespace types;
 
-class GamepadInterface : public UserCommandInterface {
+#include "user_command_interface.h"
+using namespace interface;
+
+class GamepadInterface : public interface::UserCommandInterface {
 public:
     explicit GamepadInterface(RobotName robot_name);
     ~GamepadInterface() override;
