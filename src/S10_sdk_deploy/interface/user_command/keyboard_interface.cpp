@@ -1,7 +1,7 @@
 #include "keyboard_interface.hpp"
+#include "s10_math.h"
 
 #include <cctype>
-#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
@@ -186,9 +186,9 @@ UserCommand* KeyboardInterface::GetUserCommand() {
 }
 
 void KeyboardInterface::set_max_velocities(float fwd, float side, float yaw) {
-    max_forward_ = std::fabs(fwd);
-    max_side_    = std::fabs(side);
-    max_yaw_     = std::fabs(yaw);
+    max_forward_ = s10_math::fabs(fwd);
+    max_side_    = s10_math::fabs(side);
+    max_yaw_     = s10_math::fabs(yaw);
     std::printf("[CONFIG] Max velocities: fwd=%g side=%g yaw=%g\n",
                 max_forward_, max_side_, max_yaw_);
 }

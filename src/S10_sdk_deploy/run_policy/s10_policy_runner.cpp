@@ -1,12 +1,57 @@
 #include "s10_policy_runner.hpp"
 #include "s10_policy_gains.h"
 
-#include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
 #include <unistd.h>
 
 #include <onnxruntime_c_api.h>
+
+namespace {
+
+constexpr const char* kRobotOrder[16] = {
+    "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
+    "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
+    "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
+    "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint",
+};
+
+constexpr const char* kPolicyOrder[16] = {
+    "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
+    "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
+    "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
+    "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
+    "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
+};
+
+constexpr float kActionScaleRobot[16] = {
+    0.125f, 0.25f, 0.25f, 5.0f,
+    0.125f, 0.25f, 0.25f, 5.0f,
+    0.125f, 0.25f, 0.25f, 5.0f,
+    0.125f, 0.25f, 0.25f, 5.0f,
+};
+
+void ComputePermutation16(const char* const (&from)[16], const char* const (&to)[16], int (&out)[16]) {
+    for (int j = 0; j < 16; ++j) {
+        int found = 0;
+        for (int i = 0; i < 16; ++i) {
+            if (std::strcmp(from[i], to[j]) == 0) {
+                found = i;
+                break;
+            }
+        }
+        out[j] = found;
+    }
+}
+
+}  // namespace
+
+#if defined(__GNUC__) || defined(__clang__)
+#define S10_PR_COLD __attribute__((noinline, cold))
+#else
+#define S10_PR_COLD
+#endif
 
 struct S10PolicyRunner::OrtImpl {
     const OrtApi* api = nullptr;
@@ -15,11 +60,15 @@ struct S10PolicyRunner::OrtImpl {
     OrtSession* session = nullptr;
     OrtMemoryInfo* memory_info = nullptr;
 
+    S10_PR_COLD void ThrowStatus(OrtStatus* status, const char* context) const {
+        std::string msg = std::string(context) + ": " + api->GetErrorMessage(status);
+        api->ReleaseStatus(status);
+        throw std::runtime_error(msg);
+    }
+
     void CheckStatus(OrtStatus* status, const char* context) const {
-        if (status != nullptr) {
-            std::string msg = std::string(context) + ": " + api->GetErrorMessage(status);
-            api->ReleaseStatus(status);
-            throw std::runtime_error(msg);
+        if (__builtin_expect(status != nullptr, 0)) {
+            ThrowStatus(status, context);
         }
     }
 
@@ -49,17 +98,21 @@ S10PolicyRunner::S10PolicyRunner(const std::string &policy_name, const std::stri
       ort_impl_(std::make_unique<OrtImpl>()),
       policy_path_(policy_path) {
 
-    dof_default_eigen_policy.setZero(action_dim);
-    dof_default_eigen_robot.setZero(action_dim);
-    dof_default_eigen_policy << 0.05, -0.35,  0.65,
-                                -0.05, -0.35,  0.65,
-                                0.05,  0.35, -0.65,
-                                -0.05,  0.35, -0.65,
-                                0.0, 0.0, 0.0, 0.0;
-    dof_default_eigen_robot << 0.05, -0.35,  0.65, 0.0,
-                               -0.05, -0.35,  0.65, 0.0,
-                               0.05,  0.35, -0.65, 0.0,
-                               -0.05,  0.35, -0.65, 0.0;
+    static constexpr float kDofDefaultPolicy[16] = {
+        0.05f, -0.35f,  0.65f,
+       -0.05f, -0.35f,  0.65f,
+        0.05f,  0.35f, -0.65f,
+       -0.05f,  0.35f, -0.65f,
+        0.0f,   0.0f,   0.0f,  0.0f,
+    };
+    static constexpr float kDofDefaultRobot[16] = {
+        0.05f, -0.35f,  0.65f, 0.0f,
+       -0.05f, -0.35f,  0.65f, 0.0f,
+        0.05f,  0.35f, -0.65f, 0.0f,
+       -0.05f,  0.35f, -0.65f, 0.0f,
+    };
+    dof_default_eigen_policy = VecXf(kDofDefaultPolicy, action_dim);
+    dof_default_eigen_robot = VecXf(kDofDefaultRobot, action_dim);
     SetDecimation(4);
     ort_impl_->CheckStatus(
         ort_impl_->api->SetIntraOpNumThreads(ort_impl_->session_options, 4),
@@ -84,8 +137,8 @@ S10PolicyRunner::S10PolicyRunner(const std::string &policy_name, const std::stri
     kp_ = Vec4f(gains.kp[0], gains.kp[1], gains.kp[2], gains.kp[3]).replicate(4, 1);
     kd_ = Vec4f(gains.kd[0], gains.kd[1], gains.kd[2], gains.kd[3]).replicate(4, 1);
 
-    robot2policy_idx = generate_permutation(robot_order, policy_order);
-    policy2robot_idx = generate_permutation(policy_order, robot_order);
+    ComputePermutation16(kRobotOrder, kPolicyOrder, robot2policy_idx);
+    ComputePermutation16(kPolicyOrder, kRobotOrder, policy2robot_idx);
 
     robot_action.kp = kp_;
     robot_action.kd = kd_;
@@ -147,8 +200,8 @@ VecXf S10PolicyRunner::Onnx_infer(VecXf current_observation) {
             ort_impl_->memory_info,
             current_observation.data(),
             static_cast<size_t>(current_observation.size()) * sizeof(float),
-            input_observationShape.data(),
-            input_observationShape.size(),
+            input_observationShape,
+            2,
             ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
             &input_guard.val),
         "CreateTensorWithDataAsOrtValue");
@@ -211,7 +264,7 @@ RobotAction S10PolicyRunner::getRobotAction(const RobotBasicState &ro, const Use
 
     for (int i = 0; i < action_dim; ++i) {
         tmp_action_eigen(i) = current_action_eigen(policy2robot_idx[i]);
-        tmp_action_eigen(i) *= action_scale_robot[i];
+        tmp_action_eigen(i) *= kActionScaleRobot[i];
     }
     tmp_action_eigen += dof_default_eigen_robot;
 

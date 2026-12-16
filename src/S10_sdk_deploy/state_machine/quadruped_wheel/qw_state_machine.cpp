@@ -18,10 +18,26 @@
 
 #include "ros_node.hpp"
 
+TimeTool::~TimeTool() {
+    if (evptr != nullptr) {
+        free(evptr);
+        evptr = nullptr;
+    }
+    if (efd >= 0) {
+        close(efd);
+        efd = -1;
+    }
+    if (tfd >= 0) {
+        close(tfd);
+        tfd = -1;
+    }
+}
+
 void TimeTool::time_init(int ms) {
     tfd = timerfd_create(CLOCK_MONOTONIC, 0);
     if (tfd == -1) {
         printf("create timer fd fail \r\n");
+        return;
     }
     time_intv.it_value.tv_sec = 0;
     time_intv.it_value.tv_nsec = 1000 * 1000 * ms;
@@ -35,6 +51,8 @@ void TimeTool::time_init(int ms) {
     if (efd == -1) {
         printf("create epoll fail \r\n");
         close(tfd);
+        tfd = -1;
+        return;
     }
 
     evptr = (struct epoll_event *) calloc(1, sizeof(struct epoll_event));
@@ -42,6 +60,9 @@ void TimeTool::time_init(int ms) {
         printf("epoll event calloc fail \r\n");
         close(tfd);
         close(efd);
+        tfd = -1;
+        efd = -1;
+        return;
     }
 
     ev.data.fd = tfd;
@@ -50,7 +71,13 @@ void TimeTool::time_init(int ms) {
 }
 
 int TimeTool::time_interrupt() {
+    if (efd < 0 || evptr == nullptr) {
+        return 0;
+    }
     fds = epoll_wait(efd, evptr, 1, 10);
+    if (fds <= 0) {
+        return 0;
+    }
     if (evptr[0].events & EPOLLIN) {
         ret = read(evptr->data.fd, &value, sizeof(uint64_t));
         if (ret == -1) {
@@ -191,9 +218,10 @@ std::shared_ptr<StateBase> QwStateMachine::GetStateControllerPtr(StateName state
 }
 
 void QwStateMachine::Stop() {
-    sc_ptr_->Stop();
-    uc_ptr_->Stop();
-    ri_ptr_->Stop();
+    if (sc_ptr_) sc_ptr_->Stop();
+    if (udp_server_) udp_server_->Stop();
+    if (uc_ptr_) uc_ptr_->Stop();
+    if (ri_ptr_) ri_ptr_->Stop();
 }
 
 }  // namespace qw

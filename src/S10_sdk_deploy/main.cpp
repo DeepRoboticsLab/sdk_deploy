@@ -25,8 +25,11 @@ int main(){
     // std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kDDS);
     
     fsm->Start();
-    fsm->Run();
+    if (s10_ros::ok()) {
+        fsm->Run();
+    }
     fsm->Stop();
+    fsm.reset();
 
     s10_ros::shutdown();
     return 0;

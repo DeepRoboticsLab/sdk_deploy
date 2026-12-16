@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
+#include <poll.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include "gamepad_interface.hpp"
@@ -28,9 +30,17 @@ UdpServer::UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
 }
 
 UdpServer::~UdpServer() {
-    mIsRunning_ = false;
+    Stop();
+}
+
+void UdpServer::Stop() {
+    mIsRunning_.store(false);
+    if (mFd >= 0) {
+        ::shutdown(mFd, SHUT_RDWR);
+    }
     mServerThread_.Join();
     mThreadPool_.reset();
+    mPktFrame_.reset();
 
     if (mFd >= 0) {
         std::printf("Closing UDP socket...\n");
@@ -57,6 +67,7 @@ bool UdpServer::Init() {
     if (setsockopt(mFd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) < 0) {
         perror("Set timeout failed");
         close(mFd);
+        mFd = -1;
         return false;
     }
 
@@ -71,6 +82,7 @@ bool UdpServer::Init() {
     if (bind(mFd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0) {
         perror("Bind failed");
         close(mFd);
+        mFd = -1;
         return false;
     }
 
@@ -83,7 +95,25 @@ void UdpServer::RecvLoop() {
 
     std::vector<char> buffer(UDP_BUFFER_SIZE);
 
-    while (mIsRunning_) {
+    while (mIsRunning_.load()) {
+        if (mFd < 0) {
+            usleep(20 * 1000);
+            continue;
+        }
+        struct pollfd pfd{};
+        pfd.fd = mFd;
+        pfd.events = POLLIN;
+        int prc = ::poll(&pfd, 1, 20);
+        if (prc <= 0) {
+            continue;
+        }
+        if (!(pfd.revents & POLLIN)) {
+            if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
+                break;
+            }
+            continue;
+        }
+        client_addr_len = sizeof(client_addr);
         ssize_t recvLen =
             recvfrom(mFd, buffer.data(), UDP_BUFFER_SIZE, 0, (struct sockaddr*)&client_addr, &client_addr_len);
 
@@ -102,7 +132,10 @@ void UdpServer::RecvLoop() {
 
             dealMultiPacket(mFd, frameInfo, data, client_addr);
         } else if (recvLen < 0) {
-            if (errno != EAGAIN && errno != EWOULDBLOCK) {
+            if (!mIsRunning_.load()) {
+                break;
+            }
+            if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {
                 std::printf("[UDP] Recv error: %s\n", strerror(errno));
             }
         }

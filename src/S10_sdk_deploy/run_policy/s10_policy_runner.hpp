@@ -13,7 +13,6 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
-#include <array>
 #include <cstdint>
 #include <ctime>
 #include <memory>
@@ -50,31 +49,13 @@ private:
           tmp_action_eigen;
 
     RobotAction robot_action;
-    std::vector<std::string> robot_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint"};
-
-    std::vector<std::string> policy_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
-        "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
-    };
-
-    std::vector<float> action_scale_robot = {0.125, 0.25, 0.25, 5,
-                                             0.125, 0.25, 0.25, 5,
-                                             0.125, 0.25, 0.25, 5,
-                                             0.125, 0.25, 0.25, 5};
-
-    std::vector<int> robot2policy_idx, policy2robot_idx;
+    int robot2policy_idx[16]{};
+    int policy2robot_idx[16]{};
 
     const char* input_names_[1] = {"obs"};  // must keep the same as model export
     const char* output_names_[1] = {"actions"};
     VecXf command;
-    const std::array<int64_t, 2> input_observationShape = {1, observation_dim};
+    const int64_t input_observationShape[2] = {1, observation_dim};
 
     float time_step = 0.;
     int stop_count = 1000;

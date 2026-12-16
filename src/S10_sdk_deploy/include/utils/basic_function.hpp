@@ -11,7 +11,7 @@
 #pragma once
 #include "common_types.h"
 #include "custom_types.h"
-#include <cmath>
+#include "s10_math.h"
 #include <cstdio>
 #include <ctime>
 
@@ -26,7 +26,7 @@ inline float Rad2Deg(float rad){
 }
 
 inline float LimitNumber(float data, float limit){
-    limit = fabs(limit);
+    limit = s10_math::fabs(limit);
     if(data > limit) data = limit;
     else if(data < -limit) data = -limit;
     return data;
@@ -43,12 +43,12 @@ inline float LimitNumber(float data, float low, float high){
 }
 
 inline Mat3f RpyToRm(const Vec3f &rpy){
-    const float sr = std::sin(rpy(0));
-    const float cr = std::cos(rpy(0));
-    const float sp = std::sin(rpy(1));
-    const float cp = std::cos(rpy(1));
-    const float sy = std::sin(rpy(2));
-    const float cy = std::cos(rpy(2));
+    const float sr = s10_math::sin(rpy(0));
+    const float cr = s10_math::cos(rpy(0));
+    const float sp = s10_math::sin(rpy(1));
+    const float cp = s10_math::cos(rpy(1));
+    const float sy = s10_math::sin(rpy(2));
+    const float cy = s10_math::cos(rpy(2));
 
     Mat3f rm;
     rm(0, 0) = cy * cp;
@@ -64,7 +64,7 @@ inline Mat3f RpyToRm(const Vec3f &rpy){
 }
 
 inline float NormalizeAngle(float angle) {
-    float result = std::fmod(angle, 2 * M_PI);
+    float result = static_cast<float>(s10_math::fmod(static_cast<double>(angle), 2 * M_PI));
     if (result < 0) {
         result += 2 * M_PI;
     }
@@ -99,16 +99,16 @@ inline float GetCubicSplinePos(float x0, float v0, float xf, float vf, float t, 
         float a, b, c, d;
         d = x0;
         c = v0;
-        a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
-        b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
-        return a*pow(t, 3)+b*pow(t, 2)+c*t+d;
+        a = (vf*T - 2*xf + v0*T + 2*x0) / s10_math::pow(T, 3);
+        b = (3*xf - vf*T - 2*v0*T - 3*x0) / s10_math::pow(T, 2);
+        return a*s10_math::pow(t, 3)+b*s10_math::pow(t, 2)+c*t+d;
 }
 
 inline float GetCubicSplineVel(float x0, float v0, float xf, float vf, float t, float T){
     if(t >= T) return 0;
     float a, b, c;
     c = v0;
-    a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
-    b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
-    return 3.*a*pow(t, 2) + 2.*b*t + c;
+    a = (vf*T - 2*xf + v0*T + 2*x0) / s10_math::pow(T, 3);
+    b = (3*xf - vf*T - 2*v0*T - 3*x0) / s10_math::pow(T, 2);
+    return 3.*a*s10_math::pow(t, 2) + 2.*b*t + c;
 }

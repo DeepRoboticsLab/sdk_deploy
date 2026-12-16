@@ -1,7 +1,6 @@
 #include "safe_controller.hpp"
 #include "basic_function.hpp"
 
-#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <sys/epoll.h>
@@ -40,7 +39,7 @@ bool SafeController::IsImuDataNormal() {
     }
 
     for (int i = 0; i < 3; ++i) {
-        if (std::isnan(rpy(i)) || std::isnan(acc(i)) || std::isnan(omg(i))) {
+        if (s10_math::is_nan(rpy(i)) || s10_math::is_nan(acc(i)) || s10_math::is_nan(omg(i))) {
             res = false;
             robot_error_state_.imu_num_error = 1;
         }
@@ -75,7 +74,7 @@ bool SafeController::IsJointDataNormal() {
     robot_error_state_.joint_num_error = 0;
     joint_update_state_ = 0;
     for (int i = 0; i < joint_pos.size(); ++i) {
-        if (std::isnan(joint_pos(i)) || std::isnan(joint_vel(i)) || std::isnan(joint_tau(i))) {
+        if (s10_math::is_nan(joint_pos(i)) || s10_math::is_nan(joint_vel(i)) || s10_math::is_nan(joint_tau(i))) {
             robot_error_state_.joint_num_error = 1;
             res = false;
         }
@@ -288,20 +287,26 @@ void SafeController::Run() {
     timerfd_settime(tfd, 0, &time_intv, NULL);
 
     efd = epoll_create1(0);
-    if (efd == -1) close(tfd);
+    if (efd == -1) {
+        close(tfd);
+        return;
+    }
 
     evptr = (struct epoll_event *) calloc(1, sizeof(struct epoll_event));
     if (evptr == NULL) {
         close(tfd);
         close(efd);
+        return;
     }
 
     ev.data.fd = tfd;
     ev.events = EPOLLIN;
     epoll_ctl(efd, EPOLL_CTL_ADD, tfd, &ev);
     while (start_thread_flag_.load()) {
-        fds = epoll_wait(efd, evptr, 1, -1);
-        (void)fds;
+        fds = epoll_wait(efd, evptr, 1, 20);
+        if (fds <= 0) {
+            continue;
+        }
         if (evptr[0].events & EPOLLIN) {
             int ret = read(evptr->data.fd, &value, sizeof(uint64_t));
             if (ret == -1) {
@@ -336,6 +341,9 @@ void SafeController::Run() {
             last_error_code_ = robot_error_state_.error_code;
         }
     }
+    free(evptr);
+    close(efd);
+    close(tfd);
 }
 
 void SafeController::Stop() {

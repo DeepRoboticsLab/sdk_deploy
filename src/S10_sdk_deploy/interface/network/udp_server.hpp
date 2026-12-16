@@ -32,6 +32,7 @@ class UdpServer {
 public:
     UdpServer(GamepadInterface* gp);
     ~UdpServer();
+    void Stop();
 
 private:
     bool Init();

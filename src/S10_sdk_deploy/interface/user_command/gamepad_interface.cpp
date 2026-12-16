@@ -1,16 +1,22 @@
 #include "gamepad_interface.hpp"
 #include "heartbeat.hpp"
 #include "posix_sync.hpp"
+#include "s10_math.h"
 
 #include <cerrno>
-#include <cmath>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <limits>
 #include <utility>
 
 namespace {
+
+#if defined(__GNUC__) || defined(__clang__)
+#define S10_NOINLINE __attribute__((noinline))
+#else
+#define S10_NOINLINE
+#endif
 
 // Lightweight strict RFC 8259 JSON parser & serializer tailored for PatrolDevice UDP protocol.
 struct JsonValue {
@@ -26,8 +32,9 @@ struct JsonValue {
     std::vector<std::pair<std::string, JsonValue>> object_val;
 
     JsonValue() = default;
-    JsonValue(JsonValue&&) noexcept = default;
-    JsonValue& operator=(JsonValue&&) noexcept = default;
+    S10_NOINLINE ~JsonValue() = default;
+    S10_NOINLINE JsonValue(JsonValue&&) noexcept = default;
+    S10_NOINLINE JsonValue& operator=(JsonValue&&) noexcept = default;
     JsonValue(const JsonValue&) = delete;
     JsonValue& operator=(const JsonValue&) = delete;
 
@@ -47,7 +54,7 @@ struct JsonValue {
         return nullptr;
     }
 
-    void set_member(std::string&& key, JsonValue&& val) {
+    S10_NOINLINE void set_member(std::string&& key, JsonValue&& val) {
         for (auto& kv : object_val) {
             if (kv.first == key) {
                 kv.second = std::move(val);
@@ -59,15 +66,15 @@ struct JsonValue {
 
     bool get_int(int& out) const {
         if (type == Type::Int) {
-            if (int_val < std::numeric_limits<int>::min() ||
-                int_val > std::numeric_limits<int>::max()) {
+            if (int_val < static_cast<int64_t>(INT_MIN) ||
+                int_val > static_cast<int64_t>(INT_MAX)) {
                 return false;
             }
             out = static_cast<int>(int_val);
             return true;
         }
         if (type == Type::UInt) {
-            if (uint_val > static_cast<uint64_t>(std::numeric_limits<int>::max())) {
+            if (uint_val > static_cast<uint64_t>(INT_MAX)) {
                 return false;
             }
             out = static_cast<int>(uint_val);
@@ -119,7 +126,7 @@ private:
         }
     }
 
-    bool parse_value(JsonValue& out, int depth, std::string& err) {
+    S10_NOINLINE bool parse_value(JsonValue& out, int depth, std::string& err) {
         if (depth > kMaxDepth) {
             err = "max nesting depth exceeded";
             return false;
@@ -186,7 +193,7 @@ private:
         }
     }
 
-    bool parse_string(std::string& out, std::string& err) {
+    S10_NOINLINE bool parse_string(std::string& out, std::string& err) {
         if (pos_ >= len_ || data_[pos_] != '"') {
             err = "expected '\"'";
             return false;
@@ -259,7 +266,7 @@ private:
         return false;
     }
 
-    bool parse_number(JsonValue& out, std::string& err) {
+    S10_NOINLINE bool parse_number(JsonValue& out, std::string& err) {
         size_t start = pos_;
         bool neg = false;
         if (pos_ < len_ && data_[pos_] == '-') {
@@ -326,7 +333,7 @@ private:
             } else {
                 unsigned long long v = std::strtoull(token.c_str(), &endp, 10);
                 if (errno == 0 && endp == token.c_str() + token.size()) {
-                    if (v <= static_cast<unsigned long long>(std::numeric_limits<int64_t>::max())) {
+                    if (v <= static_cast<unsigned long long>(INT64_MAX)) {
                         out.type = JsonValue::Type::Int;
                         out.int_val = static_cast<int64_t>(v);
                     } else {
@@ -341,7 +348,7 @@ private:
         errno = 0;
         char* endp = nullptr;
         double d = std::strtod(token.c_str(), &endp);
-        if ((errno == ERANGE && d != 0.0) || endp != token.c_str() + token.size() || !std::isfinite(d)) {
+        if ((errno == ERANGE && d != 0.0) || endp != token.c_str() + token.size() || !s10_math::is_finite(d)) {
             err = "number out of range";
             return false;
         }
@@ -350,7 +357,7 @@ private:
         return true;
     }
 
-    bool parse_array(JsonValue& out, int depth, std::string& err) {
+    S10_NOINLINE bool parse_array(JsonValue& out, int depth, std::string& err) {
         ++pos_;  // skip '['
         out.type = JsonValue::Type::Array;
         out.array_val.clear();
@@ -381,7 +388,7 @@ private:
         }
     }
 
-    bool parse_object(JsonValue& out, int depth, std::string& err) {
+    S10_NOINLINE bool parse_object(JsonValue& out, int depth, std::string& err) {
         ++pos_;  // skip '{'
         out.type = JsonValue::Type::Object;
         out.object_val.clear();
@@ -422,7 +429,7 @@ private:
     }
 };
 
-std::string escape_json_string(const std::string& s) {
+S10_NOINLINE std::string escape_json_string(const std::string& s) {
     std::string out;
     out.reserve(s.size() + 2);
     out.push_back('"');
@@ -513,23 +520,40 @@ struct GamepadInterface::Impl {
         return true;
     }
 
-    static std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, const std::string& errorMsg = "") {
-        std::string res;
-        res.reserve(160 + errorMsg.size());
-        res += "{\"PatrolDevice\":{\"Command\":";
-        res += std::to_string(cmd_info.command);
-        res += ",\"Items\":{\"ErrorCode\":";
-        res += std::to_string(errorCode);
-        if (!errorMsg.empty()) {
-            res += ",\"ErrorMessage\":";
-            res += escape_json_string(errorMsg);
+    S10_NOINLINE static std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, const std::string& errorMsg = "") {
+        std::string dt_esc = escape_json_string(getCurrentDateTime());
+        char buf[512];
+        if (errorMsg.empty()) {
+            static constexpr const char* kFmtOk =
+                "{\"PatrolDevice\":{\"Command\":%d,\"Items\":{\"ErrorCode\":%d},\"Time\":%s,\"Type\":%d}}";
+            int n = std::snprintf(buf, sizeof(buf), kFmtOk,
+                                  cmd_info.command, errorCode, dt_esc.c_str(), cmd_info.type);
+            if (n > 0 && static_cast<size_t>(n) < sizeof(buf)) {
+                return std::string(buf, static_cast<size_t>(n));
+            }
+            if (n > 0) {
+                std::string res(static_cast<size_t>(n), '\0');
+                std::snprintf(&res[0], static_cast<size_t>(n) + 1, kFmtOk,
+                              cmd_info.command, errorCode, dt_esc.c_str(), cmd_info.type);
+                return res;
+            }
+            return std::string();
         }
-        res += "},\"Time\":";
-        res += escape_json_string(getCurrentDateTime());
-        res += ",\"Type\":";
-        res += std::to_string(cmd_info.type);
-        res += "}}";
-        return res;
+        std::string err_esc = escape_json_string(errorMsg);
+        static constexpr const char* kFmtErr =
+            "{\"PatrolDevice\":{\"Command\":%d,\"Items\":{\"ErrorCode\":%d,\"ErrorMessage\":%s},\"Time\":%s,\"Type\":%d}}";
+        int n = std::snprintf(buf, sizeof(buf), kFmtErr,
+                              cmd_info.command, errorCode, err_esc.c_str(), dt_esc.c_str(), cmd_info.type);
+        if (n > 0 && static_cast<size_t>(n) < sizeof(buf)) {
+            return std::string(buf, static_cast<size_t>(n));
+        }
+        if (n > 0) {
+            std::string res(static_cast<size_t>(n), '\0');
+            std::snprintf(&res[0], static_cast<size_t>(n) + 1, kFmtErr,
+                          cmd_info.command, errorCode, err_esc.c_str(), dt_esc.c_str(), cmd_info.type);
+            return res;
+        }
+        return std::string();
     }
 };
 

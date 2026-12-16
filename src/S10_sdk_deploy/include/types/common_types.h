@@ -1,9 +1,8 @@
 #pragma once
 
 #include "basic_types.h"
-#include <cmath>
+#include "s10_math.h"
 #include <cstring>
-#include <vector>
 
 namespace types {
 
@@ -12,6 +11,147 @@ struct Vec4f;
 struct VecXf;
 struct Mat3f;
 struct MatXf;
+
+namespace detail {
+
+#if defined(__GNUC__) || defined(__clang__)
+#define S10_TYPES_NOINLINE __attribute__((noinline))
+#define S10_TYPES_COLD __attribute__((noinline, cold))
+#else
+#define S10_TYPES_NOINLINE
+#define S10_TYPES_COLD
+#endif
+
+// Inline small-buffer float array with dynamic heap fallback for sizes > InlineCap.
+// Zero self-referential pointers: heap_==nullptr means inline fixed_[] is active, so
+// default construction is trivial (2 stores) and GCC -O3 generates minimal code.
+template <int InlineCap>
+struct SmallFloatBuf {
+    int size_ = 0;
+    int cap_ = InlineCap;
+    float* heap_ = nullptr;
+    float fixed_[InlineCap];
+
+    SmallFloatBuf() noexcept = default;
+
+    S10_TYPES_NOINLINE explicit SmallFloatBuf(int n, float fill = 0.0f) noexcept {
+        init_size(n);
+        float* p = data();
+        if (fill == 0.0f) {
+            if (size_ > 0) std::memset(p, 0, static_cast<size_t>(size_) * sizeof(float));
+        } else {
+            for (int i = 0; i < size_; ++i) p[i] = fill;
+        }
+    }
+
+    S10_TYPES_NOINLINE SmallFloatBuf(const float* src, int n) noexcept {
+        init_size(n);
+        if (size_ > 0 && src) std::memcpy(data(), src, static_cast<size_t>(size_) * sizeof(float));
+    }
+
+    S10_TYPES_NOINLINE SmallFloatBuf(const SmallFloatBuf& o) noexcept {
+        init_size(o.size_);
+        if (size_ > 0) std::memcpy(data(), o.data(), static_cast<size_t>(size_) * sizeof(float));
+    }
+
+    S10_TYPES_NOINLINE SmallFloatBuf(SmallFloatBuf&& o) noexcept {
+        if (__builtin_expect(o.heap_ == nullptr, 1)) {
+            size_ = o.size_;
+            if (size_ > 0) std::memcpy(fixed_, o.fixed_, static_cast<size_t>(size_) * sizeof(float));
+            o.size_ = 0;
+        } else {
+            size_ = o.size_;
+            cap_ = o.cap_;
+            heap_ = o.heap_;
+            o.heap_ = nullptr;
+            o.cap_ = InlineCap;
+            o.size_ = 0;
+        }
+    }
+
+    ~SmallFloatBuf() noexcept {
+        if (__builtin_expect(heap_ != nullptr, 0)) free_heap();
+    }
+
+    S10_TYPES_NOINLINE SmallFloatBuf& operator=(const SmallFloatBuf& o) noexcept {
+        if (this == &o) return *this;
+        if (__builtin_expect(o.size_ > cap_, 0)) grow_no_copy(o.size_);
+        size_ = o.size_;
+        if (size_ > 0) std::memcpy(data(), o.data(), static_cast<size_t>(size_) * sizeof(float));
+        return *this;
+    }
+
+    S10_TYPES_NOINLINE SmallFloatBuf& operator=(SmallFloatBuf&& o) noexcept {
+        if (this == &o) return *this;
+        if (__builtin_expect(heap_ != nullptr, 0)) free_heap();
+        if (__builtin_expect(o.heap_ == nullptr, 1)) {
+            size_ = o.size_;
+            if (size_ > 0) std::memcpy(fixed_, o.fixed_, static_cast<size_t>(size_) * sizeof(float));
+            o.size_ = 0;
+        } else {
+            size_ = o.size_;
+            cap_ = o.cap_;
+            heap_ = o.heap_;
+            o.heap_ = nullptr;
+            o.cap_ = InlineCap;
+            o.size_ = 0;
+        }
+        return *this;
+    }
+
+    float* data() noexcept { return __builtin_expect(heap_ == nullptr, 1) ? fixed_ : heap_; }
+    const float* data() const noexcept { return __builtin_expect(heap_ == nullptr, 1) ? fixed_ : heap_; }
+
+    S10_TYPES_NOINLINE void resize(int n) noexcept {
+        if (n < 0) n = 0;
+        if (__builtin_expect(n > cap_, 0)) grow_copy(n);
+        if (n > size_) {
+            std::memset(data() + size_, 0, static_cast<size_t>(n - size_) * sizeof(float));
+        }
+        size_ = n;
+    }
+
+    S10_TYPES_NOINLINE void assign_zero(int n) noexcept {
+        if (n < 0) n = 0;
+        if (__builtin_expect(n > cap_, 0)) grow_no_copy(n);
+        size_ = n;
+        if (size_ > 0) std::memset(data(), 0, static_cast<size_t>(size_) * sizeof(float));
+    }
+
+    void zero() noexcept {
+        if (size_ > 0) std::memset(data(), 0, static_cast<size_t>(size_) * sizeof(float));
+    }
+
+private:
+    S10_TYPES_COLD void alloc_heap(int n) noexcept {
+        heap_ = new float[static_cast<size_t>(n)];
+        cap_ = n;
+    }
+    S10_TYPES_COLD void free_heap() noexcept {
+        delete[] heap_;
+        heap_ = nullptr;
+        cap_ = InlineCap;
+    }
+    S10_TYPES_COLD void grow_no_copy(int n) noexcept {
+        delete[] heap_;
+        heap_ = new float[static_cast<size_t>(n)];
+        cap_ = n;
+    }
+    S10_TYPES_COLD void grow_copy(int n) noexcept {
+        float* np = new float[static_cast<size_t>(n)];
+        if (size_ > 0) std::memcpy(np, data(), static_cast<size_t>(size_) * sizeof(float));
+        delete[] heap_;
+        heap_ = np;
+        cap_ = n;
+    }
+    void init_size(int n) noexcept {
+        if (n < 0) n = 0;
+        if (__builtin_expect(n > InlineCap, 0)) alloc_heap(n);
+        size_ = n;
+    }
+};
+
+}  // namespace detail
 
 struct Vec3f {
     float d[3] = {0.0f, 0.0f, 0.0f};
@@ -28,7 +168,7 @@ struct Vec3f {
 
     void setZero() { d[0] = d[1] = d[2] = 0.0f; }
     static Vec3f Zero() { return Vec3f(0.0f, 0.0f, 0.0f); }
-    float norm() const { return std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); }
+    float norm() const { return s10_math::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); }
     const Vec3f& transpose() const { return *this; }
 
     Vec3f operator*(float s) const { return Vec3f(d[0] * s, d[1] * s, d[2] * s); }
@@ -55,49 +195,54 @@ inline Vec3f operator*(float s, const Vec3f& v) { return v * s; }
 
 struct VecXf {
     using Index = int;
-    std::vector<float> d;
+    detail::SmallFloatBuf<64> buf;
 
     VecXf() = default;
-    explicit VecXf(int n) : d(static_cast<size_t>(n), 0.0f) {}
-    VecXf(const float* p, int n) : d(p, p + n) {}
+    explicit VecXf(int n) : buf(n, 0.0f) {}
+    VecXf(const float* p, int n) : buf(p, n) {}
 
-    float& operator()(int i) { return d[static_cast<size_t>(i)]; }
-    const float& operator()(int i) const { return d[static_cast<size_t>(i)]; }
-    int size() const { return static_cast<int>(d.size()); }
-    int rows() const { return static_cast<int>(d.size()); }
-    float* data() { return d.data(); }
-    const float* data() const { return d.data(); }
-    void resize(int n) { d.resize(static_cast<size_t>(n), 0.0f); }
+    float& operator()(int i) { return buf.data()[i]; }
+    const float& operator()(int i) const { return buf.data()[i]; }
+    int size() const { return buf.size_; }
+    int rows() const { return buf.size_; }
+    float* data() { return buf.data(); }
+    const float* data() const { return buf.data(); }
+    void resize(int n) { buf.resize(n); }
 
-    void setZero() {
-        for (float& v : d) v = 0.0f;
-    }
-    void setZero(int n) { d.assign(static_cast<size_t>(n), 0.0f); }
+    void setZero() { buf.zero(); }
+    void setZero(int n) { buf.assign_zero(n); }
 
     static VecXf Zero(int n) { return VecXf(n); }
     static VecXf Ones(int n) {
         VecXf v;
-        v.d.assign(static_cast<size_t>(n), 1.0f);
+        v.buf = detail::SmallFloatBuf<64>(n, 1.0f);
         return v;
     }
 
     const VecXf& transpose() const { return *this; }
 
     VecXf operator*(float s) const {
-        VecXf out(size());
-        for (size_t i = 0; i < d.size(); ++i) out.d[i] = d[i] * s;
+        VecXf out(buf.size_);
+        const float* p = buf.data();
+        float* q = out.buf.data();
+        for (int i = 0; i < buf.size_; ++i) q[i] = p[i] * s;
         return out;
     }
     VecXf& operator*=(float s) {
-        for (float& v : d) v *= s;
+        float* p = buf.data();
+        for (int i = 0; i < buf.size_; ++i) p[i] *= s;
         return *this;
     }
     VecXf& operator+=(const VecXf& o) {
-        for (size_t i = 0; i < d.size(); ++i) d[i] += o.d[i];
+        float* p = buf.data();
+        const float* q = o.buf.data();
+        for (int i = 0; i < buf.size_; ++i) p[i] += q[i];
         return *this;
     }
     VecXf& operator-=(const VecXf& o) {
-        for (size_t i = 0; i < d.size(); ++i) d[i] -= o.d[i];
+        float* p = buf.data();
+        const float* q = o.buf.data();
+        for (int i = 0; i < buf.size_; ++i) p[i] -= q[i];
         return *this;
     }
     VecXf operator+(const VecXf& o) const {
@@ -112,50 +257,52 @@ struct VecXf {
     }
 
     float maxCoeff(Index* idx = nullptr) const {
-        if (d.empty()) {
+        if (buf.size_ <= 0) {
             if (idx) *idx = 0;
             return 0.0f;
         }
+        const float* p = buf.data();
         int best = 0;
-        for (int i = 1; i < size(); ++i) {
-            if (d[static_cast<size_t>(i)] > d[static_cast<size_t>(best)]) best = i;
+        for (int i = 1; i < buf.size_; ++i) {
+            if (p[i] > p[best]) best = i;
         }
         if (idx) *idx = best;
-        return d[static_cast<size_t>(best)];
+        return p[best];
     }
 
     float minCoeff(Index* idx = nullptr) const {
-        if (d.empty()) {
+        if (buf.size_ <= 0) {
             if (idx) *idx = 0;
             return 0.0f;
         }
+        const float* p = buf.data();
         int best = 0;
-        for (int i = 1; i < size(); ++i) {
-            if (d[static_cast<size_t>(i)] < d[static_cast<size_t>(best)]) best = i;
+        for (int i = 1; i < buf.size_; ++i) {
+            if (p[i] < p[best]) best = i;
         }
         if (idx) *idx = best;
-        return d[static_cast<size_t>(best)];
+        return p[best];
     }
 
     struct SegmentProxy {
         float* ptr;
         int len;
         void setZero() {
-            for (int i = 0; i < len; ++i) ptr[i] = 0.0f;
+            if (len > 0) std::memset(ptr, 0, static_cast<size_t>(len) * sizeof(float));
         }
         SegmentProxy& operator=(const SegmentProxy& o) {
-            for (int i = 0; i < len; ++i) ptr[i] = o.ptr[i];
+            if (len > 0) std::memcpy(ptr, o.ptr, static_cast<size_t>(len) * sizeof(float));
             return *this;
         }
         SegmentProxy& operator=(const VecXf& o) {
-            for (int i = 0; i < len; ++i) ptr[i] = o(i);
+            if (len > 0) std::memcpy(ptr, o.data(), static_cast<size_t>(len) * sizeof(float));
             return *this;
         }
         operator VecXf() const { return VecXf(ptr, len); }
     };
 
-    SegmentProxy segment(int start, int len) { return SegmentProxy{d.data() + start, len}; }
-    VecXf segment(int start, int len) const { return VecXf(d.data() + start, len); }
+    SegmentProxy segment(int start, int len) { return SegmentProxy{buf.data() + start, len}; }
+    VecXf segment(int start, int len) const { return VecXf(buf.data() + start, len); }
 
     struct CommaInit {
         VecXf* vec;
@@ -176,7 +323,7 @@ struct VecXf {
     };
 
     CommaInit operator<<(float v) {
-        if (!d.empty()) d[0] = v;
+        if (buf.size_ > 0) buf.data()[0] = v;
         return CommaInit{this, 1};
     }
     CommaInit operator<<(const Vec3f& v) {
@@ -290,23 +437,24 @@ struct Mat3f {
 struct MatXf {
     int r_ = 0;
     int c_ = 0;
-    std::vector<float> d;
+    detail::SmallFloatBuf<128> buf;
 
     MatXf() = default;
-    MatXf(int r, int c) : r_(r), c_(c), d(static_cast<size_t>(r * c), 0.0f) {}
+    MatXf(int r, int c) : r_(r), c_(c), buf(r * c, 0.0f) {}
 
     static MatXf Zero(int r, int c) { return MatXf(r, c); }
 
     int rows() const { return r_; }
     int cols() const { return c_; }
-    float& operator()(int r, int c) { return d[static_cast<size_t>(r * c_ + c)]; }
-    const float& operator()(int r, int c) const { return d[static_cast<size_t>(r * c_ + c)]; }
+    float& operator()(int r, int c) { return buf.data()[r * c_ + c]; }
+    const float& operator()(int r, int c) const { return buf.data()[r * c_ + c]; }
 
     struct ColProxy {
         MatXf* m;
         int col;
         ColProxy& operator=(const VecXf& v) {
-            for (int i = 0; i < m->r_ && i < v.size(); ++i) {
+            const int n = (m->r_ < v.size()) ? m->r_ : v.size();
+            for (int i = 0; i < n; ++i) {
                 (*m)(i, col) = v(i);
             }
             return *this;
@@ -317,7 +465,8 @@ struct MatXf {
         MatXf* m;
         int row;
         RowProxy& operator=(const Vec3f& v) {
-            for (int j = 0; j < m->c_ && j < 3; ++j) {
+            const int n = (m->c_ < 3) ? m->c_ : 3;
+            for (int j = 0; j < n; ++j) {
                 (*m)(row, j) = v(j);
             }
             return *this;

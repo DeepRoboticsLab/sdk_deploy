@@ -3,7 +3,6 @@
 #include "basic_function.hpp"
 #include "ros_node.hpp"
 
-#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <unistd.h>
@@ -139,7 +138,8 @@ DdsInterface::DdsInterface(const std::string &robot_name, const int &dof_num)
             }
             drdds__msg__JointsData__fini(&msg);
         },
-        this);
+        this,
+        /*best_effort=*/true);
 
     ros_impl_->imu_data_sub_id = node_->AddSubscription(
         "/IMU_DATA",
@@ -163,7 +163,8 @@ DdsInterface::DdsInterface(const std::string &robot_name, const int &dof_num)
             }
             drdds__msg__ImuData__fini(&msg);
         },
-        this);
+        this,
+        /*best_effort=*/true);
 
     ros_impl_->health_data_sub_id = node_->AddSubscription(
         "/BATTERY_DATA",
@@ -187,15 +188,20 @@ DdsInterface::DdsInterface(const std::string &robot_name, const int &dof_num)
             }
             drdds__msg__BatteryData__fini(&msg);
         },
-        this);
+        this,
+        /*best_effort=*/true);
 
-    sleep(1);
+    for (int i = 0; i < 50 && s10_ros::ok(); ++i) {
+        usleep(20 * 1000);
+    }
 
     control_word[0] = kIndexDisable;
     control_word[1] = kIndexErrorReset;
     control_word[2] = kIndexEnable;
     control_word[3] = kIndexGetStatusWord;
-    ResetJointError();
+    if (s10_ros::ok()) {
+        ResetJointError();
+    }
 }
 
 DdsInterface::~DdsInterface() {
@@ -287,7 +293,7 @@ void S10Interface::ResetPositionOffset() {
         current_joint_pos = this->GetJointPosition();
         for (int i = 0; i < dof_num_; ++i) {
             if (!data_updated_[i] && current_joint_pos(i) != last_joint_pos(i) &&
-                !std::isnan(current_joint_pos(i))) {
+                !s10_math::is_nan(current_joint_pos(i))) {
                 data_updated_[i] = true;
                 std::printf("joint %d data updated at %d cnt!\n", i, cnt);
                 std::fflush(stdout);

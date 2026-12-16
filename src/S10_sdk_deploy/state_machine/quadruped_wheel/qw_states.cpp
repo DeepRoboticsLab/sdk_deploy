@@ -3,7 +3,7 @@
 #include "quadruped_wheel/liedown_state.hpp"
 #include "quadruped_wheel/joint_damping_state.hpp"
 
-#include <cmath>
+#include "s10_math.h"
 #include <cstdio>
 
 namespace qw {
@@ -29,7 +29,7 @@ int IdleState::JointDataNormalCheck() {
     joint_pos_lower << fl_lower, fr_lower, fl_lower, fr_lower;
     joint_pos_upper << fl_upper, fr_upper, fl_upper, fr_upper;
     for (int i = 0; i < 16; ++i) {
-        if (std::isnan(joint_pos_(i))) {
+        if (s10_math::is_nan(joint_pos_(i))) {
             return 1;
         }
         if (joint_pos_(i) > joint_pos_upper(i) + 0.2) {
@@ -38,7 +38,7 @@ int IdleState::JointDataNormalCheck() {
         if (joint_pos_(i) < joint_pos_lower(i) - 0.2) {
             return 3;
         }
-        if (std::isnan(joint_vel_(i))) {
+        if (s10_math::is_nan(joint_vel_(i))) {
             return 4;
         } else {
             if (i % 4 == 3) {
@@ -53,10 +53,10 @@ int IdleState::JointDataNormalCheck() {
 
 int IdleState::ImuDataNormalCheck() {
     for (int i = 0; i < 3; ++i) {
-        if (std::isnan(rpy_(i)) || fabs(rpy_(i)) > M_PI) {
+        if (s10_math::is_nan(rpy_(i)) || s10_math::fabs(rpy_(i)) > M_PI) {
             return 1;
         }
-        if (std::isnan(omg_(i)) || fabs(omg_(i)) > M_PI) {
+        if (s10_math::is_nan(omg_(i)) || s10_math::fabs(omg_(i)) > M_PI) {
             return 2;
         }
     }
@@ -166,11 +166,11 @@ void StandUpState::RecordJointData() {
 float StandUpState::GetHipYPosByHeight(float h) {
     float l1 = cp_ptr_->thigh_len_;
     float l2 = cp_ptr_->shank_len_;
-    if (fabs(h) >= l1 + l2) {
+    if (s10_math::fabs(h) >= l1 + l2) {
         std::fprintf(stderr, "error height input\n");
         return 0;
     }
-    float theta = -acos((l1 * l1 + h * h - l2 * l2) / (2. * h * l1));
+    float theta = -s10_math::acos((l1 * l1 + h * h - l2 * l2) / (2. * h * l1));
     theta = LimitNumber(theta, cp_ptr_->fl_joint_lower_(1), cp_ptr_->fl_joint_upper_(1));
     return theta;
 }
@@ -178,11 +178,11 @@ float StandUpState::GetHipYPosByHeight(float h) {
 float StandUpState::GetKneePosByHeight(float h) {
     float l1 = cp_ptr_->thigh_len_;
     float l2 = cp_ptr_->shank_len_;
-    if (fabs(h) >= l1 + l2) {
+    if (s10_math::fabs(h) >= l1 + l2) {
         std::fprintf(stderr, "error height input\n");
         return 0;
     }
-    float theta = M_PI - acos((l1 * l1 + l2 * l2 - h * h) / (2 * l1 * l2));
+    float theta = M_PI - s10_math::acos((l1 * l1 + l2 * l2 - h * h) / (2 * l1 * l2));
     theta = LimitNumber(theta, cp_ptr_->fl_joint_lower_(2), cp_ptr_->fl_joint_upper_(2));
     return theta;
 }
@@ -307,11 +307,11 @@ void LieDownState::RecordJointData() {
 float LieDownState::GetHipYPosByHeight(float h) {
     float l1 = cp_ptr_->thigh_len_;
     float l2 = cp_ptr_->shank_len_;
-    if (fabs(h) >= l1 + l2) {
+    if (s10_math::fabs(h) >= l1 + l2) {
         std::fprintf(stderr, "error height input\n");
         return 0;
     }
-    float theta = -acos((l1 * l1 + h * h - l2 * l2) / (2. * h * l1));
+    float theta = -s10_math::acos((l1 * l1 + h * h - l2 * l2) / (2. * h * l1));
     LimitNumber(theta, cp_ptr_->fl_joint_lower_(1), cp_ptr_->fl_joint_upper_(1));
     return theta;
 }
@@ -319,11 +319,11 @@ float LieDownState::GetHipYPosByHeight(float h) {
 float LieDownState::GetKneePosByHeight(float h) {
     float l1 = cp_ptr_->thigh_len_;
     float l2 = cp_ptr_->shank_len_;
-    if (fabs(h) >= l1 + l2) {
+    if (s10_math::fabs(h) >= l1 + l2) {
         std::fprintf(stderr, "error height input\n");
         return 0;
     }
-    float theta = M_PI - acos((l1 * l1 + l2 * l2 - h * h) / (2 * l1 * l2));
+    float theta = M_PI - s10_math::acos((l1 * l1 + l2 * l2 - h * h) / (2 * l1 * l2));
     LimitNumber(theta, cp_ptr_->fl_joint_lower_(2), cp_ptr_->fl_joint_upper_(2));
     return theta;
 }

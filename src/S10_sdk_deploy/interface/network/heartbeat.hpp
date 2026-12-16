@@ -61,8 +61,8 @@ private:
     void heartbeatCheckThread() {
         bool flag = false;
         while (mIsRunning_.load()) {
-            for (int i = 0; i < 20 && mIsRunning_.load(); ++i) {
-                usleep(100 * 1000);
+            for (int i = 0; i < 100 && mIsRunning_.load(); ++i) {
+                usleep(20 * 1000);
             }
             if (!mIsRunning_.load()) break;
 

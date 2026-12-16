@@ -21,6 +21,12 @@
 #include "basic_types.h"
 #include "posix_sync.hpp"
 
+#if defined(__GNUC__) || defined(__clang__)
+#define S10_MPF_NOINLINE __attribute__((noinline))
+#else
+#define S10_MPF_NOINLINE
+#endif
+
 class MultiPktFrame {
 public:
     struct FrameBuffer {
@@ -38,7 +44,7 @@ public:
         mClearBufferThread_.StartMember<MultiPktFrame, &MultiPktFrame::clearBuffer>(this);
     }
 
-    ~MultiPktFrame() {
+    S10_MPF_NOINLINE ~MultiPktFrame() {
         mRunning_.store(false);
         mClearBufferThread_.Join();
         s10_sync::PosixLockGuard lock(mBufferMutex_);
@@ -48,7 +54,7 @@ public:
     /**
      * @brief 处理一个分包，返回 true 表示该帧已完整
      */
-    bool dealMultiPacket(frameInfo_t& frameInfo, std::shared_ptr<char> data) {
+    S10_MPF_NOINLINE bool dealMultiPacket(frameInfo_t& frameInfo, std::shared_ptr<char> data) {
         int recvFrameId = frameInfo.frameId;
         int recvPacketId = frameInfo.packetId;
         int64_t timestamp = s10_sync::EpochWholeSec();
@@ -93,7 +99,7 @@ public:
     /**
      * @brief 将已完整的帧拼接为连续 buffer
      */
-    std::shared_ptr<char> assembleAndProcessFrame(int frame_id) {
+    S10_MPF_NOINLINE std::shared_ptr<char> assembleAndProcessFrame(int frame_id) {
         s10_sync::PosixLockGuard lock(mBufferMutex_);
         FrameBuffer* fb = findBuffer(frame_id);
         if (!fb) {
@@ -125,7 +131,7 @@ public:
         return complete_buffer;
     }
 
-    void clearFrameBuffer(int frame_id) {
+    S10_MPF_NOINLINE void clearFrameBuffer(int frame_id) {
         s10_sync::PosixLockGuard lock(mBufferMutex_);
         for (auto it = mRecvBuffers_.begin(); it != mRecvBuffers_.end(); ++it) {
             if (it->frame_Id == frame_id) {
@@ -174,10 +180,10 @@ private:
     /**
      * @brief 后台线程：清理超时帧缓冲区（>3秒未更新）
      */
-    void clearBuffer() {
+    S10_MPF_NOINLINE void clearBuffer() {
         while (mRunning_.load()) {
-            for (int i = 0; i < 10 && mRunning_.load(); ++i) {
-                usleep(100 * 1000);
+            for (int i = 0; i < 50 && mRunning_.load(); ++i) {
+                usleep(20 * 1000);
             }
             if (!mRunning_.load()) break;
             int64_t timestamp = s10_sync::EpochWholeSec();

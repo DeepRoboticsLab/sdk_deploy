@@ -3,6 +3,9 @@
 
 #include <atomic>
 #include <csignal>
+#include <cstdlib>
+#include <cstring>
+#include <strings.h>
 #include <stdexcept>
 #include <vector>
 
@@ -16,6 +19,11 @@ namespace s10_ros {
 namespace {
 
 volatile sig_atomic_t g_signal_shutdown = 0;
+
+bool IsForceReliableQos() {
+    const char* env = std::getenv("S10_DDS_QOS");
+    return (env != nullptr && ::strcasecmp(env, "reliable") == 0);
+}
 
 void SignalHandler(int sig) {
     if (g_signal_shutdown) {
@@ -297,7 +305,8 @@ uint64_t Node::AddSubscription(
     const rosidl_message_type_support_t* type_support,
     size_t qos_depth,
     SubscriptionCallback on_ready,
-    void* user_data) {
+    void* user_data,
+    bool best_effort) {
     auto entry = std::make_shared<SubEntry>();
     entry->node = &impl_->node;
     entry->on_ready = on_ready;
@@ -306,6 +315,9 @@ uint64_t Node::AddSubscription(
     rcl_subscription_options_t sub_opts = rcl_subscription_get_default_options();
     sub_opts.qos = rmw_qos_profile_default;
     sub_opts.qos.depth = qos_depth;
+    if (best_effort && !IsForceReliableQos()) {
+        sub_opts.qos.reliability = RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT;
+    }
 
     rcl_ret_t rc = rcl_subscription_init(
         &entry->sub, &impl_->node, type_support, topic.c_str(), &sub_opts);
@@ -434,7 +446,7 @@ void spin(const std::shared_ptr<Node>& node) {
     if (!node) {
         return;
     }
-    constexpr int64_t kSpinSliceNs = 50LL * 1000LL * 1000LL;
+    constexpr int64_t kSpinSliceNs = 20LL * 1000LL * 1000LL;
     while (ok()) {
         node->SpinOnce(kSpinSliceNs);
     }

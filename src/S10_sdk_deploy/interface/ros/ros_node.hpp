@@ -38,7 +38,8 @@ public:
         const rosidl_message_type_support_t* type_support,
         size_t qos_depth,
         SubscriptionCallback on_ready,
-        void* user_data);
+        void* user_data,
+        bool best_effort = false);
 
     void RemoveSubscription(uint64_t sub_id);
 

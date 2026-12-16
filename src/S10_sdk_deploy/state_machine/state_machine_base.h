@@ -20,15 +20,16 @@
 
 class TimeTool {
 private:
-    int tfd;    /**< Timer descriptor.*/
-    int efd;    /**< Epoll descriptor.*/
-    int fds, ret; /**< Variables used to initialize the timer.*/
-    uint64_t value; /**< Variables used to initialize the timer.*/
-    struct epoll_event ev, *evptr; /**< Variables used to initialize the timer.*/
-    struct itimerspec time_intv;  /**< Variables used to initialize the timer.*/
+    int tfd = -1;    /**< Timer descriptor.*/
+    int efd = -1;    /**< Epoll descriptor.*/
+    int fds = 0, ret = 0; /**< Variables used to initialize the timer.*/
+    uint64_t value = 0; /**< Variables used to initialize the timer.*/
+    struct epoll_event ev{}, *evptr = nullptr; /**< Variables used to initialize the timer.*/
+    struct itimerspec time_intv{};  /**< Variables used to initialize the timer.*/
 public:
-    timespec system_time; /**< A class for accurately obtaining time.*/
+    timespec system_time{}; /**< A class for accurately obtaining time.*/
 
+    ~TimeTool();
     void time_init(int ms);
     int time_interrupt();
     double getCurrentTime(double start_time);
