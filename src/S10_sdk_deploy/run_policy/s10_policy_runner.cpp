@@ -9,7 +9,6 @@
 #include "s10_policy_runner.hpp"
 #include "s10_policy_gains.h"
 
-#include <Eigen/LU>
 #include <onnxruntime_c_api.h>
 #include <onnxruntime_cxx_api.h>
 #include <unistd.h>
@@ -203,7 +202,7 @@ VecXf S10PolicyRunner::Onnx_infer(VecXf current_observation) {
 
 RobotAction S10PolicyRunner::getRobotAction(const RobotBasicState& ro, const UserCommand& uc) {
     Vec3f base_omgea = ro.base_omega * impl_->omega_scale_;
-    Vec3f projected_gravity = ro.base_rot_mat.inverse() * impl_->gravity_direction;
+    Vec3f projected_gravity = ro.base_rot_mat.transpose() * impl_->gravity_direction;
     Vec3f command = Vec3f(uc.forward_vel_scale * 1.5f, uc.side_vel_scale * 0.5f, uc.turnning_vel_scale * 0.6f);
 
     for (int i = 0; i < impl_->action_dim; ++i) {

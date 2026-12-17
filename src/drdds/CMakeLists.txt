@@ -51,12 +51,13 @@ if(POLICY CMP0148)
 endif()
 
 # Resolve interface profile:
-# In S10 standalone workspaces (only drdds + S10_sdk_deploy under src/),
-# auto-select the minimal S10 message set to avoid generating unused messages
-# and heavy external dependencies (geometry_msgs, sensor_msgs, std_msgs).
+# Default to minimal S10 message set on ARM builds or standalone S10 workspaces
+# (override with -DDRDDS_INTERFACE_PROFILE=full when building M20/Lite3 on ARM).
 set(_DRDDS_RESOLVED_PROFILE "${DRDDS_INTERFACE_PROFILE}")
 if(_DRDDS_RESOLVED_PROFILE STREQUAL "auto")
-  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../M20_sdk_deploy"
+  if(BUILD_PLATFORM STREQUAL "arm")
+    set(_DRDDS_RESOLVED_PROFILE "s10")
+  elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../M20_sdk_deploy"
      OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../M20S_sdk_deploy"
      OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Lite3_sdk_deploy"
      OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../lite3_sdk_service"
@@ -91,6 +92,14 @@ find_package(rosidl_default_generators REQUIRED)
 
 if(NOT _DRDDS_ENABLE_PY)
   list(FILTER rosidl_generate_interfaces_EXTENSIONS EXCLUDE REGEX "rosidl_generator_py")
+endif()
+list(FILTER rosidl_generate_interfaces_EXTENSIONS EXCLUDE REGEX "rosidl_typesupport_connext")
+if(DEFINED ENV{RMW_IMPLEMENTATION})
+  if("$ENV{RMW_IMPLEMENTATION}" MATCHES "fastrtps")
+    list(FILTER rosidl_generate_interfaces_EXTENSIONS EXCLUDE REGEX "cyclonedds")
+  elseif("$ENV{RMW_IMPLEMENTATION}" MATCHES "cyclonedds")
+    list(FILTER rosidl_generate_interfaces_EXTENSIONS EXCLUDE REGEX "fastrtps")
+  endif()
 endif()
 
 if(_DRDDS_RESOLVED_PROFILE STREQUAL "s10")
