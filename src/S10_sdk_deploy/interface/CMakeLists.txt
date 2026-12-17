@@ -17,12 +17,12 @@ add_library(interface STATIC ${USER_COMMAND_SRC} ${GAMEPAD_SDK_SRC})
 target_compile_features(interface PUBLIC cxx_std_17)
 target_compile_options(interface PRIVATE -w -fPIC)
 
-# nlohmann/json.hpp is template-heavy; -O1 avoids -O3 compile-time and RSS blowup
-# while keeping UDP JSON telemetry parsing well within real-time bounds.
+# nlohmann/json.hpp is template-heavy and only runs on low-rate UDP gamepad packets;
+# -O0 -g0 eliminates ARM optimizer compile-time and Peak RSS blowup.
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   set_source_files_properties(
     user_command/gamepad_interface.cpp
-    PROPERTIES COMPILE_OPTIONS "-O1;-g0"
+    PROPERTIES COMPILE_OPTIONS "-O0;-g0"
   )
 endif()
 

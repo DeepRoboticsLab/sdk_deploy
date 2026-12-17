@@ -33,8 +33,11 @@ else
   echo "[fast_build] Ninja not found; falling back to default Make generator"
 fi
 
+export CMAKE_BUILD_PARALLEL_LEVEL="${JOBS}"
+
 CMAKE_ARGS=(
   "${GENERATOR_ARGS[@]}"
+  "--no-warn-unused-cli"
   "-DBUILD_PLATFORM=${PLATFORM}"
   "-DDRDDS_INTERFACE_PROFILE=${PROFILE}"
   "-DS10_ENABLE_PCH=${USE_PCH}"

@@ -27,9 +27,11 @@ if(DRDDS_ENABLE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   endif()
 endif()
 
-# Generated ROSIDL glue compiles much faster with -O1 -g0 -w and lower Peak RSS
+# Generated ROSIDL glue is metadata/copy boilerplate; -O0 -g0 -w minimizes ARM compile time & Peak RSS
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-w -O1 -g0)
+  set(CMAKE_C_FLAGS_RELEASE "-O0 -DNDEBUG -g0")
+  set(CMAKE_CXX_FLAGS_RELEASE "-O0 -DNDEBUG -g0")
+  add_compile_options(-w -O0 -g0)
 endif()
 
 if(DRDDS_ENABLE_FAST_LINKER AND (CMAKE_VERSION VERSION_GREATER_EQUAL 3.13) AND (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"))

@@ -33,10 +33,11 @@ if(S10_ENABLE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   endif()
 endif()
 
-# Use -O2 -g0 instead of -O3 for Release to cut compile time, Peak RSS, and binary size
+# Use -O1 -g0 for Release ROS 2 / state-machine glue to slash ARM compile time & Peak RSS,
+# while keeping -O2 -g0 explicitly on the hot RL policy inference library (s10_policy_runner).
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -g0")
-  set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG -g0")
+  set(CMAKE_CXX_FLAGS_RELEASE "-O1 -DNDEBUG -g0")
+  set(CMAKE_C_FLAGS_RELEASE "-O1 -DNDEBUG -g0")
 endif()
 
 # Auto-enable fast linker (mold > lld) for sub-second incremental relinks
@@ -93,7 +94,7 @@ add_library(s10_policy_runner STATIC
   run_policy/s10_policy_runner.cpp
 )
 target_compile_features(s10_policy_runner PUBLIC cxx_std_17)
-target_compile_options(s10_policy_runner PRIVATE -w -fPIC)
+target_compile_options(s10_policy_runner PRIVATE -w -fPIC -O2 -g0)
 target_include_directories(s10_policy_runner
   PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/run_policy
