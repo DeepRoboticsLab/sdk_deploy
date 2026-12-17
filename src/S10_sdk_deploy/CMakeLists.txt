@@ -57,9 +57,18 @@ set(CMAKE_INSTALL_RPATH
   ../lib/onnxruntime/
 )
 
-file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
+# Explicit source list (replaces file(GLOB_RECURSE)): GLOB-based builds cannot
+# detect added/removed files and force needless reconfiguration; explicit lists
+# make incremental rebuilds correct and minimal.
+set(STATE_MACHINE_SRC
+  state_machine/parameters/s10_control_parameters.cpp
+)
 
-add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
+add_executable(rl_deploy
+  main.cpp
+  run_policy/pd_config_loader.cpp
+  ${STATE_MACHINE_SRC}
+)
 
 add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")
