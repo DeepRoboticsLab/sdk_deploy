@@ -13,7 +13,6 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
-#include "pd_config_loader.hpp"
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -113,13 +112,8 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        // kp/kd are runtime control parameters, not build-time constants.
-        // Defaults below are identical to the previously hardcoded values;
-        // an optional s10_pd_config.json next to the policy file overrides
-        // them at runtime without any recompilation (see pd_config_loader).
         kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
         kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
-        LoadPdGainsFromConfig(policy_path_, kp_, kd_);
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);

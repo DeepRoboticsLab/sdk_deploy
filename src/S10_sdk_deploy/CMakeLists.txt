@@ -66,7 +66,6 @@ set(STATE_MACHINE_SRC
 
 add_executable(rl_deploy
   main.cpp
-  run_policy/pd_config_loader.cpp
   ${STATE_MACHINE_SRC}
 )
 
