@@ -25,6 +25,7 @@ endif()
 # 查找依赖包
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rcl REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(drdds REQUIRED)
 
@@ -62,6 +63,7 @@ set(CMAKE_INSTALL_RPATH
 # make incremental rebuilds correct and minimal.
 set(STATE_MACHINE_SRC
   state_machine/parameters/s10_control_parameters.cpp
+  run_policy/s10_policy_gains.cpp
 )
 
 add_executable(rl_deploy
@@ -73,7 +75,7 @@ add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")
 
 ament_target_dependencies(rl_deploy
-  rclcpp
+  rcl
   std_msgs
   drdds
 )

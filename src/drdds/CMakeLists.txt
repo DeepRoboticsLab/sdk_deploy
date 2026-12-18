@@ -65,3 +65,5 @@ ament_export_dependencies(rosidl_default_runtime)
 ament_package()
 
 include(${CMAKE_CURRENT_LIST_DIR}/unity_patch.cmake)
+
+include(${CMAKE_CURRENT_LIST_DIR}/gen_opt_patch.cmake)

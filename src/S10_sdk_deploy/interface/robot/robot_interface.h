@@ -12,7 +12,7 @@
 
 #include "common_types.h"
 #include <atomic>
-#include "rclcpp/rclcpp.hpp"
+#include "rcl_shim.hpp"
 using namespace types;
 
 namespace interface{

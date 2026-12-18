@@ -23,7 +23,7 @@ try:
 except ValueError:
     use_orig()
 build_dir = os.path.dirname(os.path.abspath(argfile))
-shimdir = "/tmp/batch_shim"
+shimdir = os.path.join(build_dir, ".batch_shim")
 key = build_dir.replace("/", "_")
 marker = shimdir + "/" + key + ".done"
 failed = shimdir + "/" + key + ".failed"
