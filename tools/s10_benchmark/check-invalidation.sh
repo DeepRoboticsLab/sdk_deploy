@@ -17,7 +17,17 @@ touch /tmp/nostart
 bash "$script" 3 > /tmp/invalid-no.log 2>&1
 test -z "$(find build -name '*.o' -newer /tmp/nostart -print -quit)"
 echo 'PASS no objects on unchanged rebuild'
-grep -Fq '/opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp' build/drdds/rosidl_generator_cpp__arguments.json
+python3 - <<'PY'
+import json
+from pathlib import Path
+args = json.loads(Path('build/drdds/rosidl_generator_cpp__arguments.json').read_text())
+dependencies = {Path(entry).resolve() for entry in args['target_dependencies']}
+for item in ('/opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp',
+             'src/drdds/template_cache.py', 'build/drdds/cpp_launch.py'):
+    if Path(item).resolve(strict=True) not in dependencies:
+        raise RuntimeError(f'Missing C++ generator dependency: {item}')
+print('PASS C++ launcher, helper and original generator dependencies')
+PY
 touch src/drdds/template_cache.py
 bash "$script" 3 > /tmp/invalid-tool.log 2>&1
 grep -F 'Generating C++ code for ROS interfaces' log/latest_build/drdds/stdout.log
