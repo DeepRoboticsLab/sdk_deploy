@@ -11,7 +11,11 @@ source /opt/ros/humble/setup.bash
 bash src/S10_sdk_deploy/build-s10.sh 6
 ```
 
-The argument sets the total job budget. Six jobs means three jobs compiling independent controller objects while three build the interface package, ROS-dependent objects and final link. Colcon installs both packages. The gain constants in [s10_gains.cpp](../../src/S10_sdk_deploy/run_policy/s10_gains.cpp) are linked into the executable. Run the same command after editing them. When using the normal colcon build use a separate clean workspace, since CMake retains the build options.
+The argument sets the total job budget. Six jobs means three jobs compiling independent controller objects while three build the interface package, ROS-dependent objects and final link. Eight jobs uses four in each group. The gain constants in [s10_gains.cpp](../../src/S10_sdk_deploy/run_policy/s10_gains.cpp) are linked into the executable. Run the same command after editing them. Use a separate clean workspace for the ordinary colcon path because CMake retains the build options.
+
+The first run uses colcon to discover the two packages, build and install them and generate shell hooks. After a successful build, the script records checksums of the configuration and workspace metadata in `build/front/colcon.sha256`. In a matching workspace, CMake builds the front objects and runs the install target for both packages. This still checks the full dependency graph, including message and source lists. It avoids repeating colcon discovery and initialization for a gain change. Check `build/drdds/s10-build.log` and `build/s10_sdk_deploy/s10-build.log` for the current native rebuild. Colcon logs reflect the last colcon invocation.
+
+A failed attempt invalidates the completion marker. Missing or changed metadata takes the colcon path again. An incompatible or moved CMake cache is rejected. Use a fresh workspace after changing toolchains, ROS overlays or the source location. The build checks that the installed controller is executable and matches the linked bytes, including when consecutive edits have very similar timestamps.
 
 The opt-in drdds build gives GNU Make an early dependency on the controller's transport objects. These can start once the C++ messages exist, while the rest of the language bindings and type support libraries are still building. This does not reserve a worker or guarantee scheduling order. Compare the `drdds__cpp` completion and transport compilation lines in `candidate/streams.log`. The C++ rule also tracks the stock generator executable and the template helper.
 
@@ -37,5 +41,13 @@ The wrapper uses the committed SDK diff and the benchmark scripts from the worki
 The simulations do not establish real-time control behavior, physical safety or target-board speed. A same-robot comparison remains necessary.
 
 For repeated measurements, use both orders at each job count and keep all pairs. Group results by the source patch hash at the top of each log. Do not combine a baseline from one pair with a candidate from another. The policy probe compares both implementations with the same release optimization flags. It is a separate executable. The ROS loopback checks exercise the installed controller.
+
+To score a planned series, pass every pair log and the expected run count to [series.py](series.py). Use the runs from a single SDK patch and one set of build settings. For example, after two runs in opposite orders, from this directory run
+
+```bash
+python3 -B series.py --expect 2 runs/FIRST_ID/pair.log runs/SECOND_ID/pair.log
+```
+
+The checker requires the per-build JSON measurements and compares the logged environment headers. It rejects missing pairs, repeated start times, mixed patches or settings, and one-sided order. A single timing miss fails the sponsor check. The 85% and 90% clean reductions and 98% gain reduction are additional engineering goals. Only the sponsor thresholds control the result. The tool scores timings only. Check the separate installation, interface and functional logs before making any claim about compatibility. Run `python3 -B -m unittest test_timing test_series` to test both checkers.
 
 After those checks, the disposable test workspace verifies lock contention and a failed compilation. The recovery build links a test entry point to the controller adapters and checks three steering axes, the first battery level and steering reset when the input stops. These checks use synthetic messages in a container with only loopback networking. Never run the probe on a robot.
