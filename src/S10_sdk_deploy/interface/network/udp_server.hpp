@@ -39,12 +39,14 @@ class GamepadInterface;
 
 class UdpServer {
 public:
-    UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
+    explicit UdpServer(const std::shared_ptr<GamepadInterface>& gp) : mGamepadInterface_(gp) {
         mThreadPool_ = std::make_unique<ThreadPool>(10);
         mPktFrame_ = std::make_unique<MultiPktFrame>();
 
         if (!Init()) {
             std::cerr << "[UdpServer] Init Failed!" << std::endl;
+            mFd = -1;
+            return;
         }
 
         mIsRunning_ = true;
@@ -59,6 +61,8 @@ public:
             mServerThread_.join();
         }
 
+        // Queued callbacks still need both the gamepad and the socket.
+        mThreadPool_.reset();
         if (mFd >= 0) {
             std::cout << "Closing UDP socket..." << std::endl;
             close(mFd);
@@ -223,5 +227,5 @@ private:
 
     std::unique_ptr<ThreadPool> mThreadPool_;
     std::unique_ptr<MultiPktFrame> mPktFrame_;
-    std::unique_ptr<GamepadInterface> mGamepadInterface_;
+    std::shared_ptr<GamepadInterface> mGamepadInterface_;
 };

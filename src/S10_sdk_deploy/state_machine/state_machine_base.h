@@ -13,6 +13,9 @@
 
 #include "state_base.h"
 #include "safe_controller.hpp"
+#include <rclcpp/utilities.hpp>
+
+namespace interface { void spin_robot(RobotInterface& robot); }
 
 class TimeTool {
 private:
@@ -108,7 +111,7 @@ public:
 
     virtual void Run() {
         run_thread_ = std::thread(&StateMachineBase::RunThread, this);
-        rclcpp::spin(ri_ptr_->get_node());
+        interface::spin_robot(*ri_ptr_);
 
         if (run_thread_.joinable()) 
             run_thread_.join();
@@ -142,6 +145,8 @@ public:
                 ++run_cnt_;
             }
         }
+        // ROS shutdown ends the last state without a normal transition.
+        current_controller_->OnExit();
     }
 
     virtual void Stop() = 0;

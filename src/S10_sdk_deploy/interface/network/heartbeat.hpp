@@ -9,6 +9,7 @@
  *
  */
 #pragma once
+#include <atomic>
 #include <chrono>
 #include <list>
 #include <mutex>
@@ -23,6 +24,12 @@ public:
     ~Heartbeat() {
         mIsRunning_ = false;
         heartbeatCheckThread_.get()->join();
+    }
+
+    void recordActivity() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        isConntected_ = true;
+        lastHeartbeatTime_ = std::chrono::steady_clock::now();
     }
 
     void wakeUp(const NetInfo& netInfo) {
@@ -70,6 +77,7 @@ private:
         bool flag = false;
         while (mIsRunning_) {
             std::this_thread::sleep_for(std::chrono::seconds(2));
+            std::lock_guard<std::mutex> lock(mutex_);
             auto now = std::chrono::steady_clock::now();
             auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - lastHeartbeatTime_).count();
             if (elapsed >= 2) {
@@ -84,7 +92,6 @@ private:
             }
 
             if (clientInfoList_.size() > 0) {
-                std::lock_guard<std::mutex> lock(mutex_);
                 for (auto it = clientInfoList_.begin(); it != clientInfoList_.end();) {
                     if (it->isLive == false) {
                         it = clientInfoList_.erase(it);
@@ -98,7 +105,7 @@ private:
     }
 
 public:
-    bool mIsRunning_;
+    std::atomic<bool> mIsRunning_{false};
     std::chrono::time_point<std::chrono::steady_clock> lastHeartbeatTime_;
     std::unique_ptr<std::thread> heartbeatCheckThread_;
     bool isConntected_ = false;

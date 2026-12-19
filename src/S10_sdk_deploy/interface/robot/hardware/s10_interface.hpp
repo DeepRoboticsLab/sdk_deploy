@@ -16,7 +16,7 @@ protected:
             ++cnt;
             usleep(1000);
 
-            rclcpp::spin_some(this->get_node());
+            transport::spin_some(this->get_node());
             current_joint_pos = this->GetJointPosition();
             for (int i = 0; i < dof_num_; ++i) {
                 if (!data_updated_[i] && current_joint_pos(i) != last_joint_pos(i) &&
@@ -114,7 +114,7 @@ public:
             msg.data.joints_data[i].kd = input(i, 2);
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
-        joint_cmd_pub_->publish(msg);
+        joint_cmd_pub_.publish(msg);
 
     }
 
