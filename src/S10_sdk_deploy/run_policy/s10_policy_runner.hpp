@@ -13,6 +13,7 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include <Eigen/LU>
 #include "s10_gains.hpp"
 #include <ctime>
 #include <cmath>

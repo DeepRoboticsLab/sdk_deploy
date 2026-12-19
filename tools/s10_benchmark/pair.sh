@@ -46,8 +46,14 @@ for n in "${order[@]}"; do
       fi
       find build -name '*.o' -newer /tmp/buildstart | sort > "$run/$1.objects"
       wc -l "$run/$1.objects"
-      cp log/latest_build/s10_sdk_deploy/stdout.log "$run/$1-sdk.log"
-      cp log/latest_build/drdds/stdout.log "$run/$1-drdds.log"
+      if [[ $n == candidate && $1 == gains ]]; then
+        grep -Fxq 'Rebuilding configured S10 workspace' "$run/$1.log"
+        cp build/s10_sdk_deploy/s10-build.log "$run/$1-sdk.log"
+        cp build/drdds/s10-build.log "$run/$1-drdds.log"
+      else
+        cp log/latest_build/s10_sdk_deploy/stdout.log "$run/$1-sdk.log"
+        cp log/latest_build/drdds/stdout.log "$run/$1-drdds.log"
+      fi
       sha256sum "$exe" | tee "$run/$1.sha256"
     }
     sleep 5

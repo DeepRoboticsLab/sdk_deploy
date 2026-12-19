@@ -17,6 +17,39 @@ touch /tmp/nostart
 bash "$script" 3 > /tmp/invalid-no.log 2>&1
 test -z "$(find build -name '*.o' -newer /tmp/nostart -print -quit)"
 echo 'PASS no objects on unchanged rebuild'
+grep -Fxq 'Rebuilding configured S10 workspace' /tmp/invalid-no.log
+linked=build/drdds/s10/rl_deploy
+gains=src/S10_sdk_deploy/run_policy/s10_gains.cpp
+cp "$exe" /tmp/initial-controller
+previous=$(sha256sum "$exe")
+for kp in 81 82 80; do
+  sed -i -E "s/\{8[012]\.f, 80\.f/{$kp.f, 80.f/" "$gains"
+  bash "$script" 8 > "/tmp/rapid-$kp.log" 2>&1
+  cmp "$linked" "$exe"
+  current=$(sha256sum "$exe")
+  test "$current" != "$previous"
+  previous=$current
+done
+cmp /tmp/initial-controller "$exe"
+printf 'stale' > "$exe"
+touch -r "$linked" "$exe"
+bash "$script" 8 > /tmp/invalid-install.log 2>&1
+cmp "$linked" "$exe"
+test -x "$exe"
+echo 'PASS rapid 80-81-82-80 edits, restored hash and same-timestamp install repair'
+mv install/setup.bash /tmp/original-setup.bash
+bash "$script" 3 > /tmp/invalid-setup.log 2>&1
+cmp /tmp/original-setup.bash install/setup.bash
+grep -Fq 'Starting >>> drdds' /tmp/invalid-setup.log
+echo 'PASS colcon recovered missing workspace setup'
+cp build/front/CMakeCache.txt /tmp/healthy-cache
+sed -i 's|^CMAKE_CACHEFILE_DIR:INTERNAL=.*|CMAKE_CACHEFILE_DIR:INTERNAL=/tmp/old-location|' build/front/CMakeCache.txt
+status=0
+bash "$script" 3 > /tmp/invalid-path.log 2>&1 || status=$?
+test "$status" = 2
+grep -Fq 'Incompatible build/front/CMakeCache.txt' /tmp/invalid-path.log
+cp /tmp/healthy-cache build/front/CMakeCache.txt
+echo 'PASS moved cache rejected'
 python3 - <<'PY'
 import json
 from pathlib import Path
@@ -30,9 +63,9 @@ print('PASS C++ launcher, helper and original generator dependencies')
 PY
 touch src/drdds/template_cache.py
 bash "$script" 3 > /tmp/invalid-tool.log 2>&1
-grep -F 'Generating C++ code for ROS interfaces' log/latest_build/drdds/stdout.log
+grep -F 'Generating C++ code for ROS interfaces' /tmp/invalid-tool.log
 bash "$script" 3 > /tmp/invalid-after.log 2>&1
-if grep -Fq 'Generating C++ code for ROS interfaces' log/latest_build/drdds/stdout.log; then
+if grep -Fq 'Generating C++ code for ROS interfaces' /tmp/invalid-after.log; then
   echo 'Generator reran after inputs settled' >&2
   exit 1
 fi

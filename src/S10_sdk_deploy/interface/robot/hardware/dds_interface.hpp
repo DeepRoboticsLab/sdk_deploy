@@ -14,7 +14,7 @@
 
 #include "common_types.h"
 #include "robot_interface.h"
-#include "basic_function.hpp"
+#include "scalar_math.hpp"
 #include "subscribe.hpp"
 #include <rclcpp/time.hpp>
 #include "dds_types.h"

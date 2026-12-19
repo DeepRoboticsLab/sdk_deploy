@@ -12,11 +12,11 @@ include_directories(
     ./user_command
 )
 # file(GLOB_RECURSE SIMULATOIN_SRC "robot/simulation/*.hpp")
-file(GLOB_RECURSE USER_COMMAND_SRC "user_command/*.cpp")
+file(GLOB_RECURSE USER_COMMAND_SRC ${s10_watch_inputs} "user_command/*.cpp")
 
 set(GAMEPAD_SDK_PATH "${THIRD_PARTY}/gamepad")
 include_directories(${GAMEPAD_SDK_PATH}/include)
-file(GLOB_RECURSE GAMEPAD_SDK_SRC "${GAMEPAD_SDK_PATH}/src/*.cpp")
+file(GLOB_RECURSE GAMEPAD_SDK_SRC ${s10_watch_inputs} "${GAMEPAD_SDK_PATH}/src/*.cpp")
 
 add_library(interface STATIC ${USER_COMMAND_SRC} ${GAMEPAD_SDK_SRC})
 target_link_libraries(interface PUBLIC -lpthread -lm -lrt -ldl -lstdc++)

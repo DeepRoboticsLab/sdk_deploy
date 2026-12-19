@@ -25,10 +25,14 @@ find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 
-file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
+if(S10_PIPELINE)
+  # Recheck file lists when rebuilding the configured workspace.
+  set(s10_watch_inputs CONFIGURE_DEPENDS)
+endif()
+file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" ${s10_watch_inputs} "msg/*.msg")
 list(TRANSFORM MSG_FILES PREPEND "msg/")
 
-file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
+file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" ${s10_watch_inputs} "srv/*.srv")
 list(TRANSFORM SRV_FILES PREPEND "srv/")
 
 if(S10_PIPELINE)
