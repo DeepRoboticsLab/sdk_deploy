@@ -21,6 +21,7 @@ p=src/S10_sdk_deploy
 g++ -std=c++17 -O2 -pthread -I$p/include/types -I$p/interface/network -I$p/third_party/eigen /tmp/frames.cpp -o /tmp/frames
 timeout 16 /tmp/frames 2>&1 | tee /tmp/evidence/frames.log
 bash /tmp/check-worker.sh 2>&1 | tee /tmp/evidence/worker.log
+bash /tmp/check-python.sh 2>&1 | tee /tmp/evidence/find-python.log
 bash /tmp/check-invalidation.sh
 # Use the actual adapter objects and a test-only entry point for values the
 # installed controller does not print. This is the final disposable rebuild.

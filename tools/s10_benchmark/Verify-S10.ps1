@@ -33,7 +33,7 @@ try {
     if ($container -notmatch '^[a-f0-9]{64}$') {throw 'Container creation failed.'}
     Invoke-S10Docker cp $archive "$($container):/tmp/upstream.tar"
     Invoke-S10Docker cp $patch "$($container):/tmp/s10-build.patch"
-    foreach ($name in 'pair.sh','measure.py','interfaces.py','compare-policy.sh','probe.cpp','test-modes.sh','loopback.py','test-shutdown.sh','functional.sh','frames.cpp','timing.py','check-invalidation.sh','check-worker.sh','callbacks.cpp','callbacks.py') {
+    foreach ($name in 'pair.sh','measure.py','interfaces.py','compare-policy.sh','probe.cpp','test-modes.sh','loopback.py','test-shutdown.sh','functional.sh','frames.cpp','timing.py','check-invalidation.sh','check-worker.sh','check-python.sh','callbacks.cpp','callbacks.py') {
         Invoke-S10Docker cp (Join-Path $PSScriptRoot $name) "$($container):/tmp/$name"
     }
     Write-Host "Comparing original and candidate in $logDir"

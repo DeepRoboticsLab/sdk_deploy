@@ -50,6 +50,29 @@ test "$status" = 2
 grep -Fq 'Incompatible build/front/CMakeCache.txt' /tmp/invalid-path.log
 cp /tmp/healthy-cache build/front/CMakeCache.txt
 echo 'PASS moved cache rejected'
+touch src/drdds/cmake/rosidl/FindPython3.cmake
+bash "$script" 8 > /tmp/invalid-find.log 2>&1
+grep -Fq 'Configuring done' /tmp/invalid-find.log
+bash "$script" 8 > /tmp/invalid-repeat.log 2>&1
+if grep -Fq 'Configuring done' /tmp/invalid-repeat.log; then exit 1; fi
+echo 'PASS updating the lookup helper reconfigures once'
+# The packaging check runs alongside the final link. Its failure must prevent
+# installing that link and must invalidate the ready marker.
+project=src/S10_sdk_deploy/CMakeLists.txt
+cp "$project" /tmp/original-project.cmake
+sed -i '/project(s10_sdk_deploy NONE)/a\  add_custom_target(packaging_failure ALL COMMAND ${CMAKE_COMMAND} -E false)' "$project"
+sed -i 's/80\.f, 80\.f/81.f, 80.f/' "$gains"
+status=0
+timeout 40 bash "$script" 8 > /tmp/invalid-package.log 2>&1 || status=$?
+test "$status" -gt 0 && test "$status" -lt 124 || exit 1
+grep -Fq 'packaging_failure' /tmp/invalid-package.log
+test ! -e build/front/colcon.sha256
+cmp /tmp/initial-controller "$exe"
+cp /tmp/original-project.cmake "$project"
+bash "$script" 8 > /tmp/recovered-package.log 2>&1
+if cmp -s /tmp/initial-controller "$exe"; then exit 1; fi
+cmp "$linked" "$exe"
+echo 'PASS failed package check preserved old install, successful retry installed new link'
 python3 - <<'PY'
 import json
 from pathlib import Path

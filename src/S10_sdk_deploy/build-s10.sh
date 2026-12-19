@@ -73,6 +73,11 @@ front_jobs=$((jobs / 2))
   # A native build can regenerate objects.cmake before compiling.
   if $native; then touch "$S10_RUN_DIR/configured"; fi
   touch "$S10_RUN_DIR/ok"
+  # The SDK packaging project only checks the front objects. Use this
+  # group's freed job slots for that check while drdds finishes the link.
+  if $native; then
+    cmake --build "build/$sdk" | tee "build/$sdk/s10-build.log"
+  fi
 ) &
 front_pid=$!
 export S10_FRONT_PID=$front_pid
@@ -81,16 +86,22 @@ export CMAKE_BUILD_PARALLEL_LEVEL=$((jobs - front_jobs)) MAKEFLAGS=-j$((jobs - f
 if $native; then
   echo "Rebuilding configured S10 workspace"
   cmake --build build/drdds --target install | tee build/drdds/s10-build.log
-  cmake --build "build/$sdk" --target install | tee "build/$sdk/s10-build.log"
+  wait "$front_pid"
+  # The linked controller and both build groups must succeed before install.
+  cmake --install "build/$sdk" | tee -a "build/$sdk/s10-build.log"
 else
   colcon build --paths src/drdds src/S10_sdk_deploy --packages-up-to "$sdk" --cmake-args -G "Unix Makefiles" -DBUILD_PLATFORM="$platform" -DS10_PIPELINE=ON
+  wait "$front_pid"
 fi
-wait "$front_pid"
 linked=build/drdds/s10/rl_deploy
 installed=install/$sdk/lib/$sdk/rl_deploy
 # A sub-second relink can fall inside CMake's install timestamp tolerance.
 if [[ ! -x $installed ]] || ! cmp -s "$linked" "$installed"; then
-  CMAKE_INSTALL_ALWAYS=1 cmake --install "build/$sdk"
+  if $native; then
+    CMAKE_INSTALL_ALWAYS=1 cmake --install "build/$sdk" | tee -a "build/$sdk/s10-build.log"
+  else
+    CMAKE_INSTALL_ALWAYS=1 cmake --install "build/$sdk"
+  fi
   test -x "$installed"
   cmp "$linked" "$installed"
 fi

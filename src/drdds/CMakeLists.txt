@@ -52,6 +52,13 @@ if(S10_PIPELINE)
   list(APPEND rosidl_generator_cpp_GENERATOR_FILES
     "${rosidl_generator_cpp_BIN}" "${CMAKE_CURRENT_SOURCE_DIR}/template_cache.py")
   set(rosidl_generator_cpp_BIN "${CMAKE_CURRENT_BINARY_DIR}/cpp_launch.py")
+  # Humble's individual generators each request the interpreter ament found.
+  # Respect existing find modules and limit reuse to this generation step.
+  set(_s10_lookup "${CMAKE_CURRENT_SOURCE_DIR}/cmake/rosidl")
+  if(NOT _s10_lookup IN_LIST CMAKE_MODULE_PATH)
+    list(APPEND CMAKE_MODULE_PATH "${_s10_lookup}")
+    set(_s10_added_lookup TRUE)
+  endif()
 endif()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
@@ -59,6 +66,11 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   ${SRV_FILES}
   DEPENDENCIES geometry_msgs std_msgs sensor_msgs
 )
+if(S10_PIPELINE AND _s10_added_lookup)
+  list(REMOVE_ITEM CMAKE_MODULE_PATH "${_s10_lookup}")
+  unset(_s10_added_lookup)
+endif()
+unset(_s10_lookup)
 
 # Batch only generated objects. Keep rosidl's interface order, install rules,
 # Python extension modules and the shared-library boundaries intact.
