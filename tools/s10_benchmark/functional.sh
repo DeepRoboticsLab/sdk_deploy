@@ -22,3 +22,21 @@ g++ -std=c++17 -O2 -pthread -I$p/include/types -I$p/interface/network -I$p/third
 timeout 16 /tmp/frames 2>&1 | tee /tmp/evidence/frames.log
 bash /tmp/check-worker.sh 2>&1 | tee /tmp/evidence/worker.log
 bash /tmp/check-invalidation.sh
+# Use the actual adapter objects and a test-only entry point for values the
+# installed controller does not print. This is the final disposable rebuild.
+test "$PWD" = /tmp/candidate
+(
+  exec 8>build/front/run.lock
+  flock -n 8
+  if bash src/S10_sdk_deploy/build-s10.sh 3 > /tmp/evidence/lock.log 2>&1; then exit 1; fi
+  grep -F 'Another S10 build is active' /tmp/evidence/lock.log
+)
+echo '#error S10_expected_compile_failure' > src/S10_sdk_deploy/main.cpp
+status=0
+timeout 30 bash src/S10_sdk_deploy/build-s10.sh 3 > /tmp/evidence/failure.log 2>&1 || status=$?
+test "$status" -gt 0 && test "$status" -lt 124 || exit 1
+grep -F 'S10_expected_compile_failure' /tmp/evidence/failure.log
+test -z "$(find build/front -maxdepth 1 -type d -name 'run.*' -print -quit)"
+cp /tmp/callbacks.cpp src/S10_sdk_deploy/main.cpp
+bash src/S10_sdk_deploy/build-s10.sh "${S10_JOBS:-6}" > /tmp/evidence/callback-build.log 2>&1
+(source install/setup.bash; python3 /tmp/callbacks.py) 2>&1 | tee /tmp/evidence/callbacks.log
