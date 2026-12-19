@@ -1,0 +1,80 @@
+#!/bin/bash
+# Compare stock and patched S10 sources in a disposable network-disabled Linux container.
+set -eo pipefail
+source /opt/ros/humble/setup.bash
+test "$(ls /sys/class/net)" = lo
+export HOME=/tmp/ros-user ROS_LOCALHOST_ONLY=1 OPENBLAS_NUM_THREADS=1
+jobs=${S10_JOBS:-6}
+export CCACHE_DISABLE=1 MAKEFLAGS=-j$jobs CMAKE_BUILD_PARALLEL_LEVEL=$jobs
+mkdir -p "$HOME"
+cd /tmp
+mkdir evidence
+sha256sum /tmp/s10-build.patch
+uname -smr
+gcc -dumpfullversion
+cmake --version
+echo "ROS $ROS_DISTRO, $MAKEFLAGS, CCACHE_DISABLE=$CCACHE_DISABLE"
+cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max
+order=(candidate original)
+if [[ ${ORIGINAL_FIRST:-0} == 1 ]]; then order=(original candidate); fi
+for n in "${order[@]}"; do
+  mkdir "$n"
+  (
+    cd "$n"
+    tar xf /tmp/upstream.tar
+    if [[ $n == candidate ]]; then git apply /tmp/s10-build.patch; fi
+    run=/tmp/evidence/$n
+    mkdir "$run"
+    build() {
+      local -a cmd=(colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86)
+      if [[ $n == candidate ]]; then cmd=(bash src/S10_sdk_deploy/build-s10.sh "$jobs"); fi
+      printf '%s ' "${cmd[@]}" > "$run/$1.cmd"
+      touch /tmp/buildstart
+      local t=$(date +%s%N)
+      "${cmd[@]}" > "$run/$1.log" 2>&1 || { tail -40 "$run/$1.log"; exit 1; }
+      echo "$n $1 $((($(date +%s%N)-t)/1000000)) ms"
+      if [[ $1 == clean ]]; then
+        echo "$t start (ns)" > "$run/timeline.txt"
+        find build -type f \( -name '*.o' -o -name '*.so' -o -name rl_deploy -o -name batch.stamp -o -name '*.a' \) -printf '%T@ %p\n' | sort -n >> "$run/timeline.txt"
+        cp log/latest_build/drdds/streams.log "$run/streams.log"
+      fi
+      find build -name '*.o' -newer /tmp/buildstart | sort > "$run/$1.objects"
+      wc -l "$run/$1.objects"
+      cp log/latest_build/s10_sdk_deploy/stdout.log "$run/$1-sdk.log"
+      cp log/latest_build/drdds/stdout.log "$run/$1-drdds.log"
+      sha256sum install/s10_sdk_deploy/lib/s10_sdk_deploy/rl_deploy
+    }
+    build clean
+    find build/drdds/rosidl_* -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.rs' -o -name '*.py' \) -exec sha256sum {} + | sort > "$run/generated.txt"
+    if [[ $n == candidate ]]; then
+      sed -i 's/80.f, 80.f, 80.f/81.f, 80.f, 80.f/;s/2.f, 2.f, 2.f/2.25f, 2.f, 2.f/' src/S10_sdk_deploy/run_policy/s10_gains.cpp
+    else
+      sed -i 's/Vec4f(80, 80, 80, 0\.)/Vec4f(81, 80, 80, 0.)/;s/Vec4f(2, 2, 2, 0\.8)/Vec4f(2.25, 2, 2, 0.8)/' src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
+    fi
+    build gains
+    test "$(wc -l < "$run/gains.objects")" -eq 1
+    if [[ $n == candidate ]]; then grep -q 's10_gains.cpp.o$' "$run/gains.objects"; fi
+    cat "$run/gains.objects"
+    source install/setup.bash
+    python3 /tmp/interfaces.py write "$run/payloads" > "$run/serialization.log"
+    find install -type f ! -name '*.pyc' | sort > "$run/installed.txt"
+    for f in install/drdds/lib/*.so; do nm -D --defined-only "$f" |awk -v lib="$f" '{print lib,$3}'; done | sort -u > "$run/symbols.txt"
+    ldd install/s10_sdk_deploy/lib/s10_sdk_deploy/rl_deploy | awk '{print $1}' | sort > "$run/links.txt"
+    find install/drdds/include -type f -exec sha256sum {} + | sort > "$run/headers.txt"
+  )
+done
+for n in original candidate; do
+  other=original
+  if [[ $n == original ]]; then other=candidate; fi
+  (
+    cd "$n"
+    source install/setup.bash
+    python3 /tmp/interfaces.py read "/tmp/evidence/$other/payloads" > "/tmp/evidence/$n/cross-read.log"
+    echo "$n decoded 22 samples from $other"
+  )
+done
+cd evidence
+for f in serialization.log installed.txt symbols.txt links.txt headers.txt generated.txt; do
+  diff -u "original/$f" "candidate/$f"
+  echo "MATCH $f $(wc -l < original/$f)"
+done

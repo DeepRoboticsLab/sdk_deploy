@@ -1,0 +1,34 @@
+# S10 build and simulation checks
+
+This benchmark compares [the original S10 workspace](https://github.com/DeepRoboticsLab/sdk_deploy/commit/aebe93a7db39ecfec01af40ba269b8456b733d94) with the committed changes under `src/S10_sdk_deploy` and `src/drdds`. It tests the two [S10 task 2](https://developer.deeprobotics.cn/community/t/2-10-000-s10-sdk/337) scenarios. Run only in simulation. No physical robot is needed.
+
+## Building on Linux
+
+Use native x86_64 Linux, ROS 2 Humble installed in `/opt/ros/humble`, the default Fast DDS generators, EmPy 3.3.4, GNU Make, GCC 11, CMake 3.22 and Bash with flock. Start from a fresh workspace with no ROS overlay. From the repository root run
+
+```bash
+source /opt/ros/humble/setup.bash
+bash src/S10_sdk_deploy/build-s10.sh 6
+```
+
+The argument sets the total job budget. Six jobs means three jobs compiling independent controller objects while three build the interface package, ROS-dependent objects and final link. Colcon installs both packages. The gain constants in [s10_gains.cpp](../../src/S10_sdk_deploy/run_policy/s10_gains.cpp) are linked into the executable. Run the same command after editing them. When using the normal colcon build use a separate clean workspace, since CMake retains the build options.
+
+The pipeline batches stock ROS generators within a process, reuses parsed templates and compiles generated code in batches per library. It depends on the Humble generator layout and current message dependencies. Start fresh after changing generator tooling. It also shares native ROS dispatch code for this controller's default-options node. Its subscribers consume messages synchronously. Custom allocators, retained loaned messages, tracing equivalence, other middleware configurations and other ROS releases are outside the tested scope. The normal colcon build continues to use typed rclcpp wrappers.
+
+## Repeat the comparison
+
+On a Windows host with Git and Docker Desktop in Linux mode, run these commands one at a time in PowerShell from the repository root. Keep the machine idle for comparable timings. The first image build needs network access.
+
+```powershell
+.\tools\s10_benchmark\Verify-S10.ps1 -OriginalFirst -Functional
+.\tools\s10_benchmark\Verify-S10.ps1
+```
+
+The wrapper uses the committed SDK diff and the benchmark scripts from the working directory. It creates a fresh Linux container with loopback only, six CPU equivalents, a 10 GiB memory limit and no host mounts. To test eight compiler jobs on the same six CPUs add `-Jobs 8`. The harness saves the evidence under `tools/s10_benchmark/runs` and removes its temporary container, archive and patch. A timing miss fails the command after saving evidence.
+
+- [pair.sh](pair.sh) times each complete command inside the container. The original uses `colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86`. Both sides set the same total job budget, use the SDK release settings for the controller and disable ccache. File caches are not flushed.
+- The clean timer begins with sources only. The incremental timer uses that side's own build tree and changes the first joint per leg from kp 80 and kd 2 to 81 and 2.25. The original changes the constructor in `s10_policy_runner.hpp`. The candidate changes only `s10_gains.cpp`. Inspect the command files, logs, object lists, installed executable hashes and ROS manifests.
+- [timing.py](timing.py) checks each pair independently against the inclusive 20% clean and 10% incremental thresholds. Each build also decodes 22 samples from the other.
+- [functional.sh](functional.sh) compares the two policy outputs on identical inputs with the shipped ONNX model. The installed candidate runs against headless MuJoCo with keyboard, local UDP and DDS key inputs. Temporary builds switch input selection, restore the defaults and test active shutdown and entry into lie-down. Additional checks cover packet reassembly, worker failure and rebuilding after a temporary ROS message edit.
+
+The simulations do not establish real-time control behavior, physical safety or target-board speed. A same-robot comparison remains necessary.
