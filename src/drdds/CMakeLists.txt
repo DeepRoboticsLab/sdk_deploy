@@ -38,6 +38,10 @@ if(S10_PIPELINE)
   set(S10_COMPILE_WITH_MESSAGES ON)
   add_subdirectory(../S10_sdk_deploy s10)
   unset(S10_COMPILE_WITH_MESSAGES)
+  # Give Make a path to the controller before it queues all the type support
+  # libraries. Only drdds__cpp needs to finish before transport can compile.
+  add_custom_target(s10_controller_objects ALL)
+  add_dependencies(s10_controller_objects transport)
   configure_file(cpp_launch.py.in cpp_launch.py @ONLY)
   set(rosidl_generator_cpp_BIN "${CMAKE_CURRENT_BINARY_DIR}/cpp_launch.py")
 endif()
