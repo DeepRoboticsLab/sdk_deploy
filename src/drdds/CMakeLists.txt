@@ -43,6 +43,10 @@ if(S10_PIPELINE)
   add_custom_target(s10_controller_objects ALL)
   add_dependencies(s10_controller_objects transport)
   configure_file(cpp_launch.py.in cpp_launch.py @ONLY)
+  # The launcher imports the cache helper and still executes the stock tool.
+  # Keep both inputs in rosidl's generation rule when replacing its entry point.
+  list(APPEND rosidl_generator_cpp_GENERATOR_FILES
+    "${rosidl_generator_cpp_BIN}" "${CMAKE_CURRENT_SOURCE_DIR}/template_cache.py")
   set(rosidl_generator_cpp_BIN "${CMAKE_CURRENT_BINARY_DIR}/cpp_launch.py")
 endif()
 

@@ -1,5 +1,6 @@
 """Check a complete pair log without rounding or pooling different revisions."""
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -15,12 +16,23 @@ def report(path):
             data[side, scenario] = int(value)
     if len(data) != 4:
         raise ValueError(f"Expected four timings in {path}")
+    evidence = path.parent / 'evidence' if path.parent == Path('/tmp') else path.parent
+    metrics = {key: evidence / key[0] / (key[1]+'.json') for key in data}
+    scale = 1
+    if any(p.exists() for p in metrics.values()):
+        scale = 1_000_000
+        for key, p in metrics.items():
+            values = json.loads(p.read_text())
+            ns = values['elapsed_ns']
+            if values['exit_code'] or ns // scale != data[key]:
+                raise ValueError(f'Build status or elapsed time mismatch in {p}')
+            data[key] = ns
     result = True
     for scenario, limit in (("clean",20), ("gains",10)):
         a = data["original",scenario]
         b = data["candidate",scenario]
         passed = 100*b <= a*limit
-        print(f"{path.parent.name} {scenario} {a} -> {b} ms, {100*b/a:.3f}% "
+        print(f"{path.parent.name} {scenario} {a/scale:.3f} -> {b/scale:.3f} ms, {100*b/a:.3f}% "
               f"(limit {limit}%) {'PASS' if passed else 'MISS'}")
         result &= passed
     return result

@@ -17,6 +17,16 @@ touch /tmp/nostart
 bash "$script" 3 > /tmp/invalid-no.log 2>&1
 test -z "$(find build -name '*.o' -newer /tmp/nostart -print -quit)"
 echo 'PASS no objects on unchanged rebuild'
+grep -Fq '/opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp' build/drdds/rosidl_generator_cpp__arguments.json
+touch src/drdds/template_cache.py
+bash "$script" 3 > /tmp/invalid-tool.log 2>&1
+grep -F 'Generating C++ code for ROS interfaces' log/latest_build/drdds/stdout.log
+bash "$script" 3 > /tmp/invalid-after.log 2>&1
+if grep -Fq 'Generating C++ code for ROS interfaces' log/latest_build/drdds/stdout.log; then
+  echo 'Generator reran after inputs settled' >&2
+  exit 1
+fi
+echo 'PASS template helper change regenerates C++ once'
 touch /tmp/msgstart
 echo 'float32 s10_probe_field' >> src/drdds/msg/JointData.msg
 bash "$script" 3 > /tmp/invalid-msg.log 2>&1

@@ -54,9 +54,15 @@ for n in "${order[@]}"; do
     build clean
     find build/drdds/rosidl_* -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.rs' -o -name '*.py' \) -exec sha256sum {} + | sort > "$run/generated.txt"
     if [[ $n == candidate ]]; then
-      sed -i 's/80.f, 80.f, 80.f/81.f, 80.f, 80.f/;s/2.f, 2.f, 2.f/2.25f, 2.f, 2.f/' src/S10_sdk_deploy/run_policy/s10_gains.cpp
+      gains=src/S10_sdk_deploy/run_policy/s10_gains.cpp
+      sed -i 's/80\.f, 80\.f, 80\.f/81.f, 80.f, 80.f/;s/2\.f, 2\.f, 2\.f/2.25f, 2.f, 2.f/' "$gains"
+      grep -F '{81.f, 80.f, 80.f, 0.f}' "$gains"
+      grep -F '{2.25f, 2.f, 2.f, 0.8f}' "$gains"
     else
-      sed -i 's/Vec4f(80, 80, 80, 0\.)/Vec4f(81, 80, 80, 0.)/;s/Vec4f(2, 2, 2, 0\.8)/Vec4f(2.25, 2, 2, 0.8)/' src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
+      gains=src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
+      sed -i 's/Vec4f(80, 80, 80, 0\.)/Vec4f(81, 80, 80, 0.)/;s/Vec4f(2, 2, 2, 0\.8)/Vec4f(2.25, 2, 2, 0.8)/' "$gains"
+      grep -F 'kp_ = Vec4f(81, 80, 80, 0.)' "$gains"
+      grep -F 'kd_ = Vec4f(2.25, 2, 2, 0.8)' "$gains"
     fi
     build gains
     if cmp -s "$run/clean.sha256" "$run/gains.sha256"; then
@@ -64,7 +70,11 @@ for n in "${order[@]}"; do
       exit 1
     fi
     test "$(wc -l < "$run/gains.objects")" -eq 1
-    if [[ $n == candidate ]]; then grep -q 's10_gains.cpp.o$' "$run/gains.objects"; fi
+    if [[ $n == candidate ]]; then
+      grep -q '/s10_gains\.cpp\.o$' "$run/gains.objects"
+    else
+      grep -q '/main\.cpp\.o$' "$run/gains.objects"
+    fi
     cat "$run/gains.objects"
     source install/setup.bash
     python3 /tmp/interfaces.py write "$run/payloads" > "$run/serialization.log"

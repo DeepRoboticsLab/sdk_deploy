@@ -14,7 +14,7 @@ for name in original candidate; do
     o=$p/third_party/onnxruntime/x86
     params=()
     if [[ $name == candidate ]]; then params+=(build/front/CMakeFiles/front.dir/run_policy/s10_gains.cpp.o); fi
-    g++ -std=c++17 -O0 -I$p/include/types -I$p/include/utils -I$p/third_party/eigen -I$p/run_policy -I$o/include "$tmp/trace.cpp" "${params[@]}" -L$o/lib -Wl,-rpath,$PWD/$o/lib -lonnxruntime -o "$tmp/$name"
+    g++ -std=gnu++17 -O3 -DNDEBUG -fPIC -I$p/include/types -I$p/include/utils -I$p/third_party/eigen -I$p/run_policy -I$o/include "$tmp/trace.cpp" "${params[@]}" -L$o/lib -Wl,-rpath,$PWD/$o/lib -lonnxruntime -o "$tmp/$name"
     "$tmp/$name" 81 2.25 > "$tmp/$name.bin"
     test "$(wc -c < "$tmp/$name.bin")" -eq 99200
     sha256sum "$tmp/$name.bin"

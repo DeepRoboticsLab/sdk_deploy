@@ -14,6 +14,12 @@ def counters():
         for line in (root / name).read_text().splitlines():
             key, value = line.split()
             values[key] = int(value)
+    for kind in ('cpu', 'memory', 'io'):
+        pressure = root / (kind + '.pressure')
+        if pressure.is_file():
+            for line in pressure.read_text().splitlines():
+                scope = line.split()[0]
+                values[f'{kind}_{scope}_us'] = int(line.split('total=')[1])
     values['read_bytes'] = sum(int(field[7:]) for field in
                                (root / 'io.stat').read_text().split() if field.startswith('rbytes='))
     return values
