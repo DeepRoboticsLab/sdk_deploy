@@ -13,6 +13,7 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include "s10_gains.hpp"
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -112,8 +113,8 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        kp_ = Eigen::Map<const Vec4f>(s10::policy_gains.kp).replicate(4, 1);
+        kd_ = Eigen::Map<const Vec4f>(s10::policy_gains.kd).replicate(4, 1);
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);

@@ -1,0 +1,9 @@
+"""Run the installed C++ generator using a process-local template cache."""
+import runpy
+import sys
+sys.path.insert(0, r"@CMAKE_CURRENT_SOURCE_DIR@")
+sys.dont_write_bytecode = True
+import template_cache
+template_cache.enable()
+sys.argv[0] = r"@rosidl_generator_cpp_BIN@"
+runpy.run_path(sys.argv[0], run_name="__main__")

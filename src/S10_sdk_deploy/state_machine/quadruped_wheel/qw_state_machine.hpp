@@ -18,9 +18,7 @@
 #include "quadruped_wheel/rl_control_state.hpp"
 #include "quadruped_wheel/liedown_state.hpp"
 #include "keyboard_interface.hpp"
-#include "hardware/s10_interface.hpp"
-#include "udp_server.hpp"
-#include "dds_command_interface.hpp"
+#include "s10_interfaces.hpp"
 
 namespace qw{
 class QwStateMachine : public StateMachineBase{
@@ -48,12 +46,9 @@ public:
         if(remote_cmd_type_ == RemoteCommandType::kKeyBoard){
             uc_ptr_ = std::make_shared<KeyboardInterface>(robot_name_);
         }else if(remote_cmd_type_ == RemoteCommandType::kGamepad){
-            auto gp_ptr = std::make_shared<GamepadInterface>(robot_name_);
-            udp_server_ = std::make_shared<UdpServer>(gp_ptr.get());
-            uc_ptr_ = gp_ptr;
+            uc_ptr_ = make_gamepad(robot_name_, udp_server_);
         }else if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::make_shared<DdsCommandInterface>(robot_name_);
-            uc_ptr_ = dds_ptr;
+            uc_ptr_ = make_dds_command(robot_name_);
         }else{
             std::cerr << "error user command interface! " << std::endl;
             exit(0);
@@ -62,17 +57,14 @@ public:
 
         if(robot_name_ == RobotName::S10){
    
-            ri_ptr_ = std::make_shared<S10Interface>("S10");
+            ri_ptr_ = make_robot();
             
             cp_ptr_ = std::make_shared<ControlParameters>(robot_name_);
         }
 
         // DDS 模式需要共享 ROS 2 节点
         if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::dynamic_pointer_cast<DdsCommandInterface>(uc_ptr_);
-            if(dds_ptr){
-                dds_ptr->SetNode(ri_ptr_->get_node());
-            }
+            attach_dds_node(uc_ptr_, *ri_ptr_);
         }
 
         std::shared_ptr<ControllerData> data_ptr = std::make_shared<ControllerData>();

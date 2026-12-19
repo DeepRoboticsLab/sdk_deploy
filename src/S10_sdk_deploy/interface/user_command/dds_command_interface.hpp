@@ -14,7 +14,7 @@
 #include "user_command_interface.h"
 #include "drdds/msg/steer.hpp"
 #include "std_msgs/msg/string.hpp"
-#include "rclcpp/rclcpp.hpp"
+#include "subscribe.hpp"
 
 #include <chrono>
 #include <cstring>
@@ -28,9 +28,9 @@ using namespace types;
 
 class DdsCommandInterface : public UserCommandInterface {
 private:
-    rclcpp::Node::SharedPtr node_;
-    rclcpp::Subscription<drdds::msg::Steer>::SharedPtr steer_sub_;
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr key_sub_;
+    transport::Node node_;
+    transport::Subscription steer_sub_;
+    transport::Subscription key_sub_;
 
     std::mutex cmd_mutex_;
 
@@ -107,7 +107,7 @@ public:
      * @brief 设置 ROS 2 节点（需在 Start 前调用）
      * @param node  共享的 rclcpp 节点指针
      */
-    void SetNode(rclcpp::Node::SharedPtr node) {
+    void SetNode(transport::Node node) {
         node_ = node;
     }
 
@@ -118,12 +118,12 @@ public:
         }
 
         // 订阅 /STEER 话题（轴指令），参考 basic_server 发出端
-        steer_sub_ = node_->create_subscription<drdds::msg::Steer>(
+        steer_sub_ = transport::subscribe<drdds::msg::Steer>(*node_,
             "/STEER", 10,
             std::bind(&DdsCommandInterface::SteerCallback, this, std::placeholders::_1));
 
         // 订阅 /GAMEPAD_KEY 话题（按键），参考 basic_server 发出端
-        key_sub_ = node_->create_subscription<std_msgs::msg::String>(
+        key_sub_ = transport::subscribe<std_msgs::msg::String>(*node_,
             "/GAMEPAD_KEY", 10,
             std::bind(&DdsCommandInterface::KeyCallback, this, std::placeholders::_1));
 

@@ -1,5 +1,25 @@
 cmake_minimum_required(VERSION 3.10)
 
+if(S10_FRONT)
+  project(s10_front CXX)
+  include(build_tools/parallel.cmake)
+  return()
+elseif(S10_COMPILE_WITH_MESSAGES)
+  include(build_tools/parallel.cmake)
+  return()
+elseif(S10_PIPELINE)
+  project(s10_sdk_deploy NONE)
+  find_package(ament_cmake REQUIRED)
+  if(NOT BUILD_PLATFORM MATCHES "^(x86|arm)$")
+    message(FATAL_ERROR "Expected native S10 platform")
+  endif()
+  add_custom_target(check_s10_build ALL
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/build_tools/wait-front.sh" VERBATIM)
+  install(PROGRAMS "${CMAKE_BINARY_DIR}/../drdds/s10/rl_deploy" DESTINATION lib/s10_sdk_deploy)
+  ament_package()
+  return()
+endif()
+
 project(s10_sdk_deploy)
 
 # 设置C++标准
@@ -57,9 +77,16 @@ set(CMAKE_INSTALL_RPATH
   ../lib/onnxruntime/
 )
 
-file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
-
-add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
+# Queue the template-heavy adapters first on parallel Make builds.
+add_executable(rl_deploy
+  state_machine/quadruped_wheel/s10_robot.cpp
+  state_machine/quadruped_wheel/s10_command.cpp
+  state_machine/quadruped_wheel/s10_gamepad.cpp
+  interface/network/s10_json.cpp
+  main.cpp
+  state_machine/parameters/s10_control_parameters.cpp
+  run_policy/s10_gains.cpp
+)
 
 add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")

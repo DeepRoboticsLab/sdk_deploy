@@ -31,12 +31,12 @@
 #include "common_types.h"
 #include "custom_types.h"
 #include "heartbeat.hpp"
-#include "json.hpp"
+#include "s10_json.hpp"
 #include "user_command_interface.h"
 
 using json = nlohmann::json;
 
-class GamepadInterface : public UserCommandInterface {
+class GamepadInterface : public interface::UserCommandInterface {
 public:
     GamepadInterface(RobotName robot_name) : UserCommandInterface(robot_name) {
         mHeartbeat_ = std::make_unique<Heartbeat>();
@@ -164,7 +164,8 @@ public:
         }
 
         // 拷贝 body 数据
-        memcpy(body, buffer + kHeaderSize, bodyLen);
+        // The UDP handler strips the header in place.
+        memmove(body, buffer + kHeaderSize, bodyLen);
         body[bodyLen] = '\0';
 
         return true;
@@ -174,13 +175,12 @@ public:
         int type = 0, command = 0;
         bool ret = false;
 
-        mHeartbeat_->isConntected_ = true;
-        mHeartbeat_->lastHeartbeatTime_ = std::chrono::steady_clock::now();
+        mHeartbeat_->recordActivity();
 
         json document;
         json items;
 
-        ret = ParseJson(dataInfo.buffer, dataInfo.len, document, type, command, items);
+        ret = s10::parseGamepadJson(dataInfo.buffer, dataInfo.len, document, type, command, items);
         if (!ret) {
             response = "JSON format parsing failed";
             return false;
@@ -272,40 +272,6 @@ private:
     using HANDLE_FUNC = std::function<void(json& item, std::string& res, const CmdInfo& cmd_info)>;
 
     std::unordered_map<int, std::unordered_map<int, HANDLE_FUNC>> mHandleMap_;
-
-    bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
-        if (!buf || len == 0) return false;
-
-        try {
-            document = json::parse(buf, buf + len);
-
-            if (!document.is_object() || !document.contains("PatrolDevice"))
-                throw std::runtime_error("No PatrolDevice");
-
-            json& root = document["PatrolDevice"];
-            if (!root.is_object()) throw std::runtime_error("PatrolDevice not object");
-
-            if (!root.contains("Items")) throw std::runtime_error("No Items");
-
-            items = root["Items"];
-
-            if (!root.contains("Type") || !root.contains("Command")) throw std::runtime_error("No Type/Command");
-
-            if (!root["Type"].is_number_integer() || !root["Command"].is_number_integer())
-                throw std::runtime_error("Type/Command not Int");
-
-            type = root["Type"].get<int>();
-            command = root["Command"].get<int>();
-
-        } catch (const json::parse_error& e) {
-            std::cerr << "JSON Parse Error: " << e.what() << std::endl;
-            return false;
-        } catch (const std::exception& e) {
-            std::cerr << "JSON Logic Error: " << e.what() << std::endl;
-            return false;
-        }
-        return true;
-    }
 
     void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
         if (isNew) {

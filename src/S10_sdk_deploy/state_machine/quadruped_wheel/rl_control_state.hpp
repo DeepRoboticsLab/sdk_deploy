@@ -9,12 +9,14 @@
  * 
  */
 #pragma once
+#include <atomic>
 #include "state_base.h"
 #include "policy_runner_base.hpp"
 #include "s10_policy_runner.hpp"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
+#include <filesystem>
+#include <functional>
 #include "basic_function.hpp"
 
 namespace qw {
@@ -24,13 +26,13 @@ namespace qw {
         std::atomic<int> rbs_write_index_{0};
         int getrbsReadIndex() const { return 1 - rbs_write_index_.load(std::memory_order_acquire); }
 
-        int state_run_cnt_;
+        std::atomic<int> state_run_cnt_{-1};
 
         std::shared_ptr<PolicyRunnerBase> policy_ptr_;
         std::shared_ptr<S10PolicyRunner> s10_policy_;
 
         std::thread run_policy_thread_;
-        bool start_flag_ = true;
+        std::atomic<bool> start_flag_{false};
 
         float policy_cost_time_ = 1;
 
@@ -60,7 +62,8 @@ namespace qw {
         void PolicyRunner() {
             int run_cnt_record = -1;
             while (start_flag_) {
-                if (state_run_cnt_ % policy_ptr_->decimation_ == 0 && state_run_cnt_ != run_cnt_record) {
+                const int tick = state_run_cnt_.load();
+                if (tick % policy_ptr_->decimation_ == 0 && tick != run_cnt_record) {
                     timespec start_timestamp, end_timestamp;
                     clock_gettime(CLOCK_MONOTONIC, &start_timestamp);
                     auto ra = policy_ptr_->getRobotAction(rbs_[getrbsReadIndex()], *(uc_ptr_->GetUserCommand()));
@@ -68,7 +71,8 @@ namespace qw {
                     MatXf res = ra.ConvertToMat();
 
                     ri_ptr_->SetJointCommand(res);
-                    run_cnt_record = state_run_cnt_;
+                    // Keep the original overrun behavior. Skip ticks passed during inference.
+                    run_cnt_record = state_run_cnt_.load();
                     clock_gettime(CLOCK_MONOTONIC, &end_timestamp);
                     policy_cost_time_ = (end_timestamp.tv_sec - start_timestamp.tv_sec) * 1e3
                                         + (end_timestamp.tv_nsec - start_timestamp.tv_nsec) / 1e6;
@@ -100,9 +104,9 @@ namespace qw {
 
         virtual void OnEnter() {
             state_run_cnt_ = -1;
+            policy_ptr_->OnEnter();
             start_flag_ = true;
             run_policy_thread_ = std::thread(std::bind(&RLControlState::PolicyRunner, this));
-            policy_ptr_->OnEnter();
             StateBase::msfb_.UpdateCurrentState(RobotMotionState::RLControlMode);
         };
 
