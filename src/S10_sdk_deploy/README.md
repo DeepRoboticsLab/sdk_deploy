@@ -8,6 +8,7 @@ This repository provides the ROS 2 and MuJoCo simulation environment for the S10
 
 The default MuJoCo scene is `S10.xml`, which includes the unscaled S10 robot model.
 
+
 ```mermaid
 graph LR
     A["/rl_deploy"] -->|/JOINTS_CMD| B["/mujoco_simulation"]
