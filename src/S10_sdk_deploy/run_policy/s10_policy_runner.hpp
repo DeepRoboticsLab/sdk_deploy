@@ -22,6 +22,7 @@
 class S10PolicyRunner : public PolicyRunnerBase {
 private:
     VecXf kp_, kd_;
+    void LoadDefaultGains();
     VecXf dof_default_eigen_policy, dof_default_eigen_robot;
     Vec3f max_cmd_vel_, gravity_direction = Vec3f(0., 0., -1.);
     VecXf dof_pos_default_;
@@ -112,8 +113,7 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        LoadDefaultGains();
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);
