@@ -13,6 +13,10 @@ graph LR
     B -->|/JOINTS_DATA| A
 ```
 
+M20S expects `/IMU_DATA` to carry roll, pitch and yaw in radians, angular velocity in rad/s
+and acceleration in m/s². Update the MuJoCo publisher and controller together.
+On hardware, a 10° change in roll should change the raw `roll` field by about 0.175.
+
 The following listings show the low-level ROS 2 communication; control commands are described in the control interfaces section below.
 
 ```bash

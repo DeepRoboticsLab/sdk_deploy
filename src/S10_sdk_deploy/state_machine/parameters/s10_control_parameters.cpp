@@ -11,8 +11,8 @@ void ControlParameters::GenerateS10Parameters(){
     swing_leg_kp_ << 120., 120., 120.;
     swing_leg_kd_ << 2., 2., 2.;
 
-    fl_joint_lower_ << -0.6109, -2.5307, -2.7227;
-    fl_joint_upper_ << 0.6109, 2.5307, 2.7227;
+    fl_joint_lower_ << -0.55850536, -2.5307, -2.7227;
+    fl_joint_upper_ << 0.55850536, 2.5307, 2.7227;
     joint_vel_limit_ << 25.76, 25.76, 25.76;
     torque_limit_ << 50, 50, 50;
 }

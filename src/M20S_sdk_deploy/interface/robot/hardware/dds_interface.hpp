@@ -132,7 +132,8 @@ public:
         battery_data_.resize(BATTERY_DATA_SIZE);
 
         joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", 10,
+        // Accept both best-effort firmware and reliable MuJoCo publishers.
+        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
                                     std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
         imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", rclcpp::SensorDataQoS(),
                                     std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
@@ -287,7 +288,8 @@ public:
 
     void HandlerIMU(const drdds::msg::ImuData::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(data_mutex_);
-        rpy_ = Vec3f(Deg2Rad(msg->data.roll), Deg2Rad(msg->data.pitch), Deg2Rad(msg->data.yaw));
+        // M20S /IMU_DATA reports roll, pitch and yaw in radians.
+        rpy_ << msg->data.roll, msg->data.pitch, msg->data.yaw;
         acc_ << msg->data.acc_x, msg->data.acc_y, msg->data.acc_z;
         omega_body_ << msg->data.omega_x, msg->data.omega_y, msg->data.omega_z;
         imu_ts_ = rclcpp::Time(msg->header.stamp).seconds();
