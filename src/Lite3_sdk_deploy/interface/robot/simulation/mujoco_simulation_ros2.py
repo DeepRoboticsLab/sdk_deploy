@@ -220,10 +220,8 @@ class MuJoCoSimulationNode(Node):
         imu_msg.header = MetaType()
         imu_msg.header.frame_id = 0
         stamp = Time()
-        sec = int(self.timestamp)
-        nanosec = int((self.timestamp - sec) * 1e9)
-        stamp.sec = sec
-        stamp.nanosec = nanosec
+        step_ns = round(DT * 1_000_000_000)
+        stamp.sec, stamp.nanosec = divmod(step * step_ns, 1_000_000_000)
         imu_msg.header.stamp = stamp
         imu_msg.data = ImuDataValue()
         imu_msg.data.roll = float(rpy_deg[0])
@@ -249,11 +247,6 @@ class MuJoCoSimulationNode(Node):
         joints_msg = JointsData()
         joints_msg.header = MetaType()
         joints_msg.header.frame_id = 0
-        stamp = Time()
-        sec = int(self.timestamp)
-        nanosec = int((self.timestamp - sec) * 1e9)
-        stamp.sec = sec
-        stamp.nanosec = nanosec
         joints_msg.header.stamp = stamp
         joints_msg.data = JointsDataValue()
         # drdds 消息要求长度 16，这里补足 4 个占位
