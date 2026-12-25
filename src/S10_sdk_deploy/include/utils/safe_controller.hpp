@@ -30,6 +30,7 @@
 #pragma once
 
 #include "robot_interface.h"
+#include "basic_function.hpp"
 #include "user_command_interface.h"
 
 

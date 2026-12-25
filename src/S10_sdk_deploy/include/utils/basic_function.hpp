@@ -10,6 +10,7 @@
  */
 #pragma once
 #include "common_types.h"
+#include <Eigen/Geometry>
 #include "custom_types.h"
 
 using namespace types;

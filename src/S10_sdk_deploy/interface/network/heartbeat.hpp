@@ -9,6 +9,9 @@
  *
  */
 #pragma once
+#include "protocol_types.h"
+#include <iostream>
+using namespace types;
 #include <chrono>
 #include <list>
 #include <mutex>

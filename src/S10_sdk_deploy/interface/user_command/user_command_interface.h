@@ -10,7 +10,9 @@
  */
 #pragma once
 
-#include "common_types.h"
+#include "protocol_types.h"
+#include <memory>
+#include <iostream>
 #include "custom_types.h"
 #include "motion_state_feedback.hpp"
 
