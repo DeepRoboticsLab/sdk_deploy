@@ -1,3 +1,4 @@
+#include <rclcpp/utilities.hpp>
 #include "quadruped_wheel/qw_state_machine.hpp"
 
 #ifdef USE_SIMULATION

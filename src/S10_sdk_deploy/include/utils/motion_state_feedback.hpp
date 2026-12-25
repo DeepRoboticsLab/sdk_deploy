@@ -10,6 +10,7 @@
  */
 #pragma once
 #include "common_types.h"
+using namespace types;
 
 class MotionStateFeedback
 {
