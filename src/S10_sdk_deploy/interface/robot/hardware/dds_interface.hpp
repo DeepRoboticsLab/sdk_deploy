@@ -12,7 +12,8 @@
 #pragma once
 
 
-#include "common_types.h"
+#include "basic_function.hpp"
+#include "ros_topics.h"
 #include "robot_interface.h"
 #include "dds_types.h"
 
@@ -21,6 +22,7 @@
 #include "drdds/msg/imu_data.hpp"
 #include "drdds/msg/battery_data.hpp"
 
+using interface::RobotInterface;
 using namespace dds;
 
 struct JointConfig {
@@ -49,11 +51,8 @@ protected:
     double time_stamp_;
     float remain_bat;
 
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub_;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub_;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub_;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub_;
-
+    s10::PublishJoints publish_joints_;
+    s10::SubscriptionPtr joint_data_sub_, imu_data_sub_, health_data_sub_;
 
     bool IsDataUpdatedFinished() {
         bool res = data_updated_[0];
@@ -71,9 +70,10 @@ protected:
         VecXf current_joint_pos = this->GetJointPosition();
         int cnt = 0;
         while (!IsDataUpdatedFinished()) {
+            if (!s10::Ok()) return;
             ++cnt;
             this->RefreshRobotData();
-            rclcpp::spin_some(this->get_node());
+            s10::SpinSome(this->get_node());
             current_joint_pos = this->GetJointPosition();
 
             for (int i = 0; i < dof_num_; ++i) {
@@ -122,16 +122,18 @@ public:
 
         driver_status_.resize(dof_num_);
         joint_data_id_.resize(dof_num_);
-        battery_data_.resize(BATTERY_DATA_SIZE);
+        battery_data_.resize(interface::BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
-                                    std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
-        imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", rclcpp::SensorDataQoS(),
-                                    std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
-        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
-                                    std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
-        
+        publish_joints_ = s10::MakeJointPublisher(node_);
+        auto joint_qos = rmw_qos_profile_default;  // KeepLast(10)
+        joint_qos.reliability = RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT;
+        joint_data_sub_ = s10::Subscribe<drdds::msg::JointsData>(
+            node_, "/JOINTS_DATA", [this](const auto& msg) { Handler(msg); }, joint_qos);
+        imu_data_sub_ = s10::Subscribe<drdds::msg::ImuData>(
+            node_, "/IMU_DATA", [this](const auto& msg) { HandlerIMU(msg); }, rmw_qos_profile_sensor_data);
+        health_data_sub_ = s10::Subscribe<drdds::msg::BatteryData>(
+            node_, "/BATTERY_DATA", [this](const auto& msg) { HandlerHealth(msg); });
+
         sleep(1);
 
         control_word[0] = kIndexDisable;
@@ -146,6 +148,7 @@ public:
         delete[] joint_dir_;
         delete[] data_updated_;
         delete[] joint_config_;
+        delete[] control_word;
     }
 
     virtual void Start() {
@@ -199,7 +202,7 @@ public:
                 msg.data.joints_data[i].control_word = control_word[j];
             }
             std::cout << "ResetJointError publish!! \n" << std::endl;
-            joint_cmd_pub_->publish(msg);
+            publish_joints_(msg);
             usleep(10 * 1000);
         }
     }
@@ -218,7 +221,7 @@ public:
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
         std::cout << "SetJointCommand publish!! \n" << std::endl;
-        joint_cmd_pub_->publish(msg);
+        publish_joints_(msg);
     }
 
     virtual VecXf GetMotorTemperture() {
@@ -248,30 +251,31 @@ public:
     virtual void RefreshRobotData() {
     }
 
-    virtual void Handler(const drdds::msg::JointsData::SharedPtr msg) {
+    virtual void Handler(const drdds::msg::JointsData& msg) {
         ++run_cnt_;
         for (int i = 0; i < dof_num_; ++i) {
-            joint_pos_(i) = msg->data.joints_data[i].position * joint_dir_[i] + pos_offset_[i] / 180. * M_PI;
-            joint_vel_(i) = msg->data.joints_data[i].velocity * joint_dir_[i];
-            joint_tau_(i) = msg->data.joints_data[i].torque * joint_dir_[i];
-            motor_temperture_(i) = float(msg->data.joints_data[i].motion_temp);
-            driver_temperture_(i) = float(msg->data.joints_data[i].driver_temp);
-            driver_status_[i] = msg->data.joints_data[i].status_word;
+            joint_pos_(i) = msg.data.joints_data[i].position * joint_dir_[i] + pos_offset_[i] / 180. * M_PI;
+            joint_vel_(i) = msg.data.joints_data[i].velocity * joint_dir_[i];
+            joint_tau_(i) = msg.data.joints_data[i].torque * joint_dir_[i];
+            motor_temperture_(i) = float(msg.data.joints_data[i].motion_temp);
+            driver_temperture_(i) = float(msg.data.joints_data[i].driver_temp);
+            driver_status_[i] = msg.data.joints_data[i].status_word;
             joint_data_id_[i] = uint16_t(run_cnt_);
         }
-        ri_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+        ri_ts_ = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9;
     }
 
-    void HandlerIMU(const drdds::msg::ImuData::SharedPtr msg) {
-        rpy_ << msg->data.roll, msg->data.pitch, msg->data.yaw;
-        acc_ << msg->data.acc_x, msg->data.acc_y, msg->data.acc_z;
-        omega_body_ << msg->data.omega_x, msg->data.omega_y, msg->data.omega_z;
-        imu_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+    void HandlerIMU(const drdds::msg::ImuData& msg) {
+        rpy_ << msg.data.roll, msg.data.pitch, msg.data.yaw;
+        acc_ << msg.data.acc_x, msg.data.acc_y, msg.data.acc_z;
+        omega_body_ << msg.data.omega_x, msg.data.omega_y, msg.data.omega_z;
+        imu_ts_ = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9;
     }
 
-    void HandlerHealth(const drdds::msg::BatteryData::SharedPtr msg) {
-        battery_data_[0] = uint8_t(msg->data[0].battery_level);
+    void HandlerHealth(const drdds::msg::BatteryData& msg) {
+        if (msg.data.empty()) return;
+        battery_data_[0] = uint8_t(msg.data[0].battery_level);
         remain_bat = battery_data_[0] / 100;
-        battery_info_[0].battery_level = msg->data[0].battery_level;
+        battery_info_[0].battery_level = msg.data[0].battery_level;
     }
 };

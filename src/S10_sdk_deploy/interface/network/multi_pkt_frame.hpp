@@ -11,6 +11,9 @@
 #pragma once
 
 #include <chrono>
+#include <condition_variable>
+#include <cstring>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -18,7 +21,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 
 class MultiPktFrame {
 public:
@@ -31,22 +34,23 @@ public:
         uint64_t lastTime{0};
     };
 
-    MultiPktFrame() {
-        mClearBufferThread_ = std::make_unique<std::thread>(&MultiPktFrame::clearBuffer, this);
-    }
+    MultiPktFrame() : mClearBufferThread_(&MultiPktFrame::clearBuffer, this) {}
 
     ~MultiPktFrame() {
-        // 标记退出（简单处理，线程会在超时逻辑中自然退出）
-        mRecvBufferMap_.clear();
+        {
+            std::lock_guard<std::mutex> lock(mBufferMutex_);
+            stopping_ = true;
+        }
+        stop_.notify_one();
+        mClearBufferThread_.join();
     }
 
     /**
      * @brief 处理一个分包，返回 true 表示该帧已完整
      */
-    bool dealMultiPacket(frameInfo_t& frameInfo, std::shared_ptr<char> data) {
+    bool dealMultiPacket(types::frameInfo_t& frameInfo, std::shared_ptr<char> data) {
         int recvFrameId = frameInfo.frameId;
         int recvPacketId = frameInfo.packetId;
-        size_t packet_data_len = frameInfo.packetLen - kHeaderSize;
 
         auto now = std::chrono::system_clock::now();
         auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
@@ -54,11 +58,11 @@ public:
         std::lock_guard<std::mutex> lock(mBufferMutex_);
         auto& frame_buffer = mRecvBufferMap_[recvFrameId];
         frame_buffer.frame_Id = recvFrameId;
-        frame_buffer.total_length = frameInfo.frameLen + kHeaderSize;
+        frame_buffer.total_length = frameInfo.frameLen + types::kHeaderSize;
         frame_buffer.lastTime = timestamp;
 
         // 包编号有效性检查
-        if (recvPacketId < 0 || recvPacketId > kMaxPacketCount) {
+        if (recvPacketId < 0 || recvPacketId > types::kMaxPacketCount) {
             std::cout << "[MultiPkt] Invalid packet ID: " << recvPacketId << std::endl;
             return false;
         }
@@ -76,7 +80,7 @@ public:
             frame_buffer.packets[recvPacketId] = packet_data;
             frame_buffer.received_length += packet_data.size();
         } else {
-            std::vector<char> packet_data(data.get() + kHeaderSize, data.get() + frameInfo.packetLen);
+            std::vector<char> packet_data(data.get() + types::kHeaderSize, data.get() + frameInfo.packetLen);
             frame_buffer.packets[recvPacketId] = packet_data;
             frame_buffer.received_length += packet_data.size();
         }
@@ -156,12 +160,11 @@ private:
      * @brief 后台线程：清理超时帧缓冲区（>3秒未更新）
      */
     void clearBuffer() {
-        while (true) {
-            std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::unique_lock<std::mutex> lock(mBufferMutex_);
+        while (!stop_.wait_for(lock, std::chrono::seconds(1), [this] { return stopping_; })) {
             auto now = std::chrono::system_clock::now();
             auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
 
-            std::lock_guard<std::mutex> lock(mBufferMutex_);
             for (auto it = mRecvBufferMap_.begin(); it != mRecvBufferMap_.end();) {
                 if (timestamp - it->second.lastTime > 3) {
                     std::cout << "[MultiPkt] Frame " << it->first << " timeout, auto-cleared" << std::endl;
@@ -173,7 +176,9 @@ private:
         }
     }
 
-    std::unique_ptr<std::thread> mClearBufferThread_;
     std::unordered_map<int, FrameBuffer> mRecvBufferMap_;
     std::mutex mBufferMutex_;
+    std::condition_variable stop_;
+    bool stopping_ = false;
+    std::thread mClearBufferThread_;
 };

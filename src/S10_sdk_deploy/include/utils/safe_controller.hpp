@@ -28,7 +28,15 @@
  */
 
 #pragma once
+#include <atomic>
+#include <functional>
+#include <map>
+#include <sys/epoll.h>
+#include <sys/timerfd.h>
+#include <thread>
+#include <unistd.h>
 
+#include "basic_function.hpp"
 #include "robot_interface.h"
 #include "user_command_interface.h"
 
@@ -74,7 +82,7 @@ private:
     bool cmd_check_flag_ = true;
 
     types::UserCommand *usr_cmd_;
-    bool start_thread_flag_ = false;
+    std::atomic<bool> start_thread_flag_{false};
 
     double driver_error_ts_;
     double joint_data_error_ts_;
