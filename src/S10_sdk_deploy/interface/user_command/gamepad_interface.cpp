@@ -10,270 +10,19 @@
 
 #include <algorithm>
 #include <atomic>
-#include <cctype>
 #include <chrono>
-#include <cstdlib>
 #include <ctime>
 #include <cstring>
 #include <functional>
 #include <iomanip>
 #include <iostream>
-#include <map>
 #include <sstream>
-#include <stdexcept>
 #include <unordered_map>
 
 #include "heartbeat.hpp"
+#include "json.hpp"
 
-namespace {
-
-// Lightweight zero-dependency JSON parser replacing 25,000-line nlohmann/json.hpp
-// to slash ARM compile time and Peak RSS while preserving 100% protocol compatibility.
-struct MiniJson {
-    enum class Kind { Null, Bool, Int, Double, String, Array, Object };
-
-    Kind kind = Kind::Null;
-    bool bval = false;
-    int64_t ival = 0;
-    double dval = 0.0;
-    std::string sval;
-    std::vector<MiniJson> aval;
-    std::map<std::string, MiniJson> oval;
-
-    bool is_object() const { return kind == Kind::Object; }
-    bool is_array() const { return kind == Kind::Array; }
-    bool is_string() const { return kind == Kind::String; }
-    bool is_number() const { return kind == Kind::Int || kind == Kind::Double; }
-    bool is_number_integer() const { return kind == Kind::Int; }
-
-    bool contains(const std::string& k) const {
-        return kind == Kind::Object && oval.find(k) != oval.end();
-    }
-
-    MiniJson& operator[](const std::string& k) {
-        if (kind != Kind::Object) {
-            kind = Kind::Object;
-            oval.clear();
-        }
-        return oval[k];
-    }
-
-    const MiniJson& operator[](size_t idx) const { return aval.at(idx); }
-    size_t size() const { return kind == Kind::Array ? aval.size() : oval.size(); }
-
-    std::vector<MiniJson>::const_iterator begin() const { return aval.begin(); }
-    std::vector<MiniJson>::const_iterator end() const { return aval.end(); }
-
-    template <typename T>
-    T get() const;
-
-    static std::string escape(const std::string& s) {
-        std::string out;
-        out.reserve(s.size() + 2);
-        out.push_back('"');
-        for (unsigned char c : s) {
-            switch (c) {
-                case '"': out += "\\\""; break;
-                case '\\': out += "\\\\"; break;
-                case '\b': out += "\\b"; break;
-                case '\f': out += "\\f"; break;
-                case '\n': out += "\\n"; break;
-                case '\r': out += "\\r"; break;
-                case '\t': out += "\\t"; break;
-                default: out.push_back(static_cast<char>(c)); break;
-            }
-        }
-        out.push_back('"');
-        return out;
-    }
-
-    static MiniJson parse(const char* first, const char* last) {
-        struct Parser {
-            const char* p;
-            const char* end;
-
-            void skipWs() {
-                while (p < end && std::isspace(static_cast<unsigned char>(*p))) ++p;
-            }
-
-            MiniJson parseVal() {
-                skipWs();
-                if (p >= end) throw std::runtime_error("Unexpected end of JSON");
-                char c = *p;
-                if (c == '{') return parseObj();
-                if (c == '[') return parseArr();
-                if (c == '"') {
-                    MiniJson v;
-                    v.kind = Kind::String;
-                    v.sval = parseStr();
-                    return v;
-                }
-                if (c == 't' && end - p >= 4 && std::memcmp(p, "true", 4) == 0) {
-                    p += 4;
-                    MiniJson v;
-                    v.kind = Kind::Bool;
-                    v.bval = true;
-                    return v;
-                }
-                if (c == 'f' && end - p >= 5 && std::memcmp(p, "false", 5) == 0) {
-                    p += 5;
-                    MiniJson v;
-                    v.kind = Kind::Bool;
-                    v.bval = false;
-                    return v;
-                }
-                if (c == 'n' && end - p >= 4 && std::memcmp(p, "null", 4) == 0) {
-                    p += 4;
-                    return MiniJson{};
-                }
-                if (c == '-' || std::isdigit(static_cast<unsigned char>(c))) {
-                    return parseNum();
-                }
-                throw std::runtime_error("Invalid JSON token");
-            }
-
-            std::string parseStr() {
-                if (p >= end || *p != '"') throw std::runtime_error("Expected '\"'");
-                ++p;
-                std::string s;
-                while (p < end) {
-                    char c = *p++;
-                    if (c == '"') return s;
-                    if (c == '\\') {
-                        if (p >= end) throw std::runtime_error("Invalid escape");
-                        char e = *p++;
-                        switch (e) {
-                            case '"': s.push_back('"'); break;
-                            case '\\': s.push_back('\\'); break;
-                            case '/': s.push_back('/'); break;
-                            case 'b': s.push_back('\b'); break;
-                            case 'f': s.push_back('\f'); break;
-                            case 'n': s.push_back('\n'); break;
-                            case 'r': s.push_back('\r'); break;
-                            case 't': s.push_back('\t'); break;
-                            default: s.push_back(e); break;
-                        }
-                    } else {
-                        s.push_back(c);
-                    }
-                }
-                throw std::runtime_error("Unterminated string");
-            }
-
-            MiniJson parseNum() {
-                const char* start = p;
-                if (*p == '-') ++p;
-                bool isFloat = false;
-                while (p < end && std::isdigit(static_cast<unsigned char>(*p))) ++p;
-                if (p < end && *p == '.') {
-                    isFloat = true;
-                    ++p;
-                    while (p < end && std::isdigit(static_cast<unsigned char>(*p))) ++p;
-                }
-                if (p < end && (*p == 'e' || *p == 'E')) {
-                    isFloat = true;
-                    ++p;
-                    if (p < end && (*p == '+' || *p == '-')) ++p;
-                    while (p < end && std::isdigit(static_cast<unsigned char>(*p))) ++p;
-                }
-                std::string tok(start, p);
-                MiniJson v;
-                if (isFloat) {
-                    v.kind = Kind::Double;
-                    v.dval = std::stod(tok);
-                } else {
-                    v.kind = Kind::Int;
-                    v.ival = std::stoll(tok);
-                    v.dval = static_cast<double>(v.ival);
-                }
-                return v;
-            }
-
-            MiniJson parseArr() {
-                ++p;  // '['
-                MiniJson v;
-                v.kind = Kind::Array;
-                skipWs();
-                if (p < end && *p == ']') {
-                    ++p;
-                    return v;
-                }
-                while (p < end) {
-                    v.aval.push_back(parseVal());
-                    skipWs();
-                    if (p < end && *p == ',') {
-                        ++p;
-                    } else if (p < end && *p == ']') {
-                        ++p;
-                        return v;
-                    } else {
-                        throw std::runtime_error("Expected ',' or ']'");
-                    }
-                }
-                throw std::runtime_error("Unterminated array");
-            }
-
-            MiniJson parseObj() {
-                ++p;  // '{'
-                MiniJson v;
-                v.kind = Kind::Object;
-                skipWs();
-                if (p < end && *p == '}') {
-                    ++p;
-                    return v;
-                }
-                while (p < end) {
-                    skipWs();
-                    std::string k = parseStr();
-                    skipWs();
-                    if (p >= end || *p != ':') throw std::runtime_error("Expected ':'");
-                    ++p;
-                    v.oval[std::move(k)] = parseVal();
-                    skipWs();
-                    if (p < end && *p == ',') {
-                        ++p;
-                    } else if (p < end && *p == '}') {
-                        ++p;
-                        return v;
-                    } else {
-                        throw std::runtime_error("Expected ',' or '}'");
-                    }
-                }
-                throw std::runtime_error("Unterminated object");
-            }
-        };
-
-        Parser parser{first, last};
-        MiniJson root = parser.parseVal();
-        parser.skipWs();
-        if (parser.p != parser.end) throw std::runtime_error("Trailing characters in JSON");
-        return root;
-    }
-};
-
-template <>
-inline int MiniJson::get<int>() const {
-    if (kind == Kind::Int) return static_cast<int>(ival);
-    if (kind == Kind::Double) return static_cast<int>(dval);
-    throw std::runtime_error("Not a number");
-}
-
-template <>
-inline float MiniJson::get<float>() const {
-    if (kind == Kind::Int) return static_cast<float>(ival);
-    if (kind == Kind::Double) return static_cast<float>(dval);
-    throw std::runtime_error("Not a number");
-}
-
-template <>
-inline std::string MiniJson::get<std::string>() const {
-    if (kind == Kind::String) return sval;
-    throw std::runtime_error("Not a string");
-}
-
-using json = MiniJson;
-
-}  // namespace
+using json = nlohmann::json;
 
 struct GamepadInterface::Impl {
     using HANDLE_FUNC = std::function<void(json& item, std::string& res, const CmdInfo& cmd_info)>;
@@ -330,23 +79,42 @@ struct GamepadInterface::Impl {
             type = root["Type"].get<int>();
             command = root["Command"].get<int>();
 
+        } catch (const json::parse_error& e) {
+            std::cerr << "JSON Parse Error: " << e.what() << std::endl;
+            return false;
         } catch (const std::exception& e) {
-            std::cerr << "JSON Parse/Logic Error: " << e.what() << std::endl;
+            std::cerr << "JSON Logic Error: " << e.what() << std::endl;
             return false;
         }
         return true;
     }
 
-    std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, std::string errorMsg = "") {
-        std::ostringstream oss;
-        oss << "{\"PatrolDevice\":{\"Command\":" << cmd_info.command
-            << ",\"Items\":{\"ErrorCode\":" << errorCode;
-        if (!errorMsg.empty()) {
-            oss << ",\"ErrorMessage\":" << MiniJson::escape(errorMsg);
+    void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
+        if (isNew) {
+            root = json::object();
+            root["PatrolDevice"] = {
+                {"Items", json::object()}, {"Type", type}, {"Command", command}, {"Time", getCurrentDateTime()}};
+        } else {
+            root["PatrolDevice"]["Type"] = type;
+            root["PatrolDevice"]["Command"] = command;
+            root["PatrolDevice"]["Time"] = getCurrentDateTime();
         }
-        oss << "},\"Time\":" << MiniJson::escape(getCurrentDateTime())
-            << ",\"Type\":" << cmd_info.type << "}}";
-        return oss.str();
+    }
+
+    std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, std::string errorMsg = "") {
+        std::string res;
+        json document;
+
+        JSONRootToBroker(cmd_info.type, cmd_info.command, document, true);
+
+        document["PatrolDevice"]["Items"]["ErrorCode"] = errorCode;
+
+        if (!errorMsg.empty()) {
+            document["PatrolDevice"]["Items"]["ErrorMessage"] = errorMsg;
+        }
+
+        res = document.dump();
+        return res;
     }
 
     void Handle_Heartbeat(json& /*items*/, std::string& res, const CmdInfo& cmd_info) {

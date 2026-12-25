@@ -6,17 +6,17 @@ project(s10_sdk_deploy)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Default build type
+# Default build type (preserves upstream Release optimization level)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# Platform and build-acceleration options
+# Platform and pure build-framework acceleration options
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
 option(S10_ENABLE_CCACHE "Use ccache compiler launcher if available" ON)
 option(S10_ENABLE_FAST_LINKER "Use mold/lld fast linker if available" ON)
-option(S10_ENABLE_PCH "Enable precompiled headers on rl_deploy (CMake >= 3.16)" OFF)
-option(S10_ENABLE_UNITY_BUILD "Enable CMake Unity Build where safe (CMake >= 3.16)" OFF)
+option(S10_ENABLE_PCH "Enable precompiled headers where beneficial (CMake >= 3.16)" ON)
+option(S10_ENABLE_UNITY_BUILD "Enable CMake Unity Build where safe (CMake >= 3.16)" ON)
 
 if(BUILD_PLATFORM STREQUAL "arm")
   set(CMAKE_C_COMPILER "aarch64-linux-gnu-gcc")
@@ -33,11 +33,10 @@ if(S10_ENABLE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   endif()
 endif()
 
-# Use -O1 -g0 for Release ROS 2 / state-machine glue to slash ARM compile time & Peak RSS,
-# while keeping -O2 -g0 explicitly on the hot RL policy inference library (s10_policy_runner).
+# Use -pipe on GCC/Clang to avoid temp assembly file I/O (zero optimization downgrade)
+set(S10_COMMON_COMPILE_OPTIONS -w -fPIC)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  set(CMAKE_CXX_FLAGS_RELEASE "-O1 -DNDEBUG -g0")
-  set(CMAKE_C_FLAGS_RELEASE "-O1 -DNDEBUG -g0")
+  list(APPEND S10_COMMON_COMPILE_OPTIONS -pipe)
 endif()
 
 # Auto-enable fast linker (mold > lld) for sub-second incremental relinks
@@ -78,7 +77,7 @@ add_library(s10_policy_gains STATIC
   run_policy/s10_policy_gains.cpp
 )
 target_compile_features(s10_policy_gains PUBLIC cxx_std_17)
-target_compile_options(s10_policy_gains PRIVATE -w -fPIC)
+target_compile_options(s10_policy_gains PRIVATE ${S10_COMMON_COMPILE_OPTIONS})
 target_include_directories(s10_policy_gains PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/run_policy
 )
@@ -89,12 +88,12 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.16)
   )
 endif()
 
-# 2) Isolated ONNX Runtime policy runner library (no ROS 2 / drdds / json.hpp).
+# 2) Isolated ONNX Runtime policy runner library (Pimpl firewall: no ROS 2 / drdds / json.hpp).
 add_library(s10_policy_runner STATIC
   run_policy/s10_policy_runner.cpp
 )
 target_compile_features(s10_policy_runner PUBLIC cxx_std_17)
-target_compile_options(s10_policy_runner PRIVATE -w -fPIC -O2 -g0)
+target_compile_options(s10_policy_runner PRIVATE ${S10_COMMON_COMPILE_OPTIONS})
 target_include_directories(s10_policy_runner
   PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/run_policy
@@ -109,7 +108,8 @@ target_link_libraries(s10_policy_runner PUBLIC
   onnxruntime
 )
 
-# 3) Decoupled user command / gamepad interface library (isolates nlohmann/json.hpp).
+# 3) Decoupled user command / gamepad interface library (isolates nlohmann/json.hpp,
+#    and builds full third_party/gamepad SDK sources).
 add_subdirectory(interface)
 
 # Runtime RPATH configuration
@@ -121,13 +121,13 @@ set(CMAKE_INSTALL_RPATH
   ../lib/onnxruntime/
 )
 
-# 4) Main executable (no json.hpp, no ONNX Runtime headers, no Eigen/Dense).
+# 4) Main executable (Pimpl firewall keeps json.hpp and ONNX Runtime headers out of main TU).
 add_executable(rl_deploy
   main.cpp
   state_machine/parameters/s10_control_parameters.cpp
 )
 target_compile_features(rl_deploy PRIVATE cxx_std_17)
-target_compile_options(rl_deploy PRIVATE -w -fPIC)
+target_compile_options(rl_deploy PRIVATE ${S10_COMMON_COMPILE_OPTIONS})
 target_include_directories(rl_deploy PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include/types
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils
@@ -156,21 +156,22 @@ target_link_libraries(rl_deploy
   dl
 )
 
-# Optional PCH and Unity Build switches (CMake >= 3.16)
+# Pure build-framework accelerations (CMake >= 3.16)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.16)
-  if(S10_ENABLE_PCH)
+  if(S10_ENABLE_UNITY_BUILD)
+    # rl_deploy has 2 TUs (main.cpp + s10_control_parameters.cpp) with zero symbol conflicts;
+    # Unity Build avoids parsing Eigen/Core and headers twice.
+    set_target_properties(rl_deploy PROPERTIES UNITY_BUILD ON)
+    message(STATUS "[s10_sdk_deploy] Unity Build enabled on rl_deploy")
+  elseif(S10_ENABLE_PCH)
     target_precompile_headers(rl_deploy PRIVATE
       <Eigen/Core>
       <memory>
       <string>
       <vector>
+      <iostream>
     )
     message(STATUS "[s10_sdk_deploy] PCH enabled on rl_deploy")
-  endif()
-
-  if(S10_ENABLE_UNITY_BUILD)
-    set_target_properties(rl_deploy PROPERTIES UNITY_BUILD ON)
-    message(STATUS "[s10_sdk_deploy] Unity Build enabled on rl_deploy")
   endif()
 endif()
 
