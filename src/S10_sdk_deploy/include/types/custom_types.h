@@ -1,17 +1,19 @@
 #pragma once
 
-#include "common_types.h"
+#include "protocol_types.h"
+#include <limits.h>
+#include <unistd.h>
 
-namespace types{
-    enum RobotName{
+namespace types {
+    enum RobotName {
         S10 = 11,
     };
 
-    enum RobotType{
+    enum RobotType {
         QuadrupedWheel = 1,
     };
 
-    enum RobotMotionState{
+    enum RobotMotionState {
         WaitingForStand = 0,
         StandingUp      = 1,
         JointDamping    = 2,
@@ -19,7 +21,7 @@ namespace types{
         RLControlMode   = 6,
     };
 
-    enum StateName{
+    enum StateName {
         kInvalid      = -1,
         kIdle         = 0,
         kStandUp      = 1,
@@ -28,12 +30,12 @@ namespace types{
         kRLControl    = 6,
     };
 
-    enum RemoteCommandType{
+    enum RemoteCommandType {
         kKeyBoard = 0,
         kGamepad,
         kDDS,
     };
-    
+
     enum KeyCode {
         L1,
         L2,
@@ -42,11 +44,11 @@ namespace types{
         UNKNOWN
     };
 
-    inline std::string GetAbsPath(){
+    inline std::string GetAbsPath() {
         char buffer[PATH_MAX];
-        if(getcwd(buffer, sizeof(buffer)) != NULL){
+        if (getcwd(buffer, sizeof(buffer)) != NULL) {
             return std::string(buffer);
         }
         return "";
     }
-};
+}

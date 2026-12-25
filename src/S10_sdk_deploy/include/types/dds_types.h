@@ -1,45 +1,45 @@
-#include "common_types.h"
+#pragma once
 
-namespace dds{
-    typedef struct{      // BatterySensorData  BatteryBaseInfoTag
-        uint16_t voltage;             ///<总电压            单位10mV
-        int16_t  current;             ///<总电流            单位10mA
-        uint16_t remaining_capacity;  ///<剩余容量          单位10mAH
-        uint16_t nominal_capacity;    ///<标称容量          单位10mAH
-        uint16_t cycles;              ///<循环次数
-        uint16_t production_date;     ///<生产日期
-        uint16_t balanced_low;        ///<均衡低
-        uint16_t balanced_high;       ///<均衡高
-        uint16_t protected_state;     ///<保护状态
+#include "protocol_types.h"
 
-        uint8_t software_version;  ///<软件版本
-        uint8_t battery_level;     ///<剩余容量百分比
-        uint8_t mos_state;         ///<Mos状态
-        uint8_t battery_quantity;  ///<电池串数
-        uint8_t battery_ntc;       ///<NTC个数
+namespace dds {
+    typedef struct {
+        uint16_t voltage;
+        int16_t  current;
+        uint16_t remaining_capacity;
+        uint16_t nominal_capacity;
+        uint16_t cycles;
+        uint16_t production_date;
+        uint16_t balanced_low;
+        uint16_t balanced_high;
+        uint16_t protected_state;
+
+        uint8_t software_version;
+        uint8_t battery_level;
+        uint8_t mos_state;
+        uint8_t battery_quantity;
+        uint8_t battery_ntc;
 
         float battery_temperature[4];
-    }BatteryInfo_dds;
+    } BatteryInfo_dds;
 
     typedef struct {
         float pos, vel, tor, kp, kd;
         float motor_temperature, driver_temperature;
-        uint16_t status_word, control_word, data_id;  
+        uint16_t status_word, control_word, data_id;
     } JointData_dds;
 
-    struct ImuData_dds{
+    struct ImuData_dds {
         float roll, pitch, yaw;
         float omega_x, omega_y, omega_z;
         float acc_x, acc_y, acc_z;
         uint32_t timestamp;
     };
 
-    // 命令索引
-    enum CommandIndex{
+    enum CommandIndex {
         kIndexDisable = 1,
         kIndexEnable = 2,
         kIndexCalibration = 3,
-        //    kIndexOutEncoderCalibration = 4,
         kIndexMotorControl = 4,
         kIndexMotorReset = 5,
         kIndexSetHome = 6,
@@ -66,4 +66,3 @@ namespace dds{
         kIndexCalibReport = 31
     };
 }
-    
