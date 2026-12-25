@@ -11,20 +11,25 @@
 using namespace types;
 MotionStateFeedback StateBase::msfb_ = MotionStateFeedback();
 
-int main(){
+int main(int argc, char** argv) {
+    RemoteCommandType input = RemoteCommandType::kKeyBoard;
+    for (int i = 1; i < argc; ++i) {
+        const std::string arg(argv[i]);
+        if (arg == "--ros-args") break;
+        if (arg == "--gamepad") input = RemoteCommandType::kGamepad;
+        else if (arg == "--dds") input = RemoteCommandType::kDDS;
+        else if (arg == "--keyboard") input = RemoteCommandType::kKeyBoard;
+        else {
+            std::cerr << "Usage: rl_deploy [--keyboard|--gamepad|--dds]" << std::endl;
+            return 2;
+        }
+    }
     std::cout << "State Machine Start Running" << std::endl;
-    rclcpp::init(0, 0);
-    //KeyBoard control
-    std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kKeyBoard);
-    //Gamepad control (UDP)
-    // std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kGamepad);
-    //DDS control (ROS 2 topic)
-    // std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kDDS);
-    
-    fsm->Start();
-    fsm->Run();
-    fsm->Stop();
-
-    rclcpp::shutdown();
+    s10::Init();
+    qw::QwStateMachine fsm(RobotName::S10, input);
+    fsm.Start();
+    if (s10::Ok()) fsm.Run();
+    fsm.Stop();
+    s10::Shutdown();
     return 0;
 }

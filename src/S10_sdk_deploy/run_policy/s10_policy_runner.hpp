@@ -10,9 +10,13 @@
  */
 
 #pragma once
+#include <unistd.h>
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include "policy_gains.h"
+#include <array>
+#include <Eigen/LU>
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -46,33 +50,21 @@ private:
           tmp_action_eigen;
 
     RobotAction robot_action;
-    std::vector<std::string> robot_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint", "fl_wheel_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint", "fr_wheel_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint", "hl_wheel_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint", "hr_wheel_joint"};
+    // Robot order interleaves each wheel. The model places all wheels last.
+    static constexpr int robot2policy_idx[16] = {
+        0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 3, 7, 11, 15};
+    static constexpr int policy2robot_idx[16] = {
+        0, 1, 2, 12, 3, 4, 5, 13, 6, 7, 8, 14, 9, 10, 11, 15};
 
-
-    std::vector<std::string> policy_order = {
-        "fl_hipx_joint", "fl_hipy_joint", "fl_knee_joint",
-        "fr_hipx_joint", "fr_hipy_joint", "fr_knee_joint",
-        "hl_hipx_joint", "hl_hipy_joint", "hl_knee_joint",
-        "hr_hipx_joint", "hr_hipy_joint", "hr_knee_joint",
-        "fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint",
-    };
-
-
-    std::vector<float> action_scale_robot = {0.125, 0.25, 0.25, 5,
+    static constexpr float action_scale_robot[16] = {0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5,
                                              0.125, 0.25, 0.25, 5};
 
 
+    Ort::Env env_;
     Ort::SessionOptions session_options_;
     Ort::Session session_{nullptr};
-    
-    Ort::Env env_;
-    std::vector<int> robot2policy_idx, policy2robot_idx;
 
     const char* input_names_[1] = {"obs"}; // must keep the same as model export
     const char* output_names_[1] = {"actions"};
@@ -112,16 +104,9 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        kp_ = Eigen::Map<const Vec4f>(s10::kp).replicate(4, 1);
+        kd_ = Eigen::Map<const Vec4f>(s10::kd).replicate(4, 1);
         
-        robot2policy_idx = generate_permutation(robot_order, policy_order);
-        policy2robot_idx = generate_permutation(policy_order, robot_order);
-        // for (int i = 0; i < action_dim; ++i){
-        //     std::cout << "robot2policy_idx[" << i << "]: " << robot2policy_idx[i] << std::endl;
-        //     std::cout << "policy2robot_idx[" << i << "]: " << policy2robot_idx[i] << std::endl;
-        // }
-
         robot_action.kp = kp_;
         robot_action.kd = kd_;
         robot_action.tau_ff = VecXf::Zero(motor_num);
@@ -133,34 +118,9 @@ public:
         last_action_eigen.setZero(action_dim);
         tmp_action_eigen.setZero(action_dim);
         current_action_eigen.setZero(action_dim);
-
-        memory_info = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault);
     }
 
     ~S10PolicyRunner() override = default;
-
-    std::vector<int> generate_permutation(
-        const std::vector<std::string>& from, 
-        const std::vector<std::string>& to, 
-        int default_index = 0) 
-    {
-        std::unordered_map<std::string, int> idx_map;
-        for (int i = 0; i < from.size(); ++i) {
-            idx_map[from[i]] = i;
-        }
-
-        std::vector<int> perm;
-        for (const auto& name : to) {
-            auto it = idx_map.find(name);
-            if (it != idx_map.end()) {
-                perm.push_back(it->second);
-            } else {
-                perm.push_back(default_index);  // 如果找不到，就填默认值
-            }
-        }
-
-        return perm;
-    }
 
     void DisplayPolicyInfo(){}
 
@@ -173,7 +133,7 @@ public:
         motor_v_eigen.setZero(motor_num);
     }
 
-    VecXf Onnx_infer(VecXf current_observation){
+    VecXf Onnx_infer(VecXf& current_observation){
         
         Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
             memory_info,
@@ -183,13 +143,10 @@ public:
             input_observationShape.size()
         );
 
-        std::vector<Ort::Value> inputs;
-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
-        
         auto outputs = session_.Run(
             Ort::RunOptions{nullptr},
             input_names_,
-            inputs.data(),
+            &input_tensor,
             1,
             output_names_,
             1
