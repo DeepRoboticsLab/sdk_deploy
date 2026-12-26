@@ -339,8 +339,12 @@ public:
     struct RowRef {
         MatX& m;
         int r;
-        template <int K>
-        RowRef& operator=(const typename FixedVec<T, K>::TransposeView& tv) {
+        RowRef& operator=(const typename FixedVec<T, 3>::TransposeView& tv) {
+            const int n = std::min(m.cols_, tv.size());
+            for (int c = 0; c < n; ++c) m(r, c) = tv(c);
+            return *this;
+        }
+        RowRef& operator=(const typename FixedVec<T, 4>::TransposeView& tv) {
             const int n = std::min(m.cols_, tv.size());
             for (int c = 0; c < n; ++c) m(r, c) = tv(c);
             return *this;
