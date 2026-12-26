@@ -530,6 +530,10 @@ def main():
                     manifest = {}
 
             if manifest.get(args_path) == cur_fp and os.path.isdir(args_data.get("output_dir", "")):
+                try:
+                    open(args_path + ".parallel_done", "wb").close()
+                except Exception:
+                    pass
                 sys.exit(0)
 
             completed = _run_parallel_batch(build_dir, gen_name, ts_impls, manifest)
@@ -539,6 +543,11 @@ def main():
                 with open(tmp_m, "w") as mf:
                     json.dump(manifest, mf)
                 os.replace(tmp_m, manifest_path)
+                for done_args_path in completed:
+                    try:
+                        open(done_args_path + ".parallel_done", "wb").close()
+                    except Exception:
+                        pass
                 sys.exit(0)
     except Exception as exc:
         sys.stderr.write(f"[parallel_rosidl] fallback to upstream command ({exc})\n")

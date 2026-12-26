@@ -25,6 +25,8 @@ endif()
 set(CMAKE_UNITY_BUILD ON)
 set(CMAKE_UNITY_BUILD_BATCH_SIZE 0)
 
+set(BUILD_TESTING OFF)
+set(AMENT_CMAKE_UNINSTALL_TARGET OFF)
 find_package(ament_cmake REQUIRED)
 
 # On CMake >= 3.20, replace ament_cmake_core's pure-script normalize_path()
@@ -62,8 +64,13 @@ if(UNIX AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_rosidl.py")
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/.drdds_ts_impls.txt"
     "c=${_drdds_ts_c_csv}\ncpp=${_drdds_ts_cpp_csv}\n")
   if(_drdds_python)
-    set_property(GLOBAL PROPERTY RULE_LAUNCH_CUSTOM
-      "${_drdds_python} -O ${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_rosidl.py")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/fast_rosidl_launch.sh")
+      set_property(GLOBAL PROPERTY RULE_LAUNCH_CUSTOM
+        "/bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/cmake/fast_rosidl_launch.sh ${_drdds_python}")
+    else()
+      set_property(GLOBAL PROPERTY RULE_LAUNCH_CUSTOM
+        "${_drdds_python} -O ${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_rosidl.py")
+    endif()
   endif()
 endif()
 

@@ -31,6 +31,8 @@ if(BUILD_PLATFORM STREQUAL "arm")
 endif()
 
 # 查找依赖包
+set(BUILD_TESTING OFF)
+set(AMENT_CMAKE_UNINSTALL_TARGET OFF)
 find_package(ament_cmake REQUIRED)
 
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.20")
@@ -88,6 +90,7 @@ set_target_properties(onnxruntime PROPERTIES
 add_library(s10_policy_params SHARED
   run_policy/s10_policy_params.cpp
 )
+target_compile_options(s10_policy_params PRIVATE -g0)
 
 # 2. SDK 核心正交 OBJECT 库（4 核/8 核从 t=0 同时满载并行编译，彻底消除头文件交叉污染）
 #    - s10_ros2_transport_obj: 唯一引入 rclcpp / drdds 的传输层（零 Eigen 依赖，跳过 node_impl 与 __traits）
@@ -100,13 +103,13 @@ add_library(s10_ros2_transport_obj OBJECT
   interface/user_command/dds_command_interface.cpp
 )
 set_target_properties(s10_ros2_transport_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_ros2_transport_obj PRIVATE -O0)
+target_compile_options(s10_ros2_transport_obj PRIVATE -O0 -g0)
 ament_target_dependencies(s10_ros2_transport_obj rcl std_msgs drdds)
 
 add_library(s10_gamepad_json_obj OBJECT
   interface/user_command/gamepad_interface.cpp
 )
-target_compile_options(s10_gamepad_json_obj PRIVATE -O0)
+target_compile_options(s10_gamepad_json_obj PRIVATE -O0 -g0)
 
 add_library(s10_eigen_core_obj OBJECT
   run_policy/s10_policy_runner.cpp
@@ -125,7 +128,7 @@ add_library(s10_eigen_core_obj OBJECT
   state_machine/quadruped_wheel/joint_damping_state.cpp
 )
 set_target_properties(s10_eigen_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_eigen_core_obj PRIVATE -O1)
+target_compile_options(s10_eigen_core_obj PRIVATE -O1 -g0 -DEIGEN_NO_DEBUG -DEIGEN_MPL2_ONLY)
 
 add_library(s10_cli_io_obj OBJECT
   main.cpp
@@ -133,7 +136,7 @@ add_library(s10_cli_io_obj OBJECT
   interface/network/udp_server.cpp
 )
 set_target_properties(s10_cli_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_cli_io_obj PRIVATE -O0)
+target_compile_options(s10_cli_io_obj PRIVATE -O0 -g0)
 
 # 3. 直接链接各 OBJECT 库生成 rl_deploy，免去中间 .so 链接开销；
 #    kp/kd 仍隔离在独立共享库 libs10_policy_params.so 中，配合 CMAKE_LINK_DEPENDS_NO_SHARED
