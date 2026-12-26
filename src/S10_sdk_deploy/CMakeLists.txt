@@ -43,7 +43,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.20")
   endmacro()
 endif()
 
-find_package(rclcpp REQUIRED)
+find_package(rcl REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(drdds REQUIRED)
 
@@ -101,7 +101,7 @@ add_library(s10_ros2_transport_obj OBJECT
 )
 set_target_properties(s10_ros2_transport_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
 target_compile_options(s10_ros2_transport_obj PRIVATE -O0)
-ament_target_dependencies(s10_ros2_transport_obj rclcpp std_msgs drdds)
+ament_target_dependencies(s10_ros2_transport_obj rcl std_msgs drdds)
 
 add_library(s10_gamepad_json_obj OBJECT
   interface/user_command/gamepad_interface.cpp
@@ -145,7 +145,7 @@ add_executable(rl_deploy
   $<TARGET_OBJECTS:s10_cli_io_obj>
 )
 ament_target_dependencies(rl_deploy
-  rclcpp
+  rcl
   std_msgs
   drdds
 )

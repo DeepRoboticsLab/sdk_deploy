@@ -3,8 +3,8 @@
 #include "user_command_interface.h"
 #include <memory>
 
-namespace rclcpp {
-class Node;
+namespace s10_ros2 {
+class HardwareTransport;
 }
 
 using namespace interface;
@@ -19,7 +19,7 @@ public:
     explicit DdsCommandInterface(RobotName robot_name);
     ~DdsCommandInterface() override;
 
-    void SetNode(std::shared_ptr<rclcpp::Node> node);
+    void SetTransport(s10_ros2::HardwareTransport* transport);
     void Start() override;
     void Stop() override;
     UserCommand* GetUserCommand() override;

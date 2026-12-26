@@ -1,30 +1,5 @@
 #include "dds_command_interface.hpp"
-
-#if __has_include("rclcpp/generic_subscription.hpp")
-#define S10_CMD_USE_RCLCPP_GENERIC_SUB 1
-#ifndef RCLCPP__NODE_IMPL_HPP_
-#define RCLCPP__NODE_IMPL_HPP_
-#endif
-#else
-#define S10_CMD_USE_RCLCPP_GENERIC_SUB 0
-#endif
-
-#include "rclcpp/node.hpp"
-#include "rclcpp/qos.hpp"
-
-#if S10_CMD_USE_RCLCPP_GENERIC_SUB
-#include "rclcpp/create_generic_subscription.hpp"
-#include "rclcpp/generic_subscription.hpp"
-#include "rclcpp/serialization.hpp"
-#include "rclcpp/serialized_message.hpp"
-#include "drdds/msg/detail/steer__struct.hpp"
-#include "drdds/msg/detail/steer__type_support.hpp"
-#include "std_msgs/msg/detail/string__struct.hpp"
-#include "std_msgs/msg/detail/string__type_support.hpp"
-#else
-#include "drdds/msg/steer.hpp"
-#include "std_msgs/msg/string.hpp"
-#endif
+#include "hardware/ros2_transport.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -33,16 +8,7 @@
 #include <string>
 
 struct DdsCommandInterface::Impl {
-    rclcpp::Node::SharedPtr node;
-#if S10_CMD_USE_RCLCPP_GENERIC_SUB
-    rclcpp::GenericSubscription::SharedPtr steer_sub;
-    rclcpp::GenericSubscription::SharedPtr key_sub;
-    rclcpp::Serialization<drdds::msg::Steer> ser_steer;
-    rclcpp::Serialization<std_msgs::msg::String> ser_key;
-#else
-    rclcpp::Subscription<drdds::msg::Steer>::SharedPtr steer_sub;
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr key_sub;
-#endif
+    s10_ros2::HardwareTransport* transport = nullptr;
     std::mutex cmd_mutex;
 
     static KeyCode LookupKey(const std::string& key) {
@@ -63,21 +29,21 @@ DdsCommandInterface::~DdsCommandInterface() {
     Stop();
 }
 
-void DdsCommandInterface::SetNode(std::shared_ptr<rclcpp::Node> node) {
-    impl_->node = std::move(node);
+void DdsCommandInterface::SetTransport(s10_ros2::HardwareTransport* transport) {
+    impl_->transport = transport;
 }
 
 void DdsCommandInterface::Start() {
-    if (!impl_->node) {
-        std::fprintf(stderr, "[DDS] Error: node not set! Call SetNode() first.\n");
+    if (!impl_->transport) {
+        std::fprintf(stderr, "[DDS] Error: transport not set! Call SetTransport() first.\n");
         return;
     }
 
-    auto handle_steer = [this](const drdds::msg::Steer& msg) {
+    auto handle_steer = [this](float x, float y, float yaw) {
         std::lock_guard<std::mutex> lock(impl_->cmd_mutex);
-        usr_cmd_->forward_vel_scale = msg.data.x;
-        usr_cmd_->side_vel_scale = msg.data.y;
-        usr_cmd_->turnning_vel_scale = msg.data.yaw;
+        usr_cmd_->forward_vel_scale = x;
+        usr_cmd_->side_vel_scale = y;
+        usr_cmd_->turnning_vel_scale = yaw;
 
         static auto last_print = std::chrono::steady_clock::now();
         auto now = std::chrono::steady_clock::now();
@@ -90,9 +56,8 @@ void DdsCommandInterface::Start() {
         }
     };
 
-    auto handle_key = [this](const std_msgs::msg::String& msg) {
+    auto handle_key = [this](const std::string& keyStr) {
         std::lock_guard<std::mutex> lock(impl_->cmd_mutex);
-        const std::string& keyStr = msg.data;
         std::printf("[DDS] Key: %s\n", keyStr.c_str());
 
         switch (Impl::LookupKey(keyStr)) {
@@ -125,30 +90,7 @@ void DdsCommandInterface::Start() {
         }
     };
 
-#if S10_CMD_USE_RCLCPP_GENERIC_SUB
-    auto topics_if = impl_->node->get_node_topics_interface();
-    impl_->steer_sub = rclcpp::create_generic_subscription(
-        topics_if, "/STEER", "drdds/msg/Steer", rclcpp::QoS(10),
-        [this, handle_steer](std::shared_ptr<rclcpp::SerializedMessage> raw) {
-            drdds::msg::Steer msg;
-            impl_->ser_steer.deserialize_message(raw.get(), &msg);
-            handle_steer(msg);
-        });
-    impl_->key_sub = rclcpp::create_generic_subscription(
-        topics_if, "/GAMEPAD_KEY", "std_msgs/msg/String", rclcpp::QoS(10),
-        [this, handle_key](std::shared_ptr<rclcpp::SerializedMessage> raw) {
-            std_msgs::msg::String msg;
-            impl_->ser_key.deserialize_message(raw.get(), &msg);
-            handle_key(msg);
-        });
-#else
-    impl_->steer_sub = impl_->node->create_subscription<drdds::msg::Steer>(
-        "/STEER", 10,
-        [handle_steer](const drdds::msg::Steer::SharedPtr msg) { handle_steer(*msg); });
-    impl_->key_sub = impl_->node->create_subscription<std_msgs::msg::String>(
-        "/GAMEPAD_KEY", 10,
-        [handle_key](const std_msgs::msg::String::SharedPtr msg) { handle_key(*msg); });
-#endif
+    impl_->transport->StartCommandTopics(std::move(handle_steer), std::move(handle_key));
 
     std::puts("\n╔════════════════════════════════════════════════╗\n"
               "║              DDS COMMAND INTERFACE              ║\n"
@@ -160,9 +102,8 @@ void DdsCommandInterface::Start() {
 }
 
 void DdsCommandInterface::Stop() {
-    if (impl_) {
-        if (impl_->steer_sub) impl_->steer_sub.reset();
-        if (impl_->key_sub) impl_->key_sub.reset();
+    if (impl_ && impl_->transport) {
+        impl_->transport->StopCommandTopics();
     }
     usr_cmd_->forward_vel_scale = 0.0f;
     usr_cmd_->side_vel_scale = 0.0f;

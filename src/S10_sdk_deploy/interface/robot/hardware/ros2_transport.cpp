@@ -1,161 +1,369 @@
 #include "hardware/ros2_transport.hpp"
 
-#if __has_include("rclcpp/generic_subscription.hpp") && __has_include("rclcpp/generic_publisher.hpp")
-#define S10_TRANSPORT_GENERIC_PUBSUB 1
-// Generic publisher/subscription are non-template methods compiled in librclcpp.so;
-// skipping node_impl.hpp avoids parsing ~25k lines of unused typed pub/sub/service templates.
-#ifndef RCLCPP__NODE_IMPL_HPP_
-#define RCLCPP__NODE_IMPL_HPP_
-#endif
-#else
-#define S10_TRANSPORT_GENERIC_PUBSUB 0
-#endif
+#include <rcl/error_handling.h>
+#include <rcl/rcl.h>
+#include <rmw/qos_profiles.h>
+#include <rmw/rmw.h>
+#include <rosidl_runtime_c/message_type_support_struct.h>
 
-#include "rclcpp/executors/single_threaded_executor.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp/time.hpp"
-#include "rclcpp/utilities.hpp"
+#include "drdds/msg/battery_data.h"
+#include "drdds/msg/imu_data.h"
+#include "drdds/msg/joints_data.h"
+#include "drdds/msg/joints_data_cmd.h"
+#include "drdds/msg/steer.h"
+#include "std_msgs/msg/string.h"
 
-#if S10_TRANSPORT_GENERIC_PUBSUB
-#include "rclcpp/create_generic_publisher.hpp"
-#include "rclcpp/create_generic_subscription.hpp"
-#include "rclcpp/generic_publisher.hpp"
-#include "rclcpp/generic_subscription.hpp"
-#include "rclcpp/serialization.hpp"
-#include "rclcpp/serialized_message.hpp"
-#include "drdds/msg/detail/battery_data__struct.hpp"
-#include "drdds/msg/detail/battery_data__type_support.hpp"
-#include "drdds/msg/detail/imu_data__struct.hpp"
-#include "drdds/msg/detail/imu_data__type_support.hpp"
-#include "drdds/msg/detail/joints_data__struct.hpp"
-#include "drdds/msg/detail/joints_data__type_support.hpp"
-#include "drdds/msg/detail/joints_data_cmd__struct.hpp"
-#include "drdds/msg/detail/joints_data_cmd__type_support.hpp"
-#else
-#include "drdds/msg/battery_data.hpp"
-#include "drdds/msg/imu_data.hpp"
-#include "drdds/msg/joints_data.hpp"
-#include "drdds/msg/joints_data_cmd.hpp"
-#endif
-
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <mutex>
 #include <vector>
 
 namespace s10_ros2 {
 
+namespace {
+rcl_context_t g_context = rcl_get_zero_initialized_context();
+std::atomic<bool> g_initialized{false};
+std::mutex g_ctx_mutex;
+
+inline double StampToSeconds(const builtin_interfaces__msg__Time& t) {
+    return static_cast<double>(t.sec) + static_cast<double>(t.nanosec) * 1e-9;
+}
+
+inline void EnsureContextInitialized() {
+    if (g_initialized.load(std::memory_order_acquire)) {
+        return;
+    }
+    Init(0, nullptr);
+}
+}  // namespace
+
 void Init(int argc, char** argv) {
-    rclcpp::init(argc, argv);
+    std::lock_guard<std::mutex> lock(g_ctx_mutex);
+    if (g_initialized.load(std::memory_order_relaxed) && rcl_context_is_valid(&g_context)) {
+        return;
+    }
+    g_context = rcl_get_zero_initialized_context();
+    rcl_init_options_t init_opts = rcl_get_zero_initialized_init_options();
+    rcl_allocator_t alloc = rcl_get_default_allocator();
+    if (rcl_init_options_init(&init_opts, alloc) != RCL_RET_OK) {
+        std::fprintf(stderr, "[s10_ros2] rcl_init_options_init failed: %s\n", rcl_get_error_string().str);
+        rcl_reset_error();
+        return;
+    }
+    rcl_ret_t rc = rcl_init(argc, argv, &init_opts, &g_context);
+    (void)rcl_init_options_fini(&init_opts);
+    if (rc != RCL_RET_OK) {
+        std::fprintf(stderr, "[s10_ros2] rcl_init failed: %s\n", rcl_get_error_string().str);
+        rcl_reset_error();
+        return;
+    }
+    g_initialized.store(true, std::memory_order_release);
 }
 
 void Shutdown() {
-    rclcpp::shutdown();
+    std::lock_guard<std::mutex> lock(g_ctx_mutex);
+    if (g_initialized.load(std::memory_order_relaxed)) {
+        if (rcl_context_is_valid(&g_context)) {
+            (void)rcl_shutdown(&g_context);
+        }
+        (void)rcl_context_fini(&g_context);
+        g_initialized.store(false, std::memory_order_release);
+    }
 }
 
 bool Ok() {
-    return rclcpp::ok();
+    return g_initialized.load(std::memory_order_acquire) && rcl_context_is_valid(&g_context);
 }
 
 struct HardwareTransport::Impl {
-    rclcpp::Node::SharedPtr node;
-#if S10_TRANSPORT_GENERIC_PUBSUB
-    rclcpp::GenericPublisher::SharedPtr joint_cmd_pub;
-    rclcpp::GenericSubscription::SharedPtr joint_data_sub;
-    rclcpp::GenericSubscription::SharedPtr imu_data_sub;
-    rclcpp::GenericSubscription::SharedPtr health_data_sub;
-    rclcpp::Serialization<drdds::msg::JointsDataCmd> ser_joint_cmd;
-    rclcpp::Serialization<drdds::msg::JointsData> ser_joint_data;
-    rclcpp::Serialization<drdds::msg::ImuData> ser_imu_data;
-    rclcpp::Serialization<drdds::msg::BatteryData> ser_battery_data;
-#else
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub;
-#endif
+    rcl_node_t node = rcl_get_zero_initialized_node();
+    bool node_valid = false;
+
+    rcl_publisher_t joint_cmd_pub = rcl_get_zero_initialized_publisher();
+    bool pub_valid = false;
+
+    rcl_subscription_t joint_data_sub = rcl_get_zero_initialized_subscription();
+    rcl_subscription_t imu_data_sub = rcl_get_zero_initialized_subscription();
+    rcl_subscription_t health_data_sub = rcl_get_zero_initialized_subscription();
+    bool hw_subs_valid = false;
+
+    rcl_subscription_t steer_sub = rcl_get_zero_initialized_subscription();
+    rcl_subscription_t key_sub = rcl_get_zero_initialized_subscription();
+    bool cmd_subs_valid = false;
+
+    int dof_num = 16;
+    JointsCallback on_joints;
+    ImuCallback on_imu;
+    BatteryCallback on_battery;
+    SteerCallback on_steer;
+    KeyCallback on_key;
+
+    std::mutex sub_mutex;
+    std::mutex pub_mutex;
+    std::atomic<bool> stop_spin{false};
+
+    void DestroyCommandSubsLocked() {
+        if (!cmd_subs_valid) {
+            return;
+        }
+        (void)rcl_subscription_fini(&steer_sub, &node);
+        (void)rcl_subscription_fini(&key_sub, &node);
+        steer_sub = rcl_get_zero_initialized_subscription();
+        key_sub = rcl_get_zero_initialized_subscription();
+        on_steer = nullptr;
+        on_key = nullptr;
+        cmd_subs_valid = false;
+    }
+
+    void SpinOnce(int64_t timeout_ns) {
+        if (!Ok() || !node_valid) {
+            return;
+        }
+        rcl_subscription_t* subs[5];
+        int kinds[5];
+        size_t n_subs = 0;
+        {
+            std::lock_guard<std::mutex> lock(sub_mutex);
+            if (hw_subs_valid) {
+                subs[n_subs] = &joint_data_sub; kinds[n_subs++] = 0;
+                subs[n_subs] = &imu_data_sub;   kinds[n_subs++] = 1;
+                subs[n_subs] = &health_data_sub; kinds[n_subs++] = 2;
+            }
+            if (cmd_subs_valid) {
+                subs[n_subs] = &steer_sub; kinds[n_subs++] = 3;
+                subs[n_subs] = &key_sub;   kinds[n_subs++] = 4;
+            }
+        }
+        if (n_subs == 0) {
+            return;
+        }
+
+        rcl_wait_set_t ws = rcl_get_zero_initialized_wait_set();
+        if (rcl_wait_set_init(&ws, n_subs, 0, 0, 0, 0, 0, &g_context, rcl_get_default_allocator()) != RCL_RET_OK) {
+            rcl_reset_error();
+            return;
+        }
+        for (size_t i = 0; i < n_subs; ++i) {
+            (void)rcl_wait_set_add_subscription(&ws, subs[i], nullptr);
+        }
+        rcl_ret_t wrc = rcl_wait(&ws, timeout_ns);
+        if (wrc != RCL_RET_OK) {
+            if (wrc != RCL_RET_TIMEOUT) {
+                rcl_reset_error();
+            }
+            (void)rcl_wait_set_fini(&ws);
+            return;
+        }
+
+        rmw_message_info_t msg_info = rmw_get_zero_initialized_message_info();
+        for (size_t i = 0; i < n_subs; ++i) {
+            if (ws.subscriptions[i] == nullptr) {
+                continue;
+            }
+            if (kinds[i] == 0) {
+                drdds__msg__JointsData msg;
+                drdds__msg__JointsData__init(&msg);
+                while (rcl_take(&joint_data_sub, &msg, &msg_info, nullptr) == RCL_RET_OK) {
+                    if (on_joints) {
+                        int count = dof_num <= 16 ? dof_num : 16;
+                        RawJointSample samples[16];
+                        for (int k = 0; k < count; ++k) {
+                            const auto& j = msg.data.joints_data[k];
+                            samples[k].position = j.position;
+                            samples[k].velocity = j.velocity;
+                            samples[k].torque = j.torque;
+                            samples[k].motion_temp = static_cast<float>(j.motion_temp);
+                            samples[k].driver_temp = static_cast<float>(j.driver_temp);
+                            samples[k].status_word = j.status_word;
+                        }
+                        on_joints(samples, count, StampToSeconds(msg.header.stamp));
+                    }
+                }
+                drdds__msg__JointsData__fini(&msg);
+            } else if (kinds[i] == 1) {
+                drdds__msg__ImuData msg;
+                drdds__msg__ImuData__init(&msg);
+                while (rcl_take(&imu_data_sub, &msg, &msg_info, nullptr) == RCL_RET_OK) {
+                    if (on_imu) {
+                        on_imu(msg.data.roll, msg.data.pitch, msg.data.yaw,
+                               msg.data.acc_x, msg.data.acc_y, msg.data.acc_z,
+                               msg.data.omega_x, msg.data.omega_y, msg.data.omega_z,
+                               StampToSeconds(msg.header.stamp));
+                    }
+                }
+                drdds__msg__ImuData__fini(&msg);
+            } else if (kinds[i] == 2) {
+                drdds__msg__BatteryData msg;
+                drdds__msg__BatteryData__init(&msg);
+                while (rcl_take(&health_data_sub, &msg, &msg_info, nullptr) == RCL_RET_OK) {
+                    if (on_battery && msg.data.size > 0 && msg.data.data != nullptr) {
+                        on_battery(static_cast<float>(msg.data.data[0].battery_level));
+                    }
+                }
+                drdds__msg__BatteryData__fini(&msg);
+            } else if (kinds[i] == 3) {
+                drdds__msg__Steer msg;
+                drdds__msg__Steer__init(&msg);
+                while (rcl_take(&steer_sub, &msg, &msg_info, nullptr) == RCL_RET_OK) {
+                    if (on_steer) {
+                        on_steer(msg.data.x, msg.data.y, msg.data.yaw);
+                    }
+                }
+                drdds__msg__Steer__fini(&msg);
+            } else if (kinds[i] == 4) {
+                std_msgs__msg__String msg;
+                std_msgs__msg__String__init(&msg);
+                while (rcl_take(&key_sub, &msg, &msg_info, nullptr) == RCL_RET_OK) {
+                    if (on_key && msg.data.data != nullptr) {
+                        on_key(std::string(msg.data.data, msg.data.size));
+                    }
+                }
+                std_msgs__msg__String__fini(&msg);
+            }
+        }
+        (void)rcl_wait_set_fini(&ws);
+    }
 };
 
 HardwareTransport::HardwareTransport(const std::string& node_name)
     : impl_(std::make_unique<Impl>()) {
-    impl_->node = std::make_shared<rclcpp::Node>(node_name);
+    EnsureContextInitialized();
+    rcl_node_options_t node_opts = rcl_node_get_default_options();
+    if (rcl_node_init(&impl_->node, node_name.c_str(), "", &g_context, &node_opts) == RCL_RET_OK) {
+        impl_->node_valid = true;
+    } else {
+        std::fprintf(stderr, "[s10_ros2] rcl_node_init failed: %s\n", rcl_get_error_string().str);
+        rcl_reset_error();
+    }
 }
 
-HardwareTransport::~HardwareTransport() = default;
-
-std::shared_ptr<rclcpp::Node> HardwareTransport::GetNode() const {
-    return impl_->node;
+HardwareTransport::~HardwareTransport() {
+    impl_->stop_spin.store(true, std::memory_order_release);
+    if (!impl_->node_valid) {
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> lock(impl_->sub_mutex);
+        impl_->DestroyCommandSubsLocked();
+        if (impl_->hw_subs_valid) {
+            (void)rcl_subscription_fini(&impl_->joint_data_sub, &impl_->node);
+            (void)rcl_subscription_fini(&impl_->imu_data_sub, &impl_->node);
+            (void)rcl_subscription_fini(&impl_->health_data_sub, &impl_->node);
+            impl_->hw_subs_valid = false;
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lock(impl_->pub_mutex);
+        if (impl_->pub_valid) {
+            (void)rcl_publisher_fini(&impl_->joint_cmd_pub, &impl_->node);
+            impl_->pub_valid = false;
+        }
+    }
+    (void)rcl_node_fini(&impl_->node);
+    impl_->node_valid = false;
 }
 
 void HardwareTransport::StartHardwareTopics(int dof_num,
                                             JointsCallback on_joints,
                                             ImuCallback on_imu,
                                             BatteryCallback on_battery) {
-    auto handle_joints = [dof_num, cb = std::move(on_joints)](const drdds::msg::JointsData& msg) {
-        std::vector<RawJointSample> samples(dof_num);
-        for (int i = 0; i < dof_num; ++i) {
-            const auto& j = msg.data.joints_data[i];
-            samples[i].position = j.position;
-            samples[i].velocity = j.velocity;
-            samples[i].torque = j.torque;
-            samples[i].motion_temp = static_cast<float>(j.motion_temp);
-            samples[i].driver_temp = static_cast<float>(j.driver_temp);
-            samples[i].status_word = j.status_word;
+    if (!impl_->node_valid) {
+        return;
+    }
+    impl_->dof_num = dof_num;
+    impl_->on_joints = std::move(on_joints);
+    impl_->on_imu = std::move(on_imu);
+    impl_->on_battery = std::move(on_battery);
+
+    {
+        std::lock_guard<std::mutex> lock(impl_->pub_mutex);
+        if (!impl_->pub_valid) {
+            rcl_publisher_options_t pub_opts = rcl_publisher_get_default_options();
+            pub_opts.qos = rmw_qos_profile_default;
+            pub_opts.qos.depth = 10;
+            if (rcl_publisher_init(&impl_->joint_cmd_pub, &impl_->node,
+                                   ROSIDL_GET_MSG_TYPE_SUPPORT(drdds, msg, JointsDataCmd),
+                                   "/JOINTS_CMD", &pub_opts) == RCL_RET_OK) {
+                impl_->pub_valid = true;
+            } else {
+                std::fprintf(stderr, "[s10_ros2] pub /JOINTS_CMD failed: %s\n", rcl_get_error_string().str);
+                rcl_reset_error();
+            }
         }
-        cb(samples.data(), dof_num, rclcpp::Time(msg.header.stamp).seconds());
-    };
+    }
 
-    auto handle_imu = [cb = std::move(on_imu)](const drdds::msg::ImuData& msg) {
-        cb(msg.data.roll, msg.data.pitch, msg.data.yaw,
-           msg.data.acc_x, msg.data.acc_y, msg.data.acc_z,
-           msg.data.omega_x, msg.data.omega_y, msg.data.omega_z,
-           rclcpp::Time(msg.header.stamp).seconds());
-    };
+    std::lock_guard<std::mutex> lock(impl_->sub_mutex);
+    if (!impl_->hw_subs_valid) {
+        rcl_subscription_options_t j_opts = rcl_subscription_get_default_options();
+        j_opts.qos = rmw_qos_profile_default;
+        j_opts.qos.depth = 10;
+        j_opts.qos.reliability = RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT;
 
-    auto handle_battery = [cb = std::move(on_battery)](const drdds::msg::BatteryData& msg) {
-        cb(static_cast<float>(msg.data[0].battery_level));
-    };
+        rcl_subscription_options_t imu_opts = rcl_subscription_get_default_options();
+        imu_opts.qos = rmw_qos_profile_sensor_data;
 
-#if S10_TRANSPORT_GENERIC_PUBSUB
-    auto topics_if = impl_->node->get_node_topics_interface();
-    impl_->joint_cmd_pub = rclcpp::create_generic_publisher(
-        topics_if, "/JOINTS_CMD", "drdds/msg/JointsDataCmd", rclcpp::QoS(10));
-    impl_->joint_data_sub = rclcpp::create_generic_subscription(
-        topics_if, "/JOINTS_DATA", "drdds/msg/JointsData", rclcpp::QoS(10).best_effort(),
-        [this, handle_joints](std::shared_ptr<rclcpp::SerializedMessage> raw) {
-            drdds::msg::JointsData msg;
-            impl_->ser_joint_data.deserialize_message(raw.get(), &msg);
-            handle_joints(msg);
-        });
-    impl_->imu_data_sub = rclcpp::create_generic_subscription(
-        topics_if, "/IMU_DATA", "drdds/msg/ImuData", rclcpp::SensorDataQoS(),
-        [this, handle_imu](std::shared_ptr<rclcpp::SerializedMessage> raw) {
-            drdds::msg::ImuData msg;
-            impl_->ser_imu_data.deserialize_message(raw.get(), &msg);
-            handle_imu(msg);
-        });
-    impl_->health_data_sub = rclcpp::create_generic_subscription(
-        topics_if, "/BATTERY_DATA", "drdds/msg/BatteryData", rclcpp::QoS(10),
-        [this, handle_battery](std::shared_ptr<rclcpp::SerializedMessage> raw) {
-            drdds::msg::BatteryData msg;
-            impl_->ser_battery_data.deserialize_message(raw.get(), &msg);
-            handle_battery(msg);
-        });
-#else
-    impl_->joint_cmd_pub = impl_->node->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-    impl_->joint_data_sub = impl_->node->create_subscription<drdds::msg::JointsData>(
-        "/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
-        [handle_joints](const drdds::msg::JointsData::SharedPtr msg) { handle_joints(*msg); });
-    impl_->imu_data_sub = impl_->node->create_subscription<drdds::msg::ImuData>(
-        "/IMU_DATA", rclcpp::SensorDataQoS(),
-        [handle_imu](const drdds::msg::ImuData::SharedPtr msg) { handle_imu(*msg); });
-    impl_->health_data_sub = impl_->node->create_subscription<drdds::msg::BatteryData>(
-        "/BATTERY_DATA", 10,
-        [handle_battery](const drdds::msg::BatteryData::SharedPtr msg) { handle_battery(*msg); });
-#endif
+        rcl_subscription_options_t bat_opts = rcl_subscription_get_default_options();
+        bat_opts.qos = rmw_qos_profile_default;
+        bat_opts.qos.depth = 10;
+
+        bool ok1 = rcl_subscription_init(&impl_->joint_data_sub, &impl_->node,
+                                         ROSIDL_GET_MSG_TYPE_SUPPORT(drdds, msg, JointsData),
+                                         "/JOINTS_DATA", &j_opts) == RCL_RET_OK;
+        bool ok2 = rcl_subscription_init(&impl_->imu_data_sub, &impl_->node,
+                                         ROSIDL_GET_MSG_TYPE_SUPPORT(drdds, msg, ImuData),
+                                         "/IMU_DATA", &imu_opts) == RCL_RET_OK;
+        bool ok3 = rcl_subscription_init(&impl_->health_data_sub, &impl_->node,
+                                         ROSIDL_GET_MSG_TYPE_SUPPORT(drdds, msg, BatteryData),
+                                         "/BATTERY_DATA", &bat_opts) == RCL_RET_OK;
+        impl_->hw_subs_valid = ok1 && ok2 && ok3;
+        if (!impl_->hw_subs_valid) {
+            std::fprintf(stderr, "[s10_ros2] hardware sub init failed: %s\n", rcl_get_error_string().str);
+            rcl_reset_error();
+        }
+    }
+}
+
+void HardwareTransport::StartCommandTopics(SteerCallback on_steer, KeyCallback on_key) {
+    if (!impl_->node_valid) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(impl_->sub_mutex);
+    impl_->DestroyCommandSubsLocked();
+    impl_->on_steer = std::move(on_steer);
+    impl_->on_key = std::move(on_key);
+
+    rcl_subscription_options_t opts = rcl_subscription_get_default_options();
+    opts.qos = rmw_qos_profile_default;
+    opts.qos.depth = 10;
+
+    bool ok1 = rcl_subscription_init(&impl_->steer_sub, &impl_->node,
+                                     ROSIDL_GET_MSG_TYPE_SUPPORT(drdds, msg, Steer),
+                                     "/STEER", &opts) == RCL_RET_OK;
+    bool ok2 = rcl_subscription_init(&impl_->key_sub, &impl_->node,
+                                     ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, String),
+                                     "/GAMEPAD_KEY", &opts) == RCL_RET_OK;
+    impl_->cmd_subs_valid = ok1 && ok2;
+    if (!impl_->cmd_subs_valid) {
+        std::fprintf(stderr, "[s10_ros2] command sub init failed: %s\n", rcl_get_error_string().str);
+        rcl_reset_error();
+    }
+}
+
+void HardwareTransport::StopCommandTopics() {
+    std::lock_guard<std::mutex> lock(impl_->sub_mutex);
+    impl_->DestroyCommandSubsLocked();
 }
 
 void HardwareTransport::PublishJointsCmd(const RawJointCmd* cmds, int dof_num) {
-    drdds::msg::JointsDataCmd msg;
-    for (int i = 0; i < dof_num; ++i) {
+    std::lock_guard<std::mutex> lock(impl_->pub_mutex);
+    if (!impl_->pub_valid || cmds == nullptr) {
+        return;
+    }
+    drdds__msg__JointsDataCmd msg;
+    drdds__msg__JointsDataCmd__init(&msg);
+    int count = dof_num <= 16 ? dof_num : 16;
+    for (int i = 0; i < count; ++i) {
         auto& dst = msg.data.joints_data[i];
         dst.position = cmds[i].position;
         dst.velocity = cmds[i].velocity;
@@ -164,25 +372,19 @@ void HardwareTransport::PublishJointsCmd(const RawJointCmd* cmds, int dof_num) {
         dst.kd = cmds[i].kd;
         dst.control_word = cmds[i].control_word;
     }
-#if S10_TRANSPORT_GENERIC_PUBSUB
-    rclcpp::SerializedMessage serialized;
-    impl_->ser_joint_cmd.serialize_message(&msg, &serialized);
-    impl_->joint_cmd_pub->publish(serialized);
-#else
-    impl_->joint_cmd_pub->publish(msg);
-#endif
+    (void)rcl_publish(&impl_->joint_cmd_pub, &msg, nullptr);
+    drdds__msg__JointsDataCmd__fini(&msg);
 }
 
 void HardwareTransport::SpinSome() {
-    rclcpp::executors::SingleThreadedExecutor exec;
-    exec.add_node(impl_->node);
-    exec.spin_some();
+    impl_->SpinOnce(0);
 }
 
 void HardwareTransport::Spin() {
-    rclcpp::executors::SingleThreadedExecutor exec;
-    exec.add_node(impl_->node);
-    exec.spin();
+    impl_->stop_spin.store(false, std::memory_order_release);
+    while (Ok() && !impl_->stop_spin.load(std::memory_order_acquire)) {
+        impl_->SpinOnce(10000000LL);  // 10 ms wait
+    }
 }
 
 }  // namespace s10_ros2

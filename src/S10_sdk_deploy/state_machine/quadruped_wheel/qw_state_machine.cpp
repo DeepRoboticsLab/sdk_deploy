@@ -46,7 +46,7 @@ void QwStateMachine::Start() {
     if (remote_cmd_type_ == RemoteCommandType::kDDS) {
         auto dds_ptr = std::dynamic_pointer_cast<DdsCommandInterface>(uc_ptr_);
         if (dds_ptr) {
-            dds_ptr->SetNode(ri_ptr_->get_node());
+            dds_ptr->SetTransport(ri_ptr_->get_transport());
         }
     }
 

@@ -3,27 +3,54 @@
 #include <cmath>
 #include <iostream>
 #include <onnxruntime_c_api.h>
-#include <onnxruntime_cxx_api.h>
 #include <stdexcept>
+#include <string>
 #include <unistd.h>
 #include <unordered_map>
 #include <utility>
 
 struct S10PolicyRunner::OrtImpl {
-    Ort::Env env;
-    Ort::SessionOptions session_options;
-    Ort::Session session{nullptr};
-    Ort::MemoryInfo memory_info{nullptr};
+    const OrtApi* api = nullptr;
+    OrtEnv* env = nullptr;
+    OrtSessionOptions* session_options = nullptr;
+    OrtSession* session = nullptr;
+    OrtMemoryInfo* memory_info = nullptr;
     const char* input_names[1] = {"obs"};
     const char* output_names[1] = {"actions"};
     const std::array<int64_t, 2> input_observation_shape;
 
+    void CheckStatus(OrtStatus* status, const char* context) const {
+        if (status != nullptr) {
+            std::string msg = api->GetErrorMessage(status);
+            api->ReleaseStatus(status);
+            throw std::runtime_error(std::string("[ONNXRuntime] ") + context + ": " + msg);
+        }
+    }
+
     explicit OrtImpl(int obs_dim)
-        : env(ORT_LOGGING_LEVEL_WARNING, "S10PolicyRunner"),
-          session_options{},
-          session{nullptr},
-          memory_info(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)),
-          input_observation_shape{1, obs_dim} {}
+        : api(OrtGetApiBase()->GetApi(ORT_API_VERSION)),
+          input_observation_shape{1, obs_dim} {
+        if (api == nullptr) {
+            throw std::runtime_error("Failed to acquire OrtApi");
+        }
+        CheckStatus(api->CreateEnv(ORT_LOGGING_LEVEL_WARNING, "S10PolicyRunner", &env), "CreateEnv");
+        CheckStatus(api->CreateSessionOptions(&session_options), "CreateSessionOptions");
+        CheckStatus(api->SetIntraOpNumThreads(session_options, 4), "SetIntraOpNumThreads");
+        CheckStatus(api->SetSessionGraphOptimizationLevel(
+                        session_options, GraphOptimizationLevel::ORT_ENABLE_EXTENDED),
+                    "SetSessionGraphOptimizationLevel");
+        CheckStatus(api->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &memory_info),
+                    "CreateCpuMemoryInfo");
+    }
+
+    ~OrtImpl() {
+        if (api != nullptr) {
+            if (session != nullptr) api->ReleaseSession(session);
+            if (memory_info != nullptr) api->ReleaseMemoryInfo(memory_info);
+            if (session_options != nullptr) api->ReleaseSessionOptions(session_options);
+            if (env != nullptr) api->ReleaseEnv(env);
+        }
+    }
 };
 
 S10PolicyRunner::S10PolicyRunner(const std::string& policy_name, const std::string& policy_path)
@@ -58,15 +85,15 @@ S10PolicyRunner::S10PolicyRunner(const std::string& policy_name, const std::stri
                                0.05f,  0.35f, -0.65f, 0.0f,
                               -0.05f,  0.35f, -0.65f, 0.0f;
     SetDecimation(4);
-    ort_->session_options.SetIntraOpNumThreads(4);
-    ort_->session_options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
 
     if (access(policy_path_.c_str(), F_OK) != 0) {
         std::cerr << "Model file not found: " << policy_path_ << std::endl;
         throw std::runtime_error("Model file missing");
     }
 
-    ort_->session = Ort::Session(ort_->env, policy_path_.c_str(), ort_->session_options);
+    ort_->CheckStatus(
+        ort_->api->CreateSession(ort_->env, policy_path_.c_str(), ort_->session_options, &ort_->session),
+        "CreateSession");
 
     const auto& gains = s10_policy::GetS10PolicyGainParams();
     kp_ = Vec4f(gains.kp[0], gains.kp[1], gains.kp[2], gains.kp[3]).replicate(4, 1);
@@ -85,8 +112,6 @@ S10PolicyRunner::S10PolicyRunner(const std::string& policy_name, const std::stri
     last_action_eigen.setZero(action_dim);
     tmp_action_eigen.setZero(action_dim);
     current_action_eigen.setZero(action_dim);
-
-    ort_->memory_info = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault);
 }
 
 S10PolicyRunner::~S10PolicyRunner() = default;
@@ -130,29 +155,42 @@ void S10PolicyRunner::OnEnter() {
 }
 
 VecXf S10PolicyRunner::Onnx_infer(VecXf current_observation) {
-    Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
-        ort_->memory_info,
-        current_observation.data(),
-        current_observation.size(),
-        ort_->input_observation_shape.data(),
-        ort_->input_observation_shape.size()
-    );
+    OrtValue* input_tensor = nullptr;
+    ort_->CheckStatus(
+        ort_->api->CreateTensorWithDataAsOrtValue(
+            ort_->memory_info,
+            current_observation.data(),
+            static_cast<size_t>(current_observation.size()) * sizeof(float),
+            ort_->input_observation_shape.data(),
+            ort_->input_observation_shape.size(),
+            ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+            &input_tensor),
+        "CreateTensorWithDataAsOrtValue");
 
-    std::vector<Ort::Value> inputs;
-    inputs.emplace_back(std::move(input_tensor));
-
-    auto outputs = ort_->session.Run(
-        Ort::RunOptions{nullptr},
+    const OrtValue* inputs[1] = {input_tensor};
+    OrtValue* outputs[1] = {nullptr};
+    OrtStatus* run_status = ort_->api->Run(
+        ort_->session,
+        nullptr,
         ort_->input_names,
-        inputs.data(),
+        inputs,
         1,
         ort_->output_names,
-        1
-    );
+        1,
+        outputs);
+    ort_->api->ReleaseValue(input_tensor);
+    ort_->CheckStatus(run_status, "Run");
 
-    float* action_data = outputs[0].GetTensorMutableData<float>();
+    float* action_data = nullptr;
+    OrtStatus* data_status = ort_->api->GetTensorMutableData(outputs[0], reinterpret_cast<void**>(&action_data));
+    if (data_status != nullptr) {
+        ort_->api->ReleaseValue(outputs[0]);
+        ort_->CheckStatus(data_status, "GetTensorMutableData");
+    }
     Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
-    return VecXf(action_map);
+    VecXf result(action_map);
+    ort_->api->ReleaseValue(outputs[0]);
+    return result;
 }
 
 RobotAction S10PolicyRunner::getRobotAction(const RobotBasicState& ro, const UserCommand& uc) {

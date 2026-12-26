@@ -6,9 +6,6 @@
 #include <string>
 #include <vector>
 
-namespace rclcpp {
-class Node;
-}
 namespace s10_ros2 {
 class HardwareTransport;
 }
@@ -28,11 +25,6 @@ public:
     Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
     std::atomic<bool> start_flag_;
     std::shared_ptr<s10_ros2::HardwareTransport> transport_;
-    std::shared_ptr<rclcpp::Node> node_;
-
-    std::shared_ptr<rclcpp::Node> get_node() {
-        return node_;
-    }
 
     s10_ros2::HardwareTransport* get_transport() {
         return transport_.get();

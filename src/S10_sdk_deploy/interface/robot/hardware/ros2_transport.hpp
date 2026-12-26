@@ -5,10 +5,6 @@
 #include <memory>
 #include <string>
 
-namespace rclcpp {
-class Node;
-}
-
 namespace s10_ros2 {
 
 void Init(int argc, char** argv);
@@ -36,17 +32,20 @@ struct RawJointCmd {
 using JointsCallback = std::function<void(const RawJointSample*, int, double)>;
 using ImuCallback = std::function<void(float, float, float, float, float, float, float, float, float, double)>;
 using BatteryCallback = std::function<void(float)>;
+using SteerCallback = std::function<void(float, float, float)>;
+using KeyCallback = std::function<void(const std::string&)>;
 
 class HardwareTransport {
 public:
     explicit HardwareTransport(const std::string& node_name);
     ~HardwareTransport();
 
-    std::shared_ptr<rclcpp::Node> GetNode() const;
     void StartHardwareTopics(int dof_num,
                              JointsCallback on_joints,
                              ImuCallback on_imu,
                              BatteryCallback on_battery);
+    void StartCommandTopics(SteerCallback on_steer, KeyCallback on_key);
+    void StopCommandTopics();
     void PublishJointsCmd(const RawJointCmd* cmds, int dof_num);
     void SpinSome();
     void Spin();
