@@ -61,6 +61,11 @@ file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
 
 add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
 
+option(S10_LOW_SPEED_ASSIST "Enable experimental low-speed gait assistance" OFF)
+if(S10_LOW_SPEED_ASSIST)
+  target_compile_definitions(rl_deploy PRIVATE S10_LOW_SPEED_ASSIST)
+endif()
+
 add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")
 
