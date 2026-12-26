@@ -108,16 +108,11 @@ add_library(s10_gamepad_json_obj OBJECT
 )
 target_compile_options(s10_gamepad_json_obj PRIVATE -O0)
 
-add_library(s10_policy_hot_obj OBJECT
+add_library(s10_eigen_core_obj OBJECT
   run_policy/s10_policy_runner.cpp
   include/utils/basic_function.cpp
   include/utils/safe_controller.cpp
   state_machine/quadruped_wheel/rl_control_state.cpp
-)
-set_target_properties(s10_policy_hot_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_policy_hot_obj PRIVATE -O1)
-
-add_library(s10_states_eigen_obj OBJECT
   interface/robot/robot_interface.cpp
   interface/robot/hardware/dds_interface.cpp
   interface/robot/hardware/s10_interface.cpp
@@ -129,8 +124,8 @@ add_library(s10_states_eigen_obj OBJECT
   state_machine/quadruped_wheel/liedown_state.cpp
   state_machine/quadruped_wheel/joint_damping_state.cpp
 )
-set_target_properties(s10_states_eigen_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_states_eigen_obj PRIVATE -O0)
+set_target_properties(s10_eigen_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
+target_compile_options(s10_eigen_core_obj PRIVATE -O1)
 
 add_library(s10_cli_io_obj OBJECT
   main.cpp
@@ -146,8 +141,7 @@ target_compile_options(s10_cli_io_obj PRIVATE -O0)
 add_executable(rl_deploy
   $<TARGET_OBJECTS:s10_ros2_transport_obj>
   $<TARGET_OBJECTS:s10_gamepad_json_obj>
-  $<TARGET_OBJECTS:s10_policy_hot_obj>
-  $<TARGET_OBJECTS:s10_states_eigen_obj>
+  $<TARGET_OBJECTS:s10_eigen_core_obj>
   $<TARGET_OBJECTS:s10_cli_io_obj>
 )
 ament_target_dependencies(rl_deploy

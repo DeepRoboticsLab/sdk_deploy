@@ -23,7 +23,7 @@ endif()
 # redundant parsing of ROS 2 / FastCDR / Python headers across all 21 interfaces
 # while preserving every C, C++, Python, FastRTPS, and introspection target.
 set(CMAKE_UNITY_BUILD ON)
-set(CMAKE_UNITY_BUILD_BATCH_SIZE 0)
+set(CMAKE_UNITY_BUILD_BATCH_SIZE 8)
 
 find_package(ament_cmake REQUIRED)
 
