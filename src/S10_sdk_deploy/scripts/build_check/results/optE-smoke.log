@@ -1,0 +1,25 @@
+State Machine Start Running
+[KeyboardInterface] Initialized with multi-key support
+S10 is using Ecan Hardware Interface
+ResetJointError publish!!
+ResetJointError publish!!
+ResetJointError publish!!
+ResetJointError publish!!
+joint 0 data updated at 1 cnt!
+joint 1 data updated at 1 cnt!
+joint 2 data updated at 1 cnt!
+joint 3 data updated at 1 cnt!
+joint 4 data updated at 1 cnt!
+joint 5 data updated at 1 cnt!
+joint 6 data updated at 1 cnt!
+joint 7 data updated at 1 cnt!
+joint 8 data updated at 1 cnt!
+joint 9 data updated at 1 cnt!
+joint 10 data updated at 1 cnt!
+joint 11 data updated at 1 cnt!
+joint 12 data updated at 1 cnt!
+joint 13 data updated at 1 cnt!
+joint 14 data updated at 1 cnt!
+joint 15 data updated at 1 cnt!
+[KEYBOARD] Stopped.
+exit 0 ticks 703 outputs 272 words [1, 2, 4, 17, 23]

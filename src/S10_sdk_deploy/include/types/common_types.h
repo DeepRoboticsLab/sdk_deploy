@@ -1,7 +1,12 @@
 
 #pragma once
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
+#include <Eigen/Geometry>
+#include <Eigen/LU>
+#include <functional>
+#include <unordered_map>
+#include <cstring>
 #include <iostream>
 #include <iomanip>
 #include <vector>

@@ -25,8 +25,16 @@ Use Ubuntu 22.04 with ROS 2 Humble.
 ### 2.2. Clone the Repository and Install Dependencies
 
 ```bash
+sudo apt-get install libjsoncpp-dev
 pip install "numpy < 2.0" mujoco scipy
 ```
+
+Colcon discovers two packages in this directory. The `core` package
+(`s10_control`) can compile alongside `drdds`. The `deploy` package
+(`s10_sdk_deploy`) builds the final executable. If migrating an old
+workspace, start with a fresh build and install directory. Edit only
+[`s10_gains.cpp`](run_policy/s10_gains.cpp) for policy gains. See
+[build checks](scripts/build_check/README.md) for timing and verification.
 
 ### 2.3. Build for Sim-to-Sim
 
@@ -116,7 +124,7 @@ ros2 run s10_sdk_deploy rl_deploy
 
 ### 4.4. Real-Robot Gamepad Controls
 
-The real-robot deployment supports gamepad control. The gamepad is currently selected in [`main.cpp`](main.cpp) by constructing the state machine with `RemoteCommandType::kGamepad`. To switch the input method, edit the gamepad and keyboard state-machine construction lines in that file, then rebuild the workspace.
+The real-robot deployment supports gamepad control. The default in [`main.cpp`](main.cpp) is `RemoteCommandType::kKeyBoard`. To switch the input method, edit the gamepad and keyboard state-machine construction lines in that file, then rebuild the workspace.
 
 | Input | Action |
 | --- | --- |

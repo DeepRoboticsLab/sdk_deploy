@@ -1,0 +1,8 @@
+[ 16%] Building CXX object interface/CMakeFiles/interface.dir/Unity/unity_0_cxx.cxx.o
+[ 33%] Building CXX object CMakeFiles/s10_control.dir/Unity/unity_hardware_cxx.cxx.o
+[ 50%] Linking CXX static library libinterface.a
+[ 50%] Built target interface
+[ 66%] Building CXX object CMakeFiles/s10_control.dir/home/tester/optC/src/S10_sdk_deploy/main.cpp.o
+[ 83%] Building CXX object CMakeFiles/s10_control.dir/policy.cpp.o
+[100%] Linking CXX static library libs10_control.a
+[100%] Built target s10_control

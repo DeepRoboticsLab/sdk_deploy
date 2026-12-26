@@ -12,10 +12,7 @@
 #pragma once
 
 #include "user_command_interface.h"
-#include "drdds/msg/steer.hpp"
-#include "std_msgs/msg/string.hpp"
-#include "rclcpp/rclcpp.hpp"
-
+#include "transport.hpp"
 #include <chrono>
 #include <cstring>
 #include <iostream>
@@ -26,24 +23,21 @@
 using namespace interface;
 using namespace types;
 
-class DdsCommandInterface : public UserCommandInterface {
+class DdsCommandInterface : public UserCommandInterface, public s10::Remote {
 private:
-    rclcpp::Node::SharedPtr node_;
-    rclcpp::Subscription<drdds::msg::Steer>::SharedPtr steer_sub_;
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr key_sub_;
-
+    std::shared_ptr<s10::Transport> node_;
     std::mutex cmd_mutex_;
 
     // 按键名 → KeyCode 映射（与 gamepad_interface.hpp 保持一致，兼容 G20/G12）
     static std::unordered_map<std::string, KeyCode> keyMap;
 
-    void SteerCallback(const drdds::msg::Steer::SharedPtr msg) {
+    void steer(float x, float y, float yaw) override {
         std::lock_guard<std::mutex> lock(cmd_mutex_);
         // 轴指令映射：参考 basic_server cmdHandle_Steer
         //   x → 前后(forward), y → 左右(side), yaw → 偏航(turnning)
-        usr_cmd_->forward_vel_scale = msg->data.x;
-        usr_cmd_->side_vel_scale = msg->data.y;
-        usr_cmd_->turnning_vel_scale = msg->data.yaw;
+        usr_cmd_->forward_vel_scale = x;
+        usr_cmd_->side_vel_scale = y;
+        usr_cmd_->turnning_vel_scale = yaw;
 
         // 周期性打印轴指令（降频）
         static auto last_print = std::chrono::steady_clock::now();
@@ -56,9 +50,8 @@ private:
         }
     }
 
-    void KeyCallback(const std_msgs::msg::String::SharedPtr msg) {
+    void key(const std::string& keyStr) override {
         std::lock_guard<std::mutex> lock(cmd_mutex_);
-        const std::string& keyStr = msg->data;
         std::cout << "[DDS] Key: " << keyStr << std::endl;
 
         if (keyMap.count(keyStr)) {
@@ -107,7 +100,7 @@ public:
      * @brief 设置 ROS 2 节点（需在 Start 前调用）
      * @param node  共享的 rclcpp 节点指针
      */
-    void SetNode(rclcpp::Node::SharedPtr node) {
+    void SetNode(std::shared_ptr<s10::Transport> node) {
         node_ = node;
     }
 
@@ -117,16 +110,7 @@ public:
             return;
         }
 
-        // 订阅 /STEER 话题（轴指令），参考 basic_server 发出端
-        steer_sub_ = node_->create_subscription<drdds::msg::Steer>(
-            "/STEER", 10,
-            std::bind(&DdsCommandInterface::SteerCallback, this, std::placeholders::_1));
-
-        // 订阅 /GAMEPAD_KEY 话题（按键），参考 basic_server 发出端
-        key_sub_ = node_->create_subscription<std_msgs::msg::String>(
-            "/GAMEPAD_KEY", 10,
-            std::bind(&DdsCommandInterface::KeyCallback, this, std::placeholders::_1));
-
+        node_->setRemote(this);
         std::cout << "\n╔════════════════════════════════════════════════╗\n"
                   << "║              DDS COMMAND INTERFACE              ║\n"
                   << "╚════════════════════════════════════════════════╝\n"
@@ -138,8 +122,7 @@ public:
     }
 
     void Stop() override {
-        if (steer_sub_) steer_sub_.reset();
-        if (key_sub_) key_sub_.reset();
+        if (node_) node_->setRemote(nullptr);
         usr_cmd_->forward_vel_scale = 0.0f;
         usr_cmd_->side_vel_scale = 0.0f;
         usr_cmd_->turnning_vel_scale = 0.0f;
