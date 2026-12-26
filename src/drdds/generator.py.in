@@ -1,0 +1,54 @@
+"""Run one installed Humble generator, reusing parsed EmPy templates in memory."""
+import runpy
+import em
+import rosidl_parser.parser as idl
+
+# Humble constructs an Earley parser for every generator. The subset of IDL
+# produced by rosidl_adapter for these messages is LALR-compatible. Retain
+# the default parser for input that requires the full grammar.
+def use_lalr():
+    from lark import Lark
+    from lark.exceptions import LarkError
+    try:
+        parser = Lark(idl.grammar, start='specification', maybe_placeholders=False,
+                      parser='lalr')
+    except LarkError:
+        return
+    original = idl.get_ast_from_idl_string
+
+    def parse(text):
+        try:
+            return parser.parse(text)
+        except LarkError:
+            return original(text)
+    idl.get_ast_from_idl_string = parse
+
+
+def reuse_templates():
+    # Cache token lists, never evaluations, locals or generated messages.
+    # Keep the standard interpreter for partial streams and new templates.
+    original = em.Interpreter.parse
+    templates = {}
+
+    def parse(interpreter, scanner, locals=None):
+        if scanner.pointer or scanner.lock or not scanner.buffer:
+            return original(interpreter, scanner, locals)
+        key = (scanner.prefix, scanner.buffer)
+        if key not in templates:
+            probe = em.Scanner(*key)
+            try:
+                templates[key] = tuple(iter(probe.one, None))
+            except em.TransientParseError:
+                return original(interpreter, scanner, locals)
+        interpreter.invoke('atParse', scanner=scanner, locals=locals)
+        scanner.chop(len(scanner))
+        for token in templates[key]:
+            interpreter.invoke('atToken', token=token)
+            token.run(interpreter, locals)
+    em.Interpreter.parse = parse
+
+
+if getattr(em, '__version__', None) == '3.3.4':
+    use_lalr()
+    reuse_templates()
+runpy.run_path(r"""@installed_generator@""", run_name='__main__')

@@ -16,11 +16,6 @@
 #include "robot_interface.h"
 #include "dds_types.h"
 
-#include "drdds/msg/joints_data.hpp"
-#include "drdds/msg/joints_data_cmd.hpp"
-#include "drdds/msg/imu_data.hpp"
-#include "drdds/msg/battery_data.hpp"
-
 using namespace dds;
 
 struct JointConfig {
@@ -29,7 +24,7 @@ struct JointConfig {
 };
 
 
-class DdsInterface : public RobotInterface{
+class DdsInterface : public RobotInterface, public s10::Feedback {
 protected:
     double ri_ts_, imu_ts_;
     Vec3f omega_body_, rpy_, acc_;
@@ -49,12 +44,6 @@ protected:
     double time_stamp_;
     float remain_bat;
 
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub_;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub_;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub_;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub_;
-
-
     bool IsDataUpdatedFinished() {
         bool res = data_updated_[0];
         for (int i = 0; i < dof_num_; ++i) {
@@ -71,9 +60,10 @@ protected:
         VecXf current_joint_pos = this->GetJointPosition();
         int cnt = 0;
         while (!IsDataUpdatedFinished()) {
+            if (!s10::running()) throw std::runtime_error("Stopped during joint initialization");
             ++cnt;
             this->RefreshRobotData();
-            rclcpp::spin_some(this->get_node());
+            node_->poll(false);
             current_joint_pos = this->GetJointPosition();
 
             for (int i = 0; i < dof_num_; ++i) {
@@ -124,14 +114,7 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
-                                    std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
-        imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", rclcpp::SensorDataQoS(),
-                                    std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
-        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
-                                    std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
-        
+        node_ = s10::connect(*this);
         sleep(1);
 
         control_word[0] = kIndexDisable;
@@ -146,6 +129,7 @@ public:
         delete[] joint_dir_;
         delete[] data_updated_;
         delete[] joint_config_;
+        delete[] control_word;
     }
 
     virtual void Start() {
@@ -187,38 +171,38 @@ public:
     }
 
     virtual void ResetJointError() {
-        auto msg = drdds::msg::JointsDataCmd();
+        s10::Command msg[16]{};
 
         for (int j = 0; j < 4; ++j) {
             for (int i = 0; i < dof_num_; ++i) {
-                msg.data.joints_data[i].position = 0;
-                msg.data.joints_data[i].velocity = 0;
-                msg.data.joints_data[i].torque = 0;
-                msg.data.joints_data[i].kp = 0;
-                msg.data.joints_data[i].kd = 0;
-                msg.data.joints_data[i].control_word = control_word[j];
+                msg[i].position = 0;
+                msg[i].velocity = 0;
+                msg[i].torque = 0;
+                msg[i].kp = 0;
+                msg[i].kd = 0;
+                msg[i].control_word = control_word[j];
             }
             std::cout << "ResetJointError publish!! \n" << std::endl;
-            joint_cmd_pub_->publish(msg);
+            node_->publish(msg);
             usleep(10 * 1000);
         }
     }
 
     virtual void SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) {
         joint_cmd_ = input;
-        auto msg = drdds::msg::JointsDataCmd();
+        s10::Command msg[16]{};
 
         for (int i = 0; i < dof_num_; ++i) {
-            msg.data.joints_data[i].position =
+            msg[i].position =
                     (input(i, 1) - joint_config_[i].offset) * joint_config_[i].dir;
-            msg.data.joints_data[i].velocity = input(i, 3) * joint_dir_[i];
-            msg.data.joints_data[i].torque = input(i, 4) * joint_dir_[i];
-            msg.data.joints_data[i].kp = input(i, 0);
-            msg.data.joints_data[i].kd = input(i, 2);
-            msg.data.joints_data[i].control_word = kIndexMotorControl;
+            msg[i].velocity = input(i, 3) * joint_dir_[i];
+            msg[i].torque = input(i, 4) * joint_dir_[i];
+            msg[i].kp = input(i, 0);
+            msg[i].kd = input(i, 2);
+            msg[i].control_word = kIndexMotorControl;
         }
         std::cout << "SetJointCommand publish!! \n" << std::endl;
-        joint_cmd_pub_->publish(msg);
+        node_->publish(msg);
     }
 
     virtual VecXf GetMotorTemperture() {
@@ -248,30 +232,30 @@ public:
     virtual void RefreshRobotData() {
     }
 
-    virtual void Handler(const drdds::msg::JointsData::SharedPtr msg) {
+    void joints(const s10::Joint (&data)[16], double stamp) override {
         ++run_cnt_;
         for (int i = 0; i < dof_num_; ++i) {
-            joint_pos_(i) = msg->data.joints_data[i].position * joint_dir_[i] + pos_offset_[i] / 180. * M_PI;
-            joint_vel_(i) = msg->data.joints_data[i].velocity * joint_dir_[i];
-            joint_tau_(i) = msg->data.joints_data[i].torque * joint_dir_[i];
-            motor_temperture_(i) = float(msg->data.joints_data[i].motion_temp);
-            driver_temperture_(i) = float(msg->data.joints_data[i].driver_temp);
-            driver_status_[i] = msg->data.joints_data[i].status_word;
+            joint_pos_(i) = data[i].position * joint_dir_[i] + pos_offset_[i] / 180. * M_PI;
+            joint_vel_(i) = data[i].velocity * joint_dir_[i];
+            joint_tau_(i) = data[i].torque * joint_dir_[i];
+            motor_temperture_(i) = float(data[i].motion_temp);
+            driver_temperture_(i) = float(data[i].driver_temp);
+            driver_status_[i] = data[i].status_word;
             joint_data_id_[i] = uint16_t(run_cnt_);
         }
-        ri_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+        ri_ts_ = stamp;
     }
 
-    void HandlerIMU(const drdds::msg::ImuData::SharedPtr msg) {
-        rpy_ << msg->data.roll, msg->data.pitch, msg->data.yaw;
-        acc_ << msg->data.acc_x, msg->data.acc_y, msg->data.acc_z;
-        omega_body_ << msg->data.omega_x, msg->data.omega_y, msg->data.omega_z;
-        imu_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+    void imu(const s10::Imu& data, double stamp) override {
+        rpy_ << data.roll, data.pitch, data.yaw;
+        acc_ << data.acc_x, data.acc_y, data.acc_z;
+        omega_body_ << data.omega_x, data.omega_y, data.omega_z;
+        imu_ts_ = stamp;
     }
 
-    void HandlerHealth(const drdds::msg::BatteryData::SharedPtr msg) {
-        battery_data_[0] = uint8_t(msg->data[0].battery_level);
+    void battery(uint8_t level) override {
+        battery_data_[0] = uint8_t(level);
         remain_bat = battery_data_[0] / 100;
-        battery_info_[0].battery_level = msg->data[0].battery_level;
+        battery_info_[0].battery_level = level;
     }
 };
