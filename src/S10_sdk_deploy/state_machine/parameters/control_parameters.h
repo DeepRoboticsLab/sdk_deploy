@@ -12,6 +12,8 @@
 
 #include "common_types.h"
 #include "custom_types.h"
+#include <cstdlib>
+#include <iostream>
 
 using namespace types;
 

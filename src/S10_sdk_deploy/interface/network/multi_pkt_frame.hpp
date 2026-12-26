@@ -11,6 +11,8 @@
 #pragma once
 
 #include <chrono>
+#include <cstring>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -18,7 +20,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "common_types.h"
+#include "protocol_types.h"
 
 class MultiPktFrame {
 public:

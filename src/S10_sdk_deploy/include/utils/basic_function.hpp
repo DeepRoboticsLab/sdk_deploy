@@ -1,98 +1,51 @@
-/**
- * @file basic_function.hpp
- * @brief basic function
- * @author DeepRobotics
- * @version 1.0
- * @date 2025-11-07
- * 
- * @copyright Copyright (c) 2025  DeepRobotics
- * 
- */
 #pragma once
+
 #include "common_types.h"
 #include "custom_types.h"
+#include <cmath>
+#include <ctime>
 
 using namespace types;
 
-inline float Deg2Rad(float deg){
-    return deg /180.f * M_PI;
+inline float Deg2Rad(float deg) {
+    return deg / 180.f * static_cast<float>(M_PI);
 }
 
-inline float Rad2Deg(float rad){
-    return rad / M_PI * 180.;
+inline float Rad2Deg(float rad) {
+    return rad / static_cast<float>(M_PI) * 180.f;
 }
 
-inline float LimitNumber(float data, float limit){
-    limit = fabs(limit);
-    if(data > limit) data = limit;
-    else if(data < -limit) data = -limit;
+inline float LimitNumber(float data, float limit) {
+    limit = std::fabs(limit);
+    if (data > limit) data = limit;
+    else if (data < -limit) data = -limit;
     return data;
 }
 
-inline float LimitNumber(float data, float low, float high){
-    if(low > high){
-        std::cerr << "error limit range" << std::endl;
-        return data;
-    }
-    if(data > high) return high;
-    if(data < low) return low;
-    return data;
-}
-
-inline Mat3f RpyToRm(const Vec3f &rpy){
-    Eigen::AngleAxisf yawAngle(rpy(2), Vec3f::UnitZ());
-    Eigen::AngleAxisf pitchAngle(rpy(1), Vec3f::UnitY());
-    Eigen::AngleAxisf rollAngle(rpy(0), Vec3f::UnitX());
-    Eigen::Quaternion<float> q = yawAngle*pitchAngle*rollAngle;
-    return q.matrix();
-}
+float LimitNumber(float data, float low, float high);
+Mat3f RpyToRm(const Vec3f& rpy);
 
 inline float NormalizeAngle(float angle) {
-    float result = std::fmod(angle, 2 * M_PI);
+    float result = std::fmod(angle, static_cast<float>(2 * M_PI));
     if (result < 0) {
-        result += 2 * M_PI;
+        result += static_cast<float>(2 * M_PI);
     }
-    if (result > M_PI) {
-        result -= 2 * M_PI;
+    if (result > static_cast<float>(M_PI)) {
+        result -= static_cast<float>(2 * M_PI);
     }
     return result;
 }
 
-inline float Sign(const float &i){
+inline float Sign(const float& i) {
     if (i > 0) {
-        return 1.;
+        return 1.f;
     } else if (i == 0) {
-        return 0.;
+        return 0.f;
     } else {
-        return -1.;
+        return -1.f;
     }
 }
 
-inline  double GetTimestampMs(){
-    static timespec startup_timestamp;
-    timespec now_timestamp;
-    if (startup_timestamp.tv_sec + startup_timestamp.tv_nsec == 0) {
-        clock_gettime(CLOCK_MONOTONIC,&startup_timestamp);
-    }
-    clock_gettime(CLOCK_MONOTONIC,&now_timestamp);
-    return (now_timestamp.tv_sec-startup_timestamp.tv_sec)*1e3 + (now_timestamp.tv_nsec-startup_timestamp.tv_nsec)/1e6;
-}
-
-inline float GetCubicSplinePos(float x0, float v0, float xf, float vf, float t, float T){
-        if(t >= T) return xf;
-        float a, b, c, d;
-        d = x0;
-        c = v0;
-        a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
-        b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
-        return a*pow(t, 3)+b*pow(t, 2)+c*t+d;
-}
-
-inline float GetCubicSplineVel(float x0, float v0, float xf, float vf, float t, float T){
-    if(t >= T) return 0;
-    float a, b, c;
-    c = v0;
-    a = (vf*T - 2*xf + v0*T + 2*x0) / pow(T, 3);
-    b = (3*xf - vf*T - 2*v0*T - 3*x0) / pow(T, 2);
-    return 3.*a*pow(t, 2) + 2.*b*t + c;
-}
+double GetTimestampMs();
+float GetCubicSplinePos(float x0, float v0, float xf, float vf, float t, float T);
+float GetCubicSplineVel(float x0, float v0, float xf, float vf, float t, float T);
