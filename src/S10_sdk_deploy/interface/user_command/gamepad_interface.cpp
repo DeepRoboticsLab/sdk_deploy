@@ -9,7 +9,7 @@
 #include <cstring>
 #include <ctime>
 #include <stdexcept>
-#include <unordered_map>
+#include <utility>
 
 namespace {
 
@@ -23,15 +23,22 @@ struct MiniJson {
     double dval = 0.0;
     std::string sval;
     std::vector<MiniJson> arr;
-    std::unordered_map<std::string, MiniJson> obj;
+    std::vector<std::pair<std::string, MiniJson>> obj;
 
     bool is_object() const { return kind == Kind::Object; }
     bool is_array() const { return kind == Kind::Array; }
     bool is_string() const { return kind == Kind::String; }
     bool is_number_integer() const { return kind == Kind::Int; }
     bool is_number() const { return kind == Kind::Int || kind == Kind::Double; }
-    bool contains(const std::string& k) const { return kind == Kind::Object && obj.find(k) != obj.end(); }
-    const MiniJson& at(const std::string& k) const { return obj.at(k); }
+    bool contains(const std::string& k) const {
+        if (kind != Kind::Object) return false;
+        for (const auto& kv : obj) if (kv.first == k) return true;
+        return false;
+    }
+    const MiniJson& at(const std::string& k) const {
+        for (const auto& kv : obj) if (kv.first == k) return kv.second;
+        throw std::runtime_error("Missing key: " + k);
+    }
     int as_int() const {
         if (kind == Kind::Int) return static_cast<int>(ival);
         throw std::runtime_error("Expected integer");
@@ -128,7 +135,7 @@ private:
             SkipWs();
             if (Peek() != ':') throw std::runtime_error("Expected ':'");
             ++p_;
-            v.obj.emplace(std::move(key), ParseValue());
+            v.obj.emplace_back(std::move(key), ParseValue());
             SkipWs();
             char c = Peek();
             if (c == '}') { ++p_; return v; }
