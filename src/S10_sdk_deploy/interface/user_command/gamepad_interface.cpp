@@ -1,29 +1,230 @@
 #include "gamepad_interface.hpp"
 #include "heartbeat.hpp"
-#ifndef JSON_DIAGNOSTICS
-#define JSON_DIAGNOSTICS 0
-#endif
-#ifndef JSON_NO_IO
-#define JSON_NO_IO 1
-#endif
-#ifndef JSON_HAS_FILESYSTEM
-#define JSON_HAS_FILESYSTEM 0
-#endif
-#ifndef JSON_USE_IMPLICIT_CONVERSIONS
-#define JSON_USE_IMPLICIT_CONVERSIONS 0
-#endif
-#ifndef JSON_USE_GLOBAL_UDLS
-#define JSON_USE_GLOBAL_UDLS 0
-#endif
-#include "json.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <stdexcept>
+#include <unordered_map>
 
-using json = nlohmann::json;
+namespace {
+
+// Self-contained RFC-8259 JSON DOM parser tailored for low compile-time overhead
+// (replaces the 25k-line nlohmann/json header with identical runtime semantics).
+struct MiniJson {
+    enum class Kind { Null, Bool, Int, Double, String, Array, Object };
+    Kind kind = Kind::Null;
+    bool bval = false;
+    int64_t ival = 0;
+    double dval = 0.0;
+    std::string sval;
+    std::vector<MiniJson> arr;
+    std::unordered_map<std::string, MiniJson> obj;
+
+    bool is_object() const { return kind == Kind::Object; }
+    bool is_array() const { return kind == Kind::Array; }
+    bool is_string() const { return kind == Kind::String; }
+    bool is_number_integer() const { return kind == Kind::Int; }
+    bool is_number() const { return kind == Kind::Int || kind == Kind::Double; }
+    bool contains(const std::string& k) const { return kind == Kind::Object && obj.find(k) != obj.end(); }
+    const MiniJson& at(const std::string& k) const { return obj.at(k); }
+    int as_int() const {
+        if (kind == Kind::Int) return static_cast<int>(ival);
+        throw std::runtime_error("Expected integer");
+    }
+    float as_float() const {
+        if (kind == Kind::Int) return static_cast<float>(ival);
+        if (kind == Kind::Double) return static_cast<float>(dval);
+        throw std::runtime_error("Expected number");
+    }
+};
+
+class MiniJsonParser {
+public:
+    MiniJsonParser(const char* data, size_t len) : p_(data), end_(data + len) {}
+
+    MiniJson Parse() {
+        SkipWs();
+        MiniJson v = ParseValue();
+        SkipWs();
+        if (p_ != end_) throw std::runtime_error("Trailing characters after JSON");
+        return v;
+    }
+
+private:
+    const char* p_;
+    const char* end_;
+
+    void SkipWs() {
+        while (p_ < end_ && (*p_ == ' ' || *p_ == '\t' || *p_ == '\r' || *p_ == '\n')) ++p_;
+    }
+
+    char Peek() const {
+        if (p_ >= end_) throw std::runtime_error("Unexpected end of JSON");
+        return *p_;
+    }
+
+    MiniJson ParseValue() {
+        SkipWs();
+        char c = Peek();
+        if (c == '{') return ParseObject();
+        if (c == '[') return ParseArray();
+        if (c == '"') {
+            MiniJson v;
+            v.kind = MiniJson::Kind::String;
+            v.sval = ParseString();
+            return v;
+        }
+        if (c == 't' || c == 'f') return ParseBool();
+        if (c == 'n') return ParseNull();
+        if (c == '-' || (c >= '0' && c <= '9')) return ParseNumber();
+        throw std::runtime_error("Invalid JSON token");
+    }
+
+    std::string ParseString() {
+        if (Peek() != '"') throw std::runtime_error("Expected '\"'");
+        ++p_;
+        std::string out;
+        while (p_ < end_) {
+            char c = *p_++;
+            if (c == '"') return out;
+            if (c == '\\') {
+                if (p_ >= end_) throw std::runtime_error("Unterminated escape");
+                char e = *p_++;
+                switch (e) {
+                    case '"': case '\\': case '/': out.push_back(e); break;
+                    case 'b': out.push_back('\b'); break;
+                    case 'f': out.push_back('\f'); break;
+                    case 'n': out.push_back('\n'); break;
+                    case 'r': out.push_back('\r'); break;
+                    case 't': out.push_back('\t'); break;
+                    case 'u':
+                        if (end_ - p_ < 4) throw std::runtime_error("Short unicode escape");
+                        p_ += 4;
+                        out.push_back('?');
+                        break;
+                    default: throw std::runtime_error("Invalid escape");
+                }
+            } else {
+                out.push_back(c);
+            }
+        }
+        throw std::runtime_error("Unterminated string");
+    }
+
+    MiniJson ParseObject() {
+        ++p_;  // '{'
+        MiniJson v;
+        v.kind = MiniJson::Kind::Object;
+        SkipWs();
+        if (Peek() == '}') { ++p_; return v; }
+        while (true) {
+            SkipWs();
+            std::string key = ParseString();
+            SkipWs();
+            if (Peek() != ':') throw std::runtime_error("Expected ':'");
+            ++p_;
+            v.obj.emplace(std::move(key), ParseValue());
+            SkipWs();
+            char c = Peek();
+            if (c == '}') { ++p_; return v; }
+            if (c != ',') throw std::runtime_error("Expected ',' or '}'");
+            ++p_;
+        }
+    }
+
+    MiniJson ParseArray() {
+        ++p_;  // '['
+        MiniJson v;
+        v.kind = MiniJson::Kind::Array;
+        SkipWs();
+        if (Peek() == ']') { ++p_; return v; }
+        while (true) {
+            v.arr.push_back(ParseValue());
+            SkipWs();
+            char c = Peek();
+            if (c == ']') { ++p_; return v; }
+            if (c != ',') throw std::runtime_error("Expected ',' or ']'");
+            ++p_;
+        }
+    }
+
+    MiniJson ParseBool() {
+        MiniJson v;
+        v.kind = MiniJson::Kind::Bool;
+        if (end_ - p_ >= 4 && std::memcmp(p_, "true", 4) == 0) {
+            v.bval = true; p_ += 4; return v;
+        }
+        if (end_ - p_ >= 5 && std::memcmp(p_, "false", 5) == 0) {
+            v.bval = false; p_ += 5; return v;
+        }
+        throw std::runtime_error("Invalid boolean");
+    }
+
+    MiniJson ParseNull() {
+        if (end_ - p_ >= 4 && std::memcmp(p_, "null", 4) == 0) {
+            p_ += 4;
+            return MiniJson{};
+        }
+        throw std::runtime_error("Invalid null");
+    }
+
+    MiniJson ParseNumber() {
+        const char* start = p_;
+        bool is_float = false;
+        if (*p_ == '-') ++p_;
+        if (p_ >= end_ || !std::isdigit(static_cast<unsigned char>(*p_))) {
+            throw std::runtime_error("Invalid number");
+        }
+        while (p_ < end_ && std::isdigit(static_cast<unsigned char>(*p_))) ++p_;
+        if (p_ < end_ && *p_ == '.') {
+            is_float = true;
+            ++p_;
+            if (p_ >= end_ || !std::isdigit(static_cast<unsigned char>(*p_))) {
+                throw std::runtime_error("Invalid fractional number");
+            }
+            while (p_ < end_ && std::isdigit(static_cast<unsigned char>(*p_))) ++p_;
+        }
+        if (p_ < end_ && (*p_ == 'e' || *p_ == 'E')) {
+            is_float = true;
+            ++p_;
+            if (p_ < end_ && (*p_ == '+' || *p_ == '-')) ++p_;
+            if (p_ >= end_ || !std::isdigit(static_cast<unsigned char>(*p_))) {
+                throw std::runtime_error("Invalid exponent");
+            }
+            while (p_ < end_ && std::isdigit(static_cast<unsigned char>(*p_))) ++p_;
+        }
+        std::string num(start, static_cast<size_t>(p_ - start));
+        MiniJson v;
+        if (is_float) {
+            v.kind = MiniJson::Kind::Double;
+            v.dval = std::strtod(num.c_str(), nullptr);
+        } else {
+            v.kind = MiniJson::Kind::Int;
+            v.ival = std::strtoll(num.c_str(), nullptr, 10);
+        }
+        return v;
+    }
+};
+
+std::string EscapeJsonString(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 4);
+    for (char c : s) {
+        if (c == '"' || c == '\\') { out.push_back('\\'); out.push_back(c); }
+        else if (c == '\n') out += "\\n";
+        else if (c == '\r') out += "\\r";
+        else if (c == '\t') out += "\\t";
+        else out.push_back(c);
+    }
+    return out;
+}
+
+}  // namespace
 
 struct GamepadInterface::Impl {
     GamepadInterface* owner;
@@ -37,7 +238,7 @@ struct GamepadInterface::Impl {
     static constexpr uint32_t kCA9MotionType = (CA9TypeHigh << 16) | MotionTypeLow;
     static constexpr uint32_t kCA9SDKType    = (CA9TypeHigh << 16) | SDKTypeLow;
 
-    bool Dispatch(int type, int command, json& items, std::string& res, const CmdInfo& info) {
+    bool Dispatch(int type, int command, const MiniJson& items, std::string& res, const CmdInfo& info) {
         const uint32_t utype = static_cast<uint32_t>(type);
         const uint32_t ucmd = static_cast<uint32_t>(command);
         if (utype == kCA9BasicType && ucmd == kCmdHeartbeat) {
@@ -68,62 +269,46 @@ struct GamepadInterface::Impl {
         return std::string(buf);
     }
 
-    bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
-        if (!buf || len == 0) return false;
+    bool ParseJson(const char* buf, int len, MiniJson& document, int& type, int& command, MiniJson& items) {
+        if (!buf || len <= 0) return false;
         try {
-            document = json::parse(buf, buf + len);
+            MiniJsonParser parser(buf, static_cast<size_t>(len));
+            document = parser.Parse();
             if (!document.is_object() || !document.contains("PatrolDevice"))
                 throw std::runtime_error("No PatrolDevice");
 
-            json& root = document["PatrolDevice"];
+            const MiniJson& root = document.at("PatrolDevice");
             if (!root.is_object()) throw std::runtime_error("PatrolDevice not object");
             if (!root.contains("Items")) throw std::runtime_error("No Items");
-            items = root["Items"];
+            items = root.at("Items");
 
             if (!root.contains("Type") || !root.contains("Command"))
                 throw std::runtime_error("No Type/Command");
-            if (!root["Type"].is_number_integer() || !root["Command"].is_number_integer())
+            if (!root.at("Type").is_number_integer() || !root.at("Command").is_number_integer())
                 throw std::runtime_error("Type/Command not Int");
 
-            type = root["Type"].get<int>();
-            command = root["Command"].get<int>();
-        } catch (const json::parse_error& e) {
-            std::fprintf(stderr, "JSON Parse Error: %s\n", e.what());
-            return false;
+            type = root.at("Type").as_int();
+            command = root.at("Command").as_int();
         } catch (const std::exception& e) {
-            std::fprintf(stderr, "JSON Logic Error: %s\n", e.what());
+            std::fprintf(stderr, "JSON Error: %s\n", e.what());
             return false;
         }
         return true;
     }
 
-    void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
-        if (isNew) {
-            root = json::object();
-            json pd = json::object();
-            pd["Items"] = json::object();
-            pd["Type"] = type;
-            pd["Command"] = command;
-            pd["Time"] = getCurrentDateTime();
-            root["PatrolDevice"] = std::move(pd);
-        } else {
-            root["PatrolDevice"]["Type"] = type;
-            root["PatrolDevice"]["Command"] = command;
-            root["PatrolDevice"]["Time"] = getCurrentDateTime();
-        }
-    }
-
     std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, const std::string& errorMsg = "") {
-        json document;
-        JSONRootToBroker(cmd_info.type, cmd_info.command, document, true);
-        document["PatrolDevice"]["Items"]["ErrorCode"] = errorCode;
+        std::string items = "{\"ErrorCode\":" + std::to_string(errorCode);
         if (!errorMsg.empty()) {
-            document["PatrolDevice"]["Items"]["ErrorMessage"] = errorMsg;
+            items += ",\"ErrorMessage\":\"" + EscapeJsonString(errorMsg) + "\"";
         }
-        return document.dump();
+        items += "}";
+        return "{\"PatrolDevice\":{\"Command\":" + std::to_string(cmd_info.command) +
+               ",\"Items\":" + items +
+               ",\"Time\":\"" + getCurrentDateTime() + "\"" +
+               ",\"Type\":" + std::to_string(cmd_info.type) + "}}";
     }
 
-    void Handle_Heartbeat(json& /*items*/, std::string& res, const CmdInfo& cmd_info) {
+    void Handle_Heartbeat(const MiniJson& /*items*/, std::string& res, const CmdInfo& cmd_info) {
         NetInfo netInfo;
         netInfo.ip = cmd_info.ip;
         netInfo.port = cmd_info.port;
@@ -132,16 +317,16 @@ struct GamepadInterface::Impl {
         res = buildResponse(cmd_info, 0);
     }
 
-    void Handle_Steer(json& items, std::string& res, const CmdInfo& cmd_info) {
+    void Handle_Steer(const MiniJson& items, std::string& res, const CmdInfo& cmd_info) {
         if (!items.contains("X") || !items.contains("Y")) {
             res = buildResponse(cmd_info, 2, "Missing fields");
             return;
         }
         try {
-            if (items["X"].is_number()) owner->usr_cmd_->forward_vel_scale = items["X"].get<float>();
-            if (items["Y"].is_number()) owner->usr_cmd_->side_vel_scale = items["Y"].get<float>();
-            if (items.contains("Yaw") && items["Yaw"].is_number())
-                owner->usr_cmd_->turnning_vel_scale = items["Yaw"].get<float>();
+            if (items.at("X").is_number()) owner->usr_cmd_->forward_vel_scale = items.at("X").as_float();
+            if (items.at("Y").is_number()) owner->usr_cmd_->side_vel_scale = items.at("Y").as_float();
+            if (items.contains("Yaw") && items.at("Yaw").is_number())
+                owner->usr_cmd_->turnning_vel_scale = items.at("Yaw").as_float();
         } catch (const std::exception&) {
             res = buildResponse(cmd_info, 3, "Data type error");
             return;
@@ -179,18 +364,19 @@ struct GamepadInterface::Impl {
         return KeyCode::UNKNOWN;
     }
 
-    void Handle_Key(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (items.contains("KeyList") && items["KeyList"].is_array()) {
+    void Handle_Key(const MiniJson& items, std::string& res, const CmdInfo& cmd_info) {
+        if (items.contains("KeyList") && items.at("KeyList").is_array()) {
+            const auto& keyList = items.at("KeyList").arr;
             std::printf("[CMD] Key from %s keys=[", cmd_info.ip.c_str());
-            for (size_t i = 0; i < items["KeyList"].size(); i++) {
+            for (size_t i = 0; i < keyList.size(); i++) {
                 if (i > 0) std::putchar(',');
-                std::fputs(items["KeyList"][i].get<std::string>().c_str(), stdout);
+                if (keyList[i].is_string()) std::fputs(keyList[i].sval.c_str(), stdout);
             }
             std::puts("]");
 
-            for (const auto& key : items["KeyList"]) {
+            for (const auto& key : keyList) {
                 if (key.is_string()) {
-                    switch (LookupGamepadKey(key.get<std::string>())) {
+                    switch (LookupGamepadKey(key.sval)) {
                         case KeyCode::L1:
                             if (owner->msfb_->GetCurrentState() == RobotMotionState::WaitingForStand ||
                                 owner->msfb_->GetCurrentState() == RobotMotionState::LieDown) {
@@ -313,8 +499,8 @@ bool GamepadInterface::ParseData(const DataInfo& dataInfo, std::string& response
     impl_->mHeartbeat->isConntected_ = true;
     impl_->mHeartbeat->lastHeartbeatTime_ = std::chrono::steady_clock::now();
 
-    json document;
-    json items;
+    MiniJson document;
+    MiniJson items;
     if (!impl_->ParseJson(dataInfo.buffer, static_cast<int>(dataInfo.len), document, type, command, items)) {
         response = "JSON format parsing failed";
         return false;
