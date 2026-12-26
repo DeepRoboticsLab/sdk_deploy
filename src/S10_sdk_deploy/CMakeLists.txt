@@ -128,7 +128,7 @@ add_library(s10_eigen_core_obj OBJECT
   state_machine/quadruped_wheel/joint_damping_state.cpp
 )
 set_target_properties(s10_eigen_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_eigen_core_obj PRIVATE -O1 -g0 -DEIGEN_NO_DEBUG -DEIGEN_MPL2_ONLY)
+target_compile_options(s10_eigen_core_obj PRIVATE -O2 -g0)
 
 add_library(s10_cli_io_obj OBJECT
   main.cpp

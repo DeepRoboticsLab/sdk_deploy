@@ -91,6 +91,6 @@ void S10Interface::Start() {
 
 void S10Interface::Stop() {}
 
-void S10Interface::SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) {
+void S10Interface::SetJointCommand(MatXf input) {
     PublishJointCommand(input, true, false);
 }

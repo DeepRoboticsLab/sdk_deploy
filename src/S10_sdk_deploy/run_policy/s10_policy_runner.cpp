@@ -187,8 +187,7 @@ VecXf S10PolicyRunner::Onnx_infer(VecXf current_observation) {
         ort_->api->ReleaseValue(outputs[0]);
         ort_->CheckStatus(data_status, "GetTensorMutableData");
     }
-    Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
-    VecXf result(action_map);
+    VecXf result(action_data, action_dim);
     ort_->api->ReleaseValue(outputs[0]);
     return result;
 }

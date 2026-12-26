@@ -22,7 +22,7 @@ public:
 
     std::string robot_name_;
     const int dof_num_;
-    Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
+    MatXf joint_cmd_;
     std::atomic<bool> start_flag_;
     std::shared_ptr<s10_ros2::HardwareTransport> transport_;
 
@@ -39,7 +39,7 @@ public:
     virtual Vec3f GetImuRpy() = 0;
     virtual Vec3f GetImuAcc() = 0;
     virtual Vec3f GetImuOmega() = 0;
-    virtual void SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) = 0;
+    virtual void SetJointCommand(MatXf input) = 0;
 
     virtual MatXf GetJointCommand() {
         return joint_cmd_;

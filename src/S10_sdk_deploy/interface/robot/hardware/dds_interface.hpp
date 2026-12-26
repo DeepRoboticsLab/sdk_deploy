@@ -39,7 +39,7 @@ protected:
     bool IsDataUpdatedFinished();
     void ResetPositionOffset();
     void SpinSomeNode();
-    void PublishJointCommand(const Eigen::Matrix<float, Eigen::Dynamic, 5>& input,
+    void PublishJointCommand(const MatXf& input,
                              bool force_zero_wheel_kp,
                              bool log_publish);
 
@@ -61,7 +61,7 @@ public:
     VecXf GetContactForce() override { return VecXf::Zero(4); }
 
     virtual void ResetJointError();
-    void SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) override;
+    void SetJointCommand(MatXf input) override;
 
     VecXf GetMotorTemperture() override { return motor_temperture_; }
     VecXf GetDriverTemperture() override { return driver_temperture_; }

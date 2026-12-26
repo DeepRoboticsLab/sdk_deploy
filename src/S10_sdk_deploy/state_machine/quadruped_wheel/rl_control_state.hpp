@@ -28,7 +28,7 @@ private:
 
     float policy_cost_time_ = 1.f;
 
-    Eigen::MatrixXf acc_rot = Eigen::MatrixXf::Zero(20, 3);
+    MatXf acc_rot = MatXf::Zero(20, 3);
     int acc_rot_count = 0;
 
     void UpdateRobotObservation();

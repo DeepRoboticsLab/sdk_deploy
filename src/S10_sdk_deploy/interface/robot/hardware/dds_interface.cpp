@@ -145,7 +145,7 @@ void DdsInterface::ResetJointError() {
     }
 }
 
-void DdsInterface::PublishJointCommand(const Eigen::Matrix<float, Eigen::Dynamic, 5>& input,
+void DdsInterface::PublishJointCommand(const MatXf& input,
                                        bool force_zero_wheel_kp,
                                        bool log_publish) {
     std::vector<s10_ros2::RawJointCmd> cmds(dof_num_);
@@ -163,7 +163,7 @@ void DdsInterface::PublishJointCommand(const Eigen::Matrix<float, Eigen::Dynamic
     transport_->PublishJointsCmd(cmds.data(), dof_num_);
 }
 
-void DdsInterface::SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) {
+void DdsInterface::SetJointCommand(MatXf input) {
     joint_cmd_ = input;
     PublishJointCommand(input, false, true);
 }

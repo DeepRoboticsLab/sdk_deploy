@@ -1,20 +1,20 @@
 #pragma once
 
 #include "protocol_types.h"
-#include <Eigen/Core>
+#include "lite_math.hpp"
 
 namespace types {
-using Vec3f = Eigen::Vector3f;
-using Vec3d = Eigen::Vector3d;
-using Vec4f = Eigen::Vector4f;
-using Vec4d = Eigen::Vector4d;
-using VecXf = Eigen::VectorXf;
-using VecXd = Eigen::VectorXd;
+using Vec3f = lite_math::FixedVec<float, 3>;
+using Vec3d = lite_math::FixedVec<double, 3>;
+using Vec4f = lite_math::FixedVec<float, 4>;
+using Vec4d = lite_math::FixedVec<double, 4>;
+using VecXf = lite_math::VecX<float>;
+using VecXd = lite_math::VecX<double>;
 
-using Mat3f = Eigen::Matrix3f;
-using Mat3d = Eigen::Matrix3d;
-using MatXf = Eigen::MatrixXf;
-using MatXd = Eigen::MatrixXd;
+using Mat3f = lite_math::Mat3<float>;
+using Mat3d = lite_math::Mat3<double>;
+using MatXf = lite_math::MatX<float>;
+using MatXd = lite_math::MatX<double>;
 
 const float gravity = 9.815f;
 
@@ -35,7 +35,7 @@ struct RobotBasicState {
         base_rot_mat.setIdentity();
         base_omega.setZero();
         base_acc.setZero();
-        flt_base_acc_mat = Eigen::MatrixXf::Zero(20, 3);
+        flt_base_acc_mat = MatXf::Zero(20, 3);
         joint_pos = VecXf::Zero(dof);
         joint_vel = VecXf::Zero(dof);
         joint_tau = VecXf::Zero(dof);

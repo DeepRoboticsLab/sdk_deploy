@@ -13,5 +13,5 @@ public:
 
     void Start() override;
     void Stop() override;
-    void SetJointCommand(Eigen::Matrix<float, Eigen::Dynamic, 5> input) override;
+    void SetJointCommand(MatXf input) override;
 };
