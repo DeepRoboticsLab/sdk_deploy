@@ -26,12 +26,34 @@ if(EXISTS "${_provider}/s10/python.path" AND NOT TARGET Python3::Interpreter)
     set_property(TARGET Python3::Interpreter PROPERTY IMPORTED_LOCATION "${_python}")
   endif()
 endif()
-find_package(ament_cmake REQUIRED)
+# Install-only project. Keep ament packaging and its test targets.
+find_package(ament_cmake_core REQUIRED)
+find_package(ament_cmake_test REQUIRED)
 add_custom_target(rl_deploy ALL
   COMMAND "${CMAKE_COMMAND}" "-Dprovider=${_provider}" "-Dplatform=${BUILD_PLATFORM}" "-Dsdk=${_source}"
     "-Ddestination=${CMAKE_CURRENT_BINARY_DIR}/rl_deploy"
     -P "${CMAKE_CURRENT_LIST_DIR}/Sync.cmake"
   VERBATIM)
 include("${CMAKE_CURRENT_LIST_DIR}/InstallController.cmake")
+# When drdds just built the controller, its SDK subdirectory has also
+# run ament_package_xml. Always fall back to ament for conditional XML.
+set(_sdk_config "${_provider}/ros/s10")
+set(_manifest "${_provider}/s10/manifest.id")
+if(EXISTS "${_manifest}")
+  include("${CMAKE_CURRENT_LIST_DIR}/Manifest.cmake")
+  s10_manifest_id("${_sdk_config}" _current)
+  file(READ "${_manifest}" _recorded)
+  file(READ "${_source}/package.xml" _xml)
+  if(_current AND _current STREQUAL _recorded AND NOT _xml MATCHES "condition")
+    stamp("${_source}/package.xml")
+    stamp("${ament_cmake_core_DIR}/core/package_xml_2_cmake.py")
+    configure_file("${_sdk_config}/ament_cmake_core/package.cmake"
+      "${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core/package.cmake" COPYONLY)
+    include("${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core/package.cmake")
+    if(NOT _AMENT_PACKAGE_NAME STREQUAL PROJECT_NAME)
+      message(FATAL_ERROR "The parsed S10 package name differs from the CMake project")
+    endif()
+  endif()
+endif()
 ament_package()
 set(_s10_ready TRUE)

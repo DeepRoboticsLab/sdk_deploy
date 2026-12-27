@@ -17,6 +17,14 @@ bool Ok() { return rclcpp::ok(); }
 double Seconds(const builtin_interfaces::msg::Time& stamp) { return rclcpp::Time(stamp).seconds(); }
 
 namespace detail {
+rclcpp::node_interfaces::NodeBaseInterface* Base(const Topics& topics) {
+    return topics->get_node_base_interface();
+}
+void Register(const Topics& topics, std::shared_ptr<rclcpp::SubscriptionBase> listener,
+              const rclcpp::SubscriptionOptions& options) {
+    topics->add_subscription(listener, options.callback_group);
+}
+
 RemoteListener MakeRemoteListener(const Node& node, const char* topic,
                                   const Binding& type, Sink sink) {
     auto sub = std::make_shared<TypedListener>(

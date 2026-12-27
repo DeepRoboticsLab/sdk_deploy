@@ -56,6 +56,15 @@ if(S10_BUILD_CORE)
   return()
 endif()
 
+# The private transport archive needs only the same interpreter used by
+# the workspace for early headers. Let ament resolve any explicit override.
+if(S10_BUILD_TRANSPORT AND S10_ROS_PYTHON AND EXISTS "${S10_ROS_PYTHON}"
+    AND NOT TARGET Python3::Interpreter
+    AND (NOT Python3_EXECUTABLE OR Python3_EXECUTABLE STREQUAL S10_ROS_PYTHON))
+  set(Python3_EXECUTABLE "${S10_ROS_PYTHON}")
+  add_executable(Python3::Interpreter IMPORTED)
+  set_property(TARGET Python3::Interpreter PROPERTY IMPORTED_LOCATION "${S10_ROS_PYTHON}")
+endif()
 # 查找依赖包
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -119,6 +128,15 @@ if(_s10_in_tree)
   get_filename_component(_source "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
   if(NOT S10_CORE_DIR)
     set(S10_CORE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+  endif()
+  # Parse the SDK's own manifest using the installed ament macro while
+  # controller translation units are being compiled.
+  if(S10_WIRE_DIR)
+    unset(_AMENT_PACKAGE_NAME)
+    ament_package_xml()
+    include(cmake/Manifest.cmake)
+    s10_manifest_id("${CMAKE_CURRENT_BINARY_DIR}" preview)
+    file(GENERATE OUTPUT "${S10_CORE_DIR}/manifest.id" CONTENT "${preview}")
   endif()
   get_target_property(_interpreter Python3::Interpreter IMPORTED_LOCATION)
   file(GENERATE OUTPUT "${S10_CORE_DIR}/python.path" CONTENT "${_interpreter}")

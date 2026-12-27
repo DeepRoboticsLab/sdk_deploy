@@ -4,7 +4,11 @@
 #include <functional>
 #include <rclcpp/qos.hpp>
 #include <rclcpp/version.h>
-#include "drdds/msg/joints_data_cmd.hpp"
+#ifdef S10_SEPARATE_ROS
+#include <drdds/msg/detail/joints_data_cmd__struct.hpp>
+#else
+#include <drdds/msg/joints_data_cmd.hpp>
+#endif
 
 // The hardware unit stores the native pointers but does not need to parse
 // each callback implementation. Limit forward declarations to the two

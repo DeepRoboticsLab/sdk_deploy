@@ -19,7 +19,19 @@ struct Items::Payload {
 S10_DETAIL_LINKAGE bool Items::Decode(const char* bytes, int size, int& type, int& command) {
     if (!bytes || size <= 0) return false;
     try {
+#if defined(S10_SEPARATE_ROS) && NLOHMANN_JSON_VERSION_MAJOR == 3 && \
+    NLOHMANN_JSON_VERSION_MINOR == 11 && NLOHMANN_JSON_VERSION_PATCH == 3
+        // The bundled 3.11.3 parser also instantiates an event-filtering
+        // callback DOM builder in json::parse. No gamepad packet supplies
+        // such a filter. Use its plain, strict DOM parser directly.
+        json document;
+        auto input = nlohmann::detail::input_adapter(bytes, bytes + size);
+        nlohmann::detail::parser<json, decltype(input)> parser(std::move(input));
+        nlohmann::detail::json_sax_dom_parser<json> sink(document);
+        if (!parser.sax_parse(&sink, true)) return false;
+#else
         auto document = json::parse(bytes, bytes + size);
+#endif
         if (!document.is_object() || !document.contains("PatrolDevice"))
             throw std::runtime_error("No PatrolDevice");
         auto& root = document["PatrolDevice"];

@@ -39,7 +39,8 @@ add_custom_target(sensor_headers
   VERBATIM)
 
 drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON)
-drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}")
+drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}"
+  "-DS10_ROS_PYTHON=${Python3_EXECUTABLE}")
 drdds_configure("${CMAKE_CURRENT_SOURCE_DIR}" "${ros}"
   "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}" "-DS10_EARLY_HEADERS=${early}")
 

@@ -4,21 +4,34 @@ The regular ROSIDL targets still produce and install every binding. Before
 linking, compare the two sets of headers byte for byte. No files from another
 workspace or build may serve as inputs here.
 """
-import json
 import os
-from pathlib import Path
+from os.path import dirname, isfile, join, relpath
 import sys
 
 
+def current(source, work):
+    """Check all inputs and outputs before importing the generator stack."""
+    manifest = join(work, 'headers.txt')
+    if not isfile(manifest):
+        return False
+    when = os.stat(manifest).st_mtime_ns
+    msg = join(source, 'msg')
+    deps = [__file__, join(dirname(__file__), 'expand.py'), msg]
+    with os.scandir(msg) as files:
+        deps.extend(f.path for f in files if f.name.endswith('.msg'))
+    if any(os.stat(path).st_mtime_ns > when for path in deps):
+        return False
+    with open(manifest, encoding='utf-8') as names:
+        return all(isfile(join(work, 'include', name.strip())) for name in names)
+
+
 def generate(source, work):
-    manifest = work / 'headers.txt'
+    if current(source, work):
+        return
+    import json
+    from pathlib import Path
+    source, work = Path(source), Path(work)
     inputs = sorted((source / 'msg').glob('*.msg'))
-    if manifest.is_file():
-        when = manifest.stat().st_mtime_ns
-        deps = [Path(__file__), Path(__file__).with_name('expand.py'), source / 'msg', *inputs]
-        if all(p.stat().st_mtime_ns <= when for p in deps) and all(
-                (work / 'include' / name).is_file() for name in manifest.read_text().splitlines()):
-            return
     from ament_index_python.packages import get_package_share_directory as share
     from expand import compile_empy, share_idl_parser
     from rosidl_adapter import convert_to_idl
@@ -61,15 +74,19 @@ def generate(source, work):
 
 
 def verify(official, work):
-    manifest = (work / 'headers.txt').read_text().splitlines()
-    headers = {str(f.relative_to(official)) for f in (official / 'drdds/msg').rglob('*.hpp')}
-    if not headers or set(manifest) != headers:
+    with open(join(work, 'headers.txt'), encoding='utf-8') as stream:
+        manifest = stream.read().splitlines()
+    headers = {relpath(join(root, f), official)
+               for root, _, files in os.walk(join(official, 'drdds/msg'))
+               for f in files if f.endswith('.hpp')}
+    if not headers or len(manifest) != len(headers) or set(manifest) != headers:
         raise RuntimeError('Incomplete ROSIDL sensor header set')
     for name in manifest:
-        if (work / 'include' / name).read_bytes() != (official / name).read_bytes():
-            raise RuntimeError(f'Header mismatch between S10 and drdds: {name}')
+        with open(join(work, 'include', name), 'rb') as early, open(join(official, name), 'rb') as final:
+            if early.read() != final.read():
+                raise RuntimeError(f'Header mismatch between S10 and drdds: {name}')
 
 
 if __name__ == '__main__':
     action, source, work = sys.argv[1:]
-    {'generate': generate, 'verify': verify}[action](Path(source), Path(work))
+    {'generate': generate, 'verify': verify}[action](source, work)

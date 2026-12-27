@@ -1,6 +1,7 @@
 #include "transport.hpp"
+#include <drdds/msg/joints_data_cmd.hpp>
 #include <rclcpp/node_interfaces/node_topics_interface.hpp>
-#include <rclcpp/publisher_factory.hpp>
+#include <rclcpp/publisher.hpp>
 
 namespace s10::ros {
 static_assert(std::is_same_v<CommandPtr, rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr>);

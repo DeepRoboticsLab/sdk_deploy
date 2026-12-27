@@ -2,8 +2,11 @@
 
 #include "transport.hpp"
 #include <functional>
-#include <rclcpp/subscription_factory.hpp>
-#include <rclcpp/node_interfaces/node_topics_interface.hpp>
+#include <rclcpp/subscription.hpp>
+namespace s10::ros::detail {
+rclcpp::node_interfaces::NodeBaseInterface* Base(const Topics&);
+void Register(const Topics&, std::shared_ptr<rclcpp::SubscriptionBase>, const rclcpp::SubscriptionOptions&);
+}  // namespace s10::ros::detail
 
 namespace s10::ros {
 // Use the native Subscription<Message> with the standard allocator,
@@ -17,14 +20,14 @@ std::shared_ptr<Listener<Message>> Subscribe(
     static_assert(std::is_same_v<Listener<Message>, Subscriber>);
     const rclcpp::SubscriptionOptions options;
     auto topics = GetTopics(node);
-    auto* base = topics->get_node_base_interface();
+    auto* base = detail::Base(topics);
     rclcpp::AnySubscriptionCallback<Message, std::allocator<void>> callbacks(*options.get_allocator());
     callbacks.set(std::move(callback));
     auto sub = std::make_shared<Subscriber>(
         base, rclcpp::get_message_type_support_handle<Message>(), topic, qos, std::move(callbacks),
         options, Subscriber::MessageMemoryStrategyType::create_default());
     sub->post_init_setup(base, qos, options);
-    topics->add_subscription(sub, options.callback_group);
+    detail::Register(topics, sub, options);
     return sub;
 }
 }  // namespace s10::ros
