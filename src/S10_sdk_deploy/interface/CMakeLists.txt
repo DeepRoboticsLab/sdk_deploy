@@ -29,3 +29,8 @@ target_link_libraries(interface PUBLIC -lpthread -lm -lrt -ldl -lstdc++)
 # add_executable(test ./test.cpp)
 # target_link_libraries(test  simulation gamepad_sdk)
 # add_subdirectory(simulation)
+# All four original gamepad sources still form libinterface.a.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.16 AND
+   (NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD))
+  set_target_properties(interface PROPERTIES UNITY_BUILD ON)
+endif()

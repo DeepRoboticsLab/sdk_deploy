@@ -14,7 +14,7 @@
 #include "s10_policy_runner.hpp"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
+#include "model_setup.hpp"
 #include "basic_function.hpp"
 
 namespace qw {
@@ -82,10 +82,7 @@ namespace qw {
         RLControlState(const RobotName &robot_name, const std::string &state_name,
                        std::shared_ptr<ControllerData> data_ptr) : StateBase(robot_name, state_name, data_ptr) {
             if (robot_name_ == RobotName::S10) {
-                namespace fs = std::filesystem;
-                fs::path base = fs::path(__FILE__).parent_path();
-                auto model_path = fs::canonical(base / ".." / ".." / "policy" / "policy.onnx");
-                s10_policy_ = std::make_shared<S10PolicyRunner>("s10_policy", model_path.string());
+                s10_policy_ = std::make_shared<S10PolicyRunner>("s10_policy", s10::ModelPath(__FILE__));
             }
 
             policy_ptr_ = s10_policy_;

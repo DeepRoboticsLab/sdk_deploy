@@ -28,15 +28,18 @@
 #include <unordered_map>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "custom_types.h"
 #include "heartbeat.hpp"
-#include "json.hpp"
+#include "gamepad_packet.hpp"
 #include "user_command_interface.h"
 
-using json = nlohmann::json;
+using namespace interface;
+using namespace types;
+
 
 class GamepadInterface : public UserCommandInterface {
+    using Items = s10::gamepad::Items;
 public:
     GamepadInterface(RobotName robot_name) : UserCommandInterface(robot_name) {
         mHeartbeat_ = std::make_unique<Heartbeat>();
@@ -172,16 +175,12 @@ public:
 
     bool ParseData(const DataInfo& dataInfo, std::string& response) {
         int type = 0, command = 0;
-        bool ret = false;
-
         mHeartbeat_->isConntected_ = true;
         mHeartbeat_->lastHeartbeatTime_ = std::chrono::steady_clock::now();
 
-        json document;
-        json items;
+        Items items;
 
-        ret = ParseJson(dataInfo.buffer, dataInfo.len, document, type, command, items);
-        if (!ret) {
+        if (!items.Decode(dataInfo.buffer, dataInfo.len, type, command)) {
             response = "JSON format parsing failed";
             return false;
         }
@@ -269,73 +268,15 @@ public:
 private:
     std::unique_ptr<Heartbeat> mHeartbeat_;
 
-    using HANDLE_FUNC = std::function<void(json& item, std::string& res, const CmdInfo& cmd_info)>;
+    using HANDLE_FUNC = std::function<void(const Items& item, std::string& res, const CmdInfo& cmd_info)>;
 
     std::unordered_map<int, std::unordered_map<int, HANDLE_FUNC>> mHandleMap_;
 
-    bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
-        if (!buf || len == 0) return false;
-
-        try {
-            document = json::parse(buf, buf + len);
-
-            if (!document.is_object() || !document.contains("PatrolDevice"))
-                throw std::runtime_error("No PatrolDevice");
-
-            json& root = document["PatrolDevice"];
-            if (!root.is_object()) throw std::runtime_error("PatrolDevice not object");
-
-            if (!root.contains("Items")) throw std::runtime_error("No Items");
-
-            items = root["Items"];
-
-            if (!root.contains("Type") || !root.contains("Command")) throw std::runtime_error("No Type/Command");
-
-            if (!root["Type"].is_number_integer() || !root["Command"].is_number_integer())
-                throw std::runtime_error("Type/Command not Int");
-
-            type = root["Type"].get<int>();
-            command = root["Command"].get<int>();
-
-        } catch (const json::parse_error& e) {
-            std::cerr << "JSON Parse Error: " << e.what() << std::endl;
-            return false;
-        } catch (const std::exception& e) {
-            std::cerr << "JSON Logic Error: " << e.what() << std::endl;
-            return false;
-        }
-        return true;
+    std::string buildResponse(const CmdInfo& info, int errorCode, const std::string& message = "") {
+        return s10::gamepad::Reply(info.type, info.command, errorCode, message, getCurrentDateTime());
     }
 
-    void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
-        if (isNew) {
-            root = json::object();
-            root["PatrolDevice"] = {
-                {"Items", json::object()}, {"Type", type}, {"Command", command}, {"Time", getCurrentDateTime()}};
-        } else {
-            root["PatrolDevice"]["Type"] = type;
-            root["PatrolDevice"]["Command"] = command;
-            root["PatrolDevice"]["Time"] = getCurrentDateTime();
-        }
-    }
-
-    std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, std::string errorMsg = "") {
-        std::string res;
-        json document;
-
-        JSONRootToBroker(cmd_info.type, cmd_info.command, document, true);
-
-        document["PatrolDevice"]["Items"]["ErrorCode"] = errorCode;
-
-        if (!errorMsg.empty()) {
-            document["PatrolDevice"]["Items"]["ErrorMessage"] = errorMsg;
-        }
-
-        res = document.dump();
-        return res;
-    }
-
-    void Handle_Heartbeat(json& items, std::string& res, const CmdInfo& cmd_info) {
+    void Handle_Heartbeat(const Items& items, std::string& res, const CmdInfo& cmd_info) {
         NetInfo netInfo;
         netInfo.ip = cmd_info.ip;
         netInfo.port = cmd_info.port;
@@ -346,25 +287,23 @@ private:
         res = buildResponse(cmd_info, 0);
     }
 
-    void Handle_SteerOrKey(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (items.contains("KeyList")) {
+    void Handle_SteerOrKey(const Items& items, std::string& res, const CmdInfo& cmd_info) {
+        if (items.HasKeys()) {
             Handle_Key(items, res, cmd_info);
         } else {
             Handle_Steer(items, res, cmd_info);
         }
     }
 
-    void Handle_Steer(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (!items.contains("X") || !items.contains("Y")) {
+    void Handle_Steer(const Items& items, std::string& res, const CmdInfo& cmd_info) {
+        if (!items.HasAxes()) {
             res = buildResponse(cmd_info, 2, "Missing fields");
             return;
         }
 
         try {
-            if (items["X"].is_number()) usr_cmd_->forward_vel_scale = items["X"].get<float>();
-            if (items["Y"].is_number()) usr_cmd_->side_vel_scale = items["Y"].get<float>();
-            if (items.contains("Yaw") && items["Yaw"].is_number())
-                usr_cmd_->turnning_vel_scale = items["Yaw"].get<float>();
+            items.ReadAxes(usr_cmd_->forward_vel_scale, usr_cmd_->side_vel_scale,
+                           usr_cmd_->turnning_vel_scale);
         } catch (const std::exception& e) {
             res = buildResponse(cmd_info, 3, "Data type error");
             return;
@@ -393,54 +332,51 @@ private:
         }
     }
 
-    void Handle_Key(json& items, std::string& res, const CmdInfo& cmd_info) {
+    void Handle_Key(const Items& items, std::string& res, const CmdInfo& cmd_info) {
         static std::unordered_map<std::string, KeyCode> keyMap = {{"G12_KEY_C", KeyCode::L1},
                                                                   {"G12_KEY_A", KeyCode::L2},
                                                                   {"G12_KEY_B", KeyCode::R1},
                                                                   {"G12_KEY_D", KeyCode::R2}};
 
-        if (items.contains("KeyList") && items["KeyList"].is_array()) {
+        if (items.IsKeyArray()) {
             std::cout << "[CMD] Key from " << cmd_info.ip << " keys=[";
-            for (size_t i = 0; i < items["KeyList"].size(); i++) {
+            for (size_t i = 0; i < items.KeyCount(); i++) {
                 if (i > 0) std::cout << ",";
-                std::cout << items["KeyList"][i].get<std::string>();
+                std::cout << items.Key(i);
             }
             std::cout << "]" << std::endl;
 
-            for (const auto& key : items["KeyList"]) {
-                if (key.is_string()) {
-                    std::string keyStr = key.get<std::string>();
-
-                    if (keyMap.count(keyStr)) {
-                        KeyCode code = keyMap[keyStr];
-                        switch (code) {
-                            case KeyCode::L1:
-                                if (msfb_->GetCurrentState() == RobotMotionState::WaitingForStand 
-                                    || msfb_->GetCurrentState() == RobotMotionState::LieDown) {
-                                    usr_cmd_->target_mode = uint8_t(RobotMotionState::StandingUp);
-                                    std::cout << "[MODE] Standing Up\n";
-                                }
-                                break;
-                            case KeyCode::L2:
-                                if (msfb_->GetCurrentState() == RobotMotionState::StandingUp) {
-                                    usr_cmd_->target_mode = uint8_t(RobotMotionState::RLControlMode);
-                                    std::cout << "[MODE] RL Control\n";
-                                }
-                                break;
-                            case KeyCode::R1:
-                                if (msfb_->GetCurrentState() == RobotMotionState::StandingUp
-                                    || msfb_->GetCurrentState() == RobotMotionState::RLControlMode) {
-                                    usr_cmd_->target_mode = uint8_t(RobotMotionState::LieDown);
-                                    std::cout << "[MODE] Lie Down\n";
-                                }
-                                break;
-                            case KeyCode::R2:
-                                usr_cmd_->target_mode = uint8_t(RobotMotionState::JointDamping);
-                                std::cout << "[MODE] Joint Damping\n";
-                                break;
-                            default:
-                                break;
-                        }
+            for (size_t i = 0; i < items.KeyCount(); ++i) {
+                const auto& keyStr = items.Key(i);
+                if (keyMap.count(keyStr)) {
+                    KeyCode code = keyMap[keyStr];
+                    switch (code) {
+                        case KeyCode::L1:
+                            if (CurrentMotionState() == RobotMotionState::WaitingForStand
+                                || CurrentMotionState() == RobotMotionState::LieDown) {
+                                usr_cmd_->target_mode = uint8_t(RobotMotionState::StandingUp);
+                                std::cout << "[MODE] Standing Up\n";
+                            }
+                            break;
+                        case KeyCode::L2:
+                            if (CurrentMotionState() == RobotMotionState::StandingUp) {
+                                usr_cmd_->target_mode = uint8_t(RobotMotionState::RLControlMode);
+                                std::cout << "[MODE] RL Control\n";
+                            }
+                            break;
+                        case KeyCode::R1:
+                            if (CurrentMotionState() == RobotMotionState::StandingUp
+                                || CurrentMotionState() == RobotMotionState::RLControlMode) {
+                                usr_cmd_->target_mode = uint8_t(RobotMotionState::LieDown);
+                                std::cout << "[MODE] Lie Down\n";
+                            }
+                            break;
+                        case KeyCode::R2:
+                            usr_cmd_->target_mode = uint8_t(RobotMotionState::JointDamping);
+                            std::cout << "[MODE] Joint Damping\n";
+                            break;
+                        default:
+                            break;
                     }
                 }
             }

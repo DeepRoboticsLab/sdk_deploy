@@ -39,6 +39,26 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
 
+### 2.4. Optional parallel workspace build
+
+When the two packages are siblings, add `-DS10_PIPELINE=ON` to the same
+colcon command. On Humble and Jazzy with GNU Make, the independent
+controller objects compile while ROSIDL generates its bindings. The transport
+starts with C++ headers generated from the same messages in this build.
+The build verifies them byte for byte against the full ROSIDL output
+before linking the executable against the original drdds targets.
+Nested builds use the parent Make job server. The SDK package still owns
+the installed executable. Leave the option off for separate workspaces.
+
+Edit the four joint defaults per leg in [run_policy/gains.cpp](run_policy/gains.cpp).
+The order is hip X, hip Y, knee and wheel. Re-run the same colcon command.
+An edit recompiles this unit and relinks the controller. The installed
+program picks up the new values on restart.
+
+To diagnose a generator or source grouping issue, configure a fresh workspace
+with `-DS10_PIPELINE=OFF -DDRDDS_BATCH_GENERATORS=OFF -DCMAKE_UNITY_BUILD=OFF`.
+This uses the individual ROSIDL commands and compiles each source separately.
+
 ## 3. Sim-to-Sim
 
 The simulation workflow requires two terminals with the same `ROS_DOMAIN_ID`.

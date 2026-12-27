@@ -1,0 +1,70 @@
+# All three branches consume the same GNU Make jobserver tokens. The
+# controller core can start immediately. Its ROS transport needs only C++
+# message headers, not the complete set of language bindings and libraries.
+set(core "${CMAKE_CURRENT_BINARY_DIR}/s10")
+set(ros "${CMAKE_CURRENT_BINARY_DIR}/ros")
+set(seed "${CMAKE_CURRENT_BINARY_DIR}/workspace-options.cmake")
+set(settings "")
+get_cmake_property(options CACHE_VARIABLES)
+foreach(key IN LISTS options)
+  get_property(kind CACHE "${key}" PROPERTY TYPE)
+  get_property(help CACHE "${key}" PROPERTY HELPSTRING)
+  if(kind STREQUAL "UNINITIALIZED" OR help STREQUAL "No help, variable specified on the command line."
+      OR key MATCHES "^(CMAKE_(INSTALL_PREFIX|BUILD_TYPE|EXPORT_COMPILE_COMMANDS|UNITY_BUILD|PREFIX_PATH|TOOLCHAIN_FILE|SYSROOT)|BUILD_PLATFORM|S10_.*|DRDDS_.*)$")
+    string(APPEND settings "set(${key} [==[${${key}}]==] CACHE STRING [==[Workspace option]==] FORCE)\n")
+  endif()
+endforeach()
+file(GENERATE OUTPUT "${seed}" CONTENT "${settings}")
+
+set(sdk "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
+set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
+
+function(drdds_configure source build)
+  add_custom_command(OUTPUT "${build}/Makefile"
+    COMMAND "${CMAKE_COMMAND}" -S "${source}" -B "${build}" -G "${CMAKE_GENERATOR}"
+      -C "${seed}" ${ARGN}
+    DEPENDS "${seed}" "${source}/CMakeLists.txt"
+    VERBATIM)
+endfunction()
+
+set(early "${CMAKE_CURRENT_BINARY_DIR}/headers")
+set(generator "${CMAKE_CURRENT_LIST_DIR}/sensor_headers.py")
+if(NOT Python3_EXECUTABLE)
+  find_program(Python3_EXECUTABLE python3 REQUIRED)
+endif()
+file(GLOB_RECURSE sensor_messages CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/msg/*.msg")
+add_custom_target(sensor_headers
+  COMMAND "${Python3_EXECUTABLE}" -B "${generator}" generate "${CMAKE_CURRENT_SOURCE_DIR}" "${early}"
+  DEPENDS ${sensor_messages} "${generator}"
+  VERBATIM)
+
+drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON)
+drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}")
+drdds_configure("${CMAKE_CURRENT_SOURCE_DIR}" "${ros}"
+  "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}")
+
+add_custom_target(drdds ALL
+  COMMAND $(MAKE) -C "${ros}"
+  DEPENDS "${ros}/Makefile"
+  VERBATIM)
+add_custom_target(s10_transport ALL
+  COMMAND $(MAKE) -C "${wire}"
+  DEPENDS sensor_headers
+  VERBATIM)
+add_custom_target(s10_control ALL
+  COMMAND $(MAKE) -C "${core}"
+  DEPENDS "${core}/Makefile"
+  VERBATIM)
+# Make configuration independent of early message generation.
+add_custom_target(transport_config ALL DEPENDS "${wire}/Makefile")
+add_dependencies(s10_transport transport_config)
+add_custom_target(verify_headers
+  COMMAND "${Python3_EXECUTABLE}" -B "${generator}" verify "${ros}/rosidl_generator_cpp" "${early}"
+  DEPENDS drdds sensor_headers
+  VERBATIM)
+add_custom_target(rl_deploy ALL
+  COMMAND $(MAKE) -C "${ros}" rl_deploy/fast
+  DEPENDS verify_headers s10_control s10_transport
+  VERBATIM)
+set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${ros};${core};${wire};${early}")
+install(SCRIPT "${ros}/cmake_install.cmake")

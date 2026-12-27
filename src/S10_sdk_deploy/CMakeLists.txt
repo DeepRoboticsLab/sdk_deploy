@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(s10_sdk_deploy)
+option(S10_PIPELINE "Overlap S10 compilation and ROSIDL in a two-package workspace" OFF)
+set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
+if(S10_PIPELINE AND NOT _s10_in_tree AND NOT S10_BUILD_CORE AND NOT S10_BUILD_TRANSPORT)
+  include(cmake/Overlap.cmake)
+  if(_s10_ready)
+    return()
+  endif()
+endif()
+
+project(s10_sdk_deploy LANGUAGES CXX)
+
+if(_s10_in_tree)
+  # ament_cmake_ros may define the parent package name at directory scope.
+  remove_definitions(-DROS_PACKAGE_NAME=\"drdds\")
+endif()
 
 # 设置C++标准
 set(CMAKE_CXX_STANDARD 17)
@@ -14,19 +28,11 @@ endif()
 add_definitions(-w)
 add_compile_options(-fPIC)
 
-# 配置选项
-set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
 
 if(BUILD_PLATFORM STREQUAL "arm")
   set(CMAKE_C_COMPILER "aarch64-linux-gnu-gcc")
   set(CMAKE_CXX_COMPILER "aarch64-linux-gnu-g++") 
 endif()
-
-# 查找依赖包
-find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(drdds REQUIRED)
 
 set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
@@ -36,6 +42,7 @@ include_directories(
   interface/robot
   interface/user_command
   interface/network
+  interface/ros
   state_machine
   run_policy
   ${THIRD_PARTY}/eigen/
@@ -43,8 +50,27 @@ include_directories(
   ${THIRD_PARTY}/onnxruntime/${BUILD_PLATFORM}/include
 )
 
-# 子目录
-add_subdirectory(interface)
+if(S10_BUILD_CORE)
+  include(cmake/Core.cmake)
+  add_library(s10_archive STATIC $<TARGET_OBJECTS:s10_control>)
+  return()
+endif()
+
+# 查找依赖包
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+if(S10_BUILD_TRANSPORT)
+  include(cmake/Transport.cmake)
+  target_include_directories(s10_transport PRIVATE "${S10_BUILD_TRANSPORT}/include")
+  add_library(s10_wire STATIC $<TARGET_OBJECTS:s10_transport>)
+  return()
+endif()
+if(NOT _s10_in_tree)
+  find_package(drdds REQUIRED)
+endif()
+
+include(cmake/Controller.cmake)
 
 # 运行时路径设置
 set(CMAKE_EXE_LINKER_FLAGS "-Wl,--disable-new-dtags")
@@ -57,43 +83,50 @@ set(CMAKE_INSTALL_RPATH
   ../lib/onnxruntime/
 )
 
-file(GLOB_RECURSE STATE_MACHINE_SRC "state_machine/*.c*")
-
-add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
-
-add_library(onnxruntime SHARED IMPORTED)
-set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${THIRD_PARTY}/onnxruntime//${BUILD_PLATFORM}/lib/libonnxruntime.so")
-
-ament_target_dependencies(rl_deploy
-  rclcpp
-  std_msgs
-  drdds
-)
-if(BUILD_PLATFORM STREQUAL "arm")
-  target_link_libraries(rl_deploy
-    interface
-    onnxruntime
-    -lpthread
-    -lm
-    -lrt
-    -ldl
-    -lstdc++
-  )
+if(_s10_in_tree)
+  list(APPEND CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+endif()
+if(S10_CORE_DIR)
+  # Make the gains a normal dependency-tracked object in the first pass.
+  add_library(s10_gains OBJECT run_policy/gains.cpp)
+  add_executable(rl_deploy EXCLUDE_FROM_ALL $<TARGET_OBJECTS:s10_gains> ${controller_units})
+  target_link_libraries(rl_deploy s10_archive s10_wire)
+  set_target_properties(rl_deploy PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${S10_CORE_DIR}"
+    LINKER_LANGUAGE CXX)
 else()
-  target_link_libraries(rl_deploy
-    interface
-    onnxruntime
-    -lpthread
-    -lm
-    -lrt
-    -ldl
-    -lstdc++
-  )
+  add_executable(rl_deploy run_policy/gains.cpp ${controller_units})
+endif()
+set_source_files_properties(run_policy/gains.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+add_library(onnxruntime SHARED IMPORTED)
+set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION
+  "${THIRD_PARTY}/onnxruntime/${BUILD_PLATFORM}/lib/libonnxruntime.so")
+
+if(_s10_in_tree)
+  ament_target_dependencies(rl_deploy rclcpp std_msgs)
+  foreach(lib IN ITEMS generator_c typesupport_fastrtps_c typesupport_introspection_c
+      typesupport_fastrtps_cpp typesupport_introspection_cpp typesupport_cpp
+      generator_py typesupport_c)
+    if(TARGET drdds__rosidl_${lib})
+      target_link_libraries(rl_deploy drdds__rosidl_${lib})
+    endif()
+  endforeach()
+else()
+  ament_target_dependencies(rl_deploy rclcpp std_msgs drdds)
+endif()
+target_link_libraries(rl_deploy interface onnxruntime -lpthread -lm -lrt -ldl -lstdc++)
+
+if(_s10_in_tree)
+  get_filename_component(_source "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
+  if(NOT S10_CORE_DIR)
+    set(S10_CORE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+  endif()
+  get_target_property(_interpreter Python3::Interpreter IMPORTED_LOCATION)
+  file(GENERATE OUTPUT "${S10_CORE_DIR}/python.path" CONTENT "${_interpreter}")
+  file(GENERATE OUTPUT "${S10_CORE_DIR}/controller.id"
+    CONTENT "${_source}|${BUILD_PLATFORM}|${CMAKE_GENERATOR}|${CMAKE_BUILD_TYPE}")
+  return()
 endif()
 
-
-install(TARGETS rl_deploy
-  DESTINATION lib/${PROJECT_NAME}
-)
+include(cmake/InstallController.cmake)
 
 ament_package()

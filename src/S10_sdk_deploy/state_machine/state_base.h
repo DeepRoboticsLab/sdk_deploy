@@ -15,7 +15,7 @@
 #include "robot_interface.h"
 #include "user_command_interface.h"
 #include "motion_state_feedback.hpp"
-#include "basic_function.hpp"
+#include "scalar_functions.hpp"
 #include "parameters/control_parameters.h"
 
 using namespace types;
