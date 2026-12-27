@@ -15,7 +15,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 add_definitions(-w)
 add_compile_options(-fPIC -pipe)
 
@@ -46,7 +46,6 @@ add_library(s10_core_math_obj OBJECT
   "${S10_SDK_DIR}/interface/robot/hardware/s10_interface.cpp"
 )
 set_target_properties(s10_core_math_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_core_math_obj PRIVATE -O2 -g0)
 
 add_library(s10_core_fsm_obj OBJECT
   "${S10_SDK_DIR}/state_machine/state_machine_base.cpp"
@@ -58,7 +57,6 @@ add_library(s10_core_fsm_obj OBJECT
   "${S10_SDK_DIR}/state_machine/quadruped_wheel/joint_damping_state.cpp"
 )
 set_target_properties(s10_core_fsm_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_core_fsm_obj PRIVATE -O2 -g0)
 
 add_library(s10_core_io_obj OBJECT
   "${S10_SDK_DIR}/interface/user_command/gamepad_interface.cpp"
@@ -66,7 +64,6 @@ add_library(s10_core_io_obj OBJECT
   "${S10_SDK_DIR}/interface/network/udp_server.cpp"
 )
 set_target_properties(s10_core_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_core_io_obj PRIVATE -O0 -g0)
 
 # Keep third_party/gamepad in its own Unity TU (avoids kHeaderSize collision with protocol_types.h)
 add_library(s10_core_gamepad_obj OBJECT
@@ -76,7 +73,6 @@ add_library(s10_core_gamepad_obj OBJECT
   "${THIRD_PARTY}/gamepad/src/udp_receiver.cpp"
 )
 set_target_properties(s10_core_gamepad_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_core_gamepad_obj PRIVATE -O0 -g0)
 
 add_library(s10_core STATIC
   $<TARGET_OBJECTS:s10_core_math_obj>

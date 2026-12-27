@@ -26,5 +26,4 @@ set_target_properties(interface PROPERTIES
     UNITY_BUILD ON
     UNITY_BUILD_BATCH_SIZE 0
 )
-target_compile_options(interface PRIVATE -O0)
 target_link_libraries(interface PUBLIC -lpthread -lm -lrt -ldl -lstdc++)

@@ -11,9 +11,9 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# Release 使用 -O2 -DNDEBUG，兼顾运行性能与编译速度/内存占用（兼容机载 ARM64 与 x86）
-set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG")
-set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG")
+# 100% 保持上游 Release 全量优化等级（-O3 -DNDEBUG），绝不降级优化等级
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
+set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG")
 
 # 警告忽略和编译选项
 add_definitions(-w)
@@ -88,7 +88,6 @@ set_target_properties(onnxruntime PROPERTIES
 add_library(s10_policy_params SHARED
   run_policy/s10_policy_params.cpp
 )
-target_compile_options(s10_policy_params PRIVATE -g0)
 
 # 2. 纯 C rcl + drdds 传输适配层（唯一依赖 drdds 的编译单元，与 s10_policy_runner / main 并行）
 add_library(s10_ros2_transport_obj OBJECT
@@ -96,20 +95,17 @@ add_library(s10_ros2_transport_obj OBJECT
   interface/user_command/dds_command_interface.cpp
 )
 set_target_properties(s10_ros2_transport_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_ros2_transport_obj PRIVATE -O0 -g0)
 ament_target_dependencies(s10_ros2_transport_obj rcl std_msgs drdds)
 
 # 3. RL 策略推理热路径（留在 s10_sdk_deploy 中，确保 --packages-select 修改策略代码也即时生效）
 add_library(s10_policy_hot_obj OBJECT
   run_policy/s10_policy_runner.cpp
 )
-target_compile_options(s10_policy_hot_obj PRIVATE -O2 -g0)
 
 # 4. 入口文件
 add_library(s10_entry_obj OBJECT
   main.cpp
 )
-target_compile_options(s10_entry_obj PRIVATE -O0 -g0)
 
 set(_s10_extra_objects "")
 set(_s10_core_libs "")
@@ -136,7 +132,6 @@ else()
     state_machine/quadruped_wheel/joint_damping_state.cpp
   )
   set_target_properties(s10_fallback_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-  target_compile_options(s10_fallback_core_obj PRIVATE -O2 -g0)
 
   add_library(s10_fallback_io_obj OBJECT
     interface/user_command/gamepad_interface.cpp
@@ -144,7 +139,6 @@ else()
     interface/network/udp_server.cpp
   )
   set_target_properties(s10_fallback_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-  target_compile_options(s10_fallback_io_obj PRIVATE -O0 -g0)
 
   list(APPEND _s10_extra_objects
     $<TARGET_OBJECTS:s10_fallback_core_obj>
