@@ -66,13 +66,19 @@ if(S10_BUILD_TRANSPORT AND S10_ROS_PYTHON AND EXISTS "${S10_ROS_PYTHON}"
   set_property(TARGET Python3::Interpreter PROPERTY IMPORTED_LOCATION "${S10_ROS_PYTHON}")
 endif()
 # 查找依赖包
-find_package(ament_cmake REQUIRED)
+if(S10_BUILD_TRANSPORT)
+  # This private archive doesn't install or export an ament package.
+  find_package(ament_cmake_core REQUIRED)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/../drdds/cmake/WorkspacePaths.cmake")
+else()
+  find_package(ament_cmake REQUIRED)
+endif()
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 if(S10_BUILD_TRANSPORT)
   include(cmake/Transport.cmake)
   target_include_directories(s10_transport PRIVATE "${S10_BUILD_TRANSPORT}/include")
-  add_library(s10_wire STATIC $<TARGET_OBJECTS:s10_transport>)
+  set_target_properties(s10_transport PROPERTIES OUTPUT_NAME s10_wire)
   return()
 endif()
 if(NOT _s10_in_tree)
@@ -129,14 +135,22 @@ if(_s10_in_tree)
   if(NOT S10_CORE_DIR)
     set(S10_CORE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
   endif()
-  # Parse the SDK's own manifest using the installed ament macro while
-  # controller translation units are being compiled.
   if(S10_WIRE_DIR)
-    unset(_AMENT_PACKAGE_NAME)
-    ament_package_xml()
-    include(cmake/Manifest.cmake)
-    s10_manifest_id("${CMAKE_CURRENT_BINARY_DIR}" preview)
-    file(GENERATE OUTPUT "${S10_CORE_DIR}/manifest.id" CONTENT "${preview}")
+    # Keep SDK package parsing independent of message generation. Use
+    # the installed ament parser, interpreter, and original input files.
+    set(parser "${ament_cmake_core_DIR}/core/package_xml_2_cmake.py")
+    set(xml "${CMAKE_CURRENT_SOURCE_DIR}/package.xml")
+    set(parsed "${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core/package.cmake")
+    set(id "${S10_CORE_DIR}/manifest.id")
+    set(probe "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Manifest.cmake")
+    add_custom_command(OUTPUT "${parsed}" "${id}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core"
+      COMMAND Python3::Interpreter "${parser}" "${xml}" "${parsed}"
+      COMMAND "${CMAKE_COMMAND}" "-Dparser=${parser}" "-Dxml=${xml}"
+        "-Dparsed=${parsed}" "-Did=${id}" -P "${probe}"
+      DEPENDS "${parser}" "${xml}" "${probe}"
+      VERBATIM)
+    add_custom_target(s10_package ALL DEPENDS "${parsed}" "${id}")
   endif()
   get_target_property(_interpreter Python3::Interpreter IMPORTED_LOCATION)
   file(GENERATE OUTPUT "${S10_CORE_DIR}/python.path" CONTENT "${_interpreter}")

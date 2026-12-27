@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.5)
 if(S10_PIPELINE AND NOT S10_CORE_DIR AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
-    AND NOT DRDDS_BATCH_GENERATORS STREQUAL "OFF" AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$"
+    AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
+    AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$"
     AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.18
     AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy/cmake/Core.cmake")
   project(drdds LANGUAGES NONE)
@@ -33,7 +34,11 @@ endif()
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18 AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$")
   list(INSERT CMAKE_MODULE_PATH 0 "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 endif()
+include(cmake/WorkspacePython.cmake)
 find_package(ament_cmake REQUIRED)
+if(S10_WIRE_DIR)
+  include(cmake/WorkspacePaths.cmake)
+endif()
 find_package(rosidl_default_generators REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)

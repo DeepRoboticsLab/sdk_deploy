@@ -35,19 +35,21 @@ add_custom_target(rl_deploy ALL
     -P "${CMAKE_CURRENT_LIST_DIR}/Sync.cmake"
   VERBATIM)
 include("${CMAKE_CURRENT_LIST_DIR}/InstallController.cmake")
-# When drdds just built the controller, its SDK subdirectory has also
-# run ament_package_xml. Always fall back to ament for conditional XML.
-set(_sdk_config "${_provider}/ros/s10")
+# The workspace parses the SDK with ament's package_xml_2_cmake.py.
+# Always let ament re-evaluate conditional XML at installation.
+set(_sdk_xml "${_source}/package.xml")
+set(_sdk_parser "${ament_cmake_core_DIR}/core/package_xml_2_cmake.py")
+set(_sdk_parsed "${_provider}/ros/s10/ament_cmake_core/package.cmake")
 set(_manifest "${_provider}/s10/manifest.id")
 if(EXISTS "${_manifest}")
   include("${CMAKE_CURRENT_LIST_DIR}/Manifest.cmake")
-  s10_manifest_id("${_sdk_config}" _current)
+  s10_manifest_id("${_sdk_xml}" "${_sdk_parser}" "${_sdk_parsed}" _current)
   file(READ "${_manifest}" _recorded)
-  file(READ "${_source}/package.xml" _xml)
+  file(READ "${_sdk_xml}" _xml)
   if(_current AND _current STREQUAL _recorded AND NOT _xml MATCHES "condition")
-    stamp("${_source}/package.xml")
-    stamp("${ament_cmake_core_DIR}/core/package_xml_2_cmake.py")
-    configure_file("${_sdk_config}/ament_cmake_core/package.cmake"
+    stamp("${_sdk_xml}")
+    stamp("${_sdk_parser}")
+    configure_file("${_sdk_parsed}"
       "${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core/package.cmake" COPYONLY)
     include("${CMAKE_CURRENT_BINARY_DIR}/ament_cmake_core/package.cmake")
     if(NOT _AMENT_PACKAGE_NAME STREQUAL PROJECT_NAME)

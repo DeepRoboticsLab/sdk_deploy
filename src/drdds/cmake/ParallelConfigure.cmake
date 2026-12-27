@@ -20,9 +20,18 @@ set(sdk "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
 set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
 
 function(drdds_configure source build)
+  set(prepare)
+  if("${build}" STREQUAL "${ros}")
+    # Use the current jobserver slot while the SDK compiles. The normal
+    # generation target still checks dependencies and validates every
+    # early header before the executable can link.
+    set(prepare COMMAND "${CMAKE_COMMAND}" "-Dros=${ros}" "-Dcore=${core}"
+      -P "${CMAKE_CURRENT_LIST_DIR}/PrepareBindings.cmake")
+  endif()
   add_custom_command(OUTPUT "${build}/Makefile"
     COMMAND "${CMAKE_COMMAND}" -S "${source}" -B "${build}" -G "${CMAKE_GENERATOR}"
       -C "${seed}" ${ARGN}
+    ${prepare}
     DEPENDS "${seed}" "${source}/CMakeLists.txt"
     VERBATIM)
 endfunction()

@@ -19,8 +19,9 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18 AND
    (NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD))
   set_target_properties(s10_control PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
 
-  set_source_files_properties(${qw}/gamepad.cpp ${qw}/keyboard.cpp run_policy/model_setup.cpp
+  set_source_files_properties(${qw}/gamepad.cpp ${qw}/keyboard.cpp interface/network/gamepad_decode.cpp
     PROPERTIES UNITY_GROUP input)
   set_source_files_properties(main.cpp ${qw}/run.cpp ${qw}/policy.cpp
-    state_machine/parameters/s10_control_parameters.cpp PROPERTIES UNITY_GROUP state_machine)
+    state_machine/parameters/s10_control_parameters.cpp run_policy/model_setup.cpp
+    PROPERTIES UNITY_GROUP state_machine)
 endif()

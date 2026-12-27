@@ -1,6 +1,13 @@
 #include "subscribe.hpp"
 #include <drdds/msg/battery_data.hpp>
 
+#if RCLCPP_VERSION_MAJOR == 28
+#include <cstdint>
+#include <rclcpp/experimental/intra_process_manager.hpp>
+extern template std::uint64_t rclcpp::experimental::IntraProcessManager::add_subscription<
+    drdds::msg::BatteryData>(rclcpp::experimental::SubscriptionIntraProcessBase::SharedPtr);
+#endif
+
 namespace s10::ros {
 using BatteryData = drdds::msg::BatteryData;
 template std::shared_ptr<rclcpp::Subscription<BatteryData>> Subscribe<BatteryData>(
