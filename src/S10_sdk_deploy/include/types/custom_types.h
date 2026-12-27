@@ -1,6 +1,10 @@
 #pragma once
 
+#ifdef S10_SEPARATE_ROS
 #include "command_types.h"
+#else
+#include "common_types.h"
+#endif
 #include <limits.h>
 #include <unistd.h>
 

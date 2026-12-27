@@ -41,12 +41,15 @@ add_custom_target(sensor_headers
 drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON)
 drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}")
 drdds_configure("${CMAKE_CURRENT_SOURCE_DIR}" "${ros}"
-  "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}")
+  "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}" "-DS10_EARLY_HEADERS=${early}")
 
+# The ROS and controller configurations can still start independently.
+add_custom_target(drdds_config ALL DEPENDS "${ros}/Makefile")
 add_custom_target(drdds ALL
   COMMAND $(MAKE) -C "${ros}"
-  DEPENDS "${ros}/Makefile"
+  DEPENDS sensor_headers
   VERBATIM)
+add_dependencies(drdds drdds_config)
 add_custom_target(s10_transport ALL
   COMMAND $(MAKE) -C "${wire}"
   DEPENDS sensor_headers
@@ -58,13 +61,9 @@ add_custom_target(s10_control ALL
 # Make configuration independent of early message generation.
 add_custom_target(transport_config ALL DEPENDS "${wire}/Makefile")
 add_dependencies(s10_transport transport_config)
-add_custom_target(verify_headers
-  COMMAND "${Python3_EXECUTABLE}" -B "${generator}" verify "${ros}/rosidl_generator_cpp" "${early}"
-  DEPENDS drdds sensor_headers
-  VERBATIM)
 add_custom_target(rl_deploy ALL
   COMMAND $(MAKE) -C "${ros}" rl_deploy/fast
-  DEPENDS verify_headers s10_control s10_transport
+  DEPENDS drdds s10_control s10_transport
   VERBATIM)
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${ros};${core};${wire};${early}")
 install(SCRIPT "${ros}/cmake_install.cmake")

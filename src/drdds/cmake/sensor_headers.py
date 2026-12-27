@@ -61,7 +61,11 @@ def generate(source, work):
 
 
 def verify(official, work):
-    for name in (work / 'headers.txt').read_text().splitlines():
+    manifest = (work / 'headers.txt').read_text().splitlines()
+    headers = {str(f.relative_to(official)) for f in (official / 'drdds/msg').rglob('*.hpp')}
+    if not headers or set(manifest) != headers:
+        raise RuntimeError('Incomplete ROSIDL sensor header set')
+    for name in manifest:
         if (work / 'include' / name).read_bytes() != (official / name).read_bytes():
             raise RuntimeError(f'Header mismatch between S10 and drdds: {name}')
 

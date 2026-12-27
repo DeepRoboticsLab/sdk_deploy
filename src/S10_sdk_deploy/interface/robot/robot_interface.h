@@ -21,6 +21,8 @@
 namespace s10::ros {
 inline Node MakeNode(const std::string& name) { return std::make_shared<rclcpp::Node>(name); }
 inline void SpinSome(const Node& node) { rclcpp::spin_some(node); }
+inline void Spin(const Node& node) { rclcpp::spin(node); }
+inline bool Ok() { return rclcpp::ok(); }
 }  // namespace s10::ros
 #endif
 

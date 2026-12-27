@@ -16,6 +16,9 @@
 #include "user_command_interface.h"
 #include "model_setup.hpp"
 #include "basic_function.hpp"
+#ifndef S10_SEPARATE_ROS
+#include "json.hpp"
+#endif
 
 namespace qw {
     class RLControlState : public StateBase {

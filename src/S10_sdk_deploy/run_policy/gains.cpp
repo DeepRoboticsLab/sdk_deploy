@@ -1,8 +1,5 @@
-#include "gains.hpp"
+#include "gain_settings.hpp"
 
 namespace s10 {
-const PolicyGains policy_gains = {
-    {80.f, 80.f, 80.f, 0.f},
-    {2.f, 2.f, 2.f, 0.8f},
-};
+const PolicyGains policy_gains = default_gains;
 }  // namespace s10

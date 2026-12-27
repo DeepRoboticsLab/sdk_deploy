@@ -33,6 +33,9 @@
 #include "heartbeat.hpp"
 #include "gamepad_packet.hpp"
 #include "user_command_interface.h"
+#ifndef S10_SEPARATE_ROS
+using json = nlohmann::json;
+#endif
 
 using namespace interface;
 using namespace types;
@@ -167,7 +170,8 @@ public:
         }
 
         // 拷贝 body 数据
-        memcpy(body, buffer + kHeaderSize, bodyLen);
+        // UdpServer passes the same buffer for the frame and its payload.
+        std::memmove(body, buffer + kHeaderSize, bodyLen);
         body[bodyLen] = '\0';
 
         return true;
@@ -175,8 +179,7 @@ public:
 
     bool ParseData(const DataInfo& dataInfo, std::string& response) {
         int type = 0, command = 0;
-        mHeartbeat_->isConntected_ = true;
-        mHeartbeat_->lastHeartbeatTime_ = std::chrono::steady_clock::now();
+        mHeartbeat_->RecordActivity();
 
         Items items;
 

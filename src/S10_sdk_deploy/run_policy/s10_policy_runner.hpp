@@ -14,6 +14,9 @@
 
 #include "policy_runner_base.hpp"
 #include "gains.hpp"
+#ifndef S10_SEPARATE_ROS
+#include "gain_settings.hpp"
+#endif
 #include <Eigen/LU>
 #include "model_setup.hpp"
 #include <ctime>
@@ -115,9 +118,14 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        // Edit the per-leg defaults in run_policy/gains.cpp.
-        kp_ = Eigen::Map<const Vec4f>(s10::policy_gains.kp).replicate(4, 1);
-        kd_ = Eigen::Map<const Vec4f>(s10::policy_gains.kd).replicate(4, 1);
+        // Edit the per-leg defaults in run_policy/gain_settings.hpp.
+#ifdef S10_SEPARATE_ROS
+        const auto& gains = s10::policy_gains;
+#else
+        const auto& gains = s10::default_gains;
+#endif
+        kp_ = Eigen::Map<const Vec4f>(gains.kp).replicate(4, 1);
+        kd_ = Eigen::Map<const Vec4f>(gains.kd).replicate(4, 1);
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);

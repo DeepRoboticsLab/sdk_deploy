@@ -14,7 +14,7 @@
 #include "user_command_interface.h"
 #include "drdds/msg/steer.hpp"
 #include "std_msgs/msg/string.hpp"
-#include "remote.hpp"
+#include "../ros/remote.hpp"
 
 #include <chrono>
 #include <cstring>

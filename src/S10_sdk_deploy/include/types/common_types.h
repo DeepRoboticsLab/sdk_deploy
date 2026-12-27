@@ -1,7 +1,11 @@
 
 #pragma once
 
+#ifdef S10_SEPARATE_ROS
 #include <Eigen/Core>
+#else
+#include <Eigen/Dense>
+#endif
 #include "command_types.h"
 #include <cstring>
 #include <functional>

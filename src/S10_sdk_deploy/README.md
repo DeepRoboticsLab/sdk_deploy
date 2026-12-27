@@ -50,9 +50,9 @@ before linking the executable against the original drdds targets.
 Nested builds use the parent Make job server. The SDK package still owns
 the installed executable. Leave the option off for separate workspaces.
 
-Edit the four joint defaults per leg in [run_policy/gains.cpp](run_policy/gains.cpp).
+Edit the four joint defaults per leg in [run_policy/gain_settings.hpp](run_policy/gain_settings.hpp).
 The order is hip X, hip Y, knee and wheel. Re-run the same colcon command.
-An edit recompiles this unit and relinks the controller. The installed
+An edit recompiles only `gains.cpp` and relinks the controller. The installed
 program picks up the new values on restart.
 
 To diagnose a generator or source grouping issue, configure a fresh workspace

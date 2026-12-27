@@ -28,3 +28,13 @@ void ConnectDdsInput(const std::shared_ptr<UserCommandInterface>& input,
 std::shared_ptr<StateBase> MakeRlController(
     RobotName name, const std::shared_ptr<ControllerData>& data);
 }  // namespace qw
+
+#ifndef S10_SEPARATE_ROS
+#define S10_FACTORY inline
+#include "hardware.ipp"
+#include "keyboard.ipp"
+#include "gamepad.ipp"
+#include "dds_input.ipp"
+#include "policy.ipp"
+#undef S10_FACTORY
+#endif

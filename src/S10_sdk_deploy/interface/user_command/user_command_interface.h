@@ -14,7 +14,11 @@
 #include <cstring>
 #include <memory>
 #include "custom_types.h"
+#ifdef S10_SEPARATE_ROS
 class MotionStateFeedback;
+#else
+#include "motion_state_feedback.hpp"
+#endif
 
 using namespace types;
 
@@ -63,3 +67,9 @@ public:
     UserCommand *usr_cmd_;
 };
 };
+
+#ifndef S10_SEPARATE_ROS
+inline uint8_t interface::UserCommandInterface::CurrentMotionState() const {
+    return msfb_->GetCurrentState();
+}
+#endif

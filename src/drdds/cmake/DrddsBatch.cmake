@@ -23,7 +23,12 @@ function(add_custom_command)
        AND NOT rule_UNPARSED_ARGUMENTS)
       set_source_files_properties(${rule_OUTPUT} PROPERTIES GENERATED TRUE)
       set(batch commands)
-      if(script MATCHES "/rosidl_generator_(cpp|type_description)$")
+      # The parallel workspace builds its early headers in a separate
+      # branch. Only the conventional in-tree pipeline can use an early
+      # rosidl_generator_cpp target. Otherwise one worker can also reuse
+      # the type graph between the C++ and the remaining generators.
+      if(S10_PIPELINE AND NOT S10_WIRE_DIR AND
+          script MATCHES "/rosidl_generator_(cpp|type_description)$")
         set(batch headers)
       endif()
       set_property(GLOBAL APPEND PROPERTY drdds_${batch}_files ${rule_OUTPUT})
@@ -105,7 +110,7 @@ function(drdds_emit_batch batch target)
   get_property(inputs GLOBAL PROPERTY drdds_${batch}_inputs)
   get_property(commands GLOBAL PROPERTY drdds_${batch})
   get_property(description GLOBAL PROPERTY drdds_description)
-  if(batch STREQUAL "headers")
+  if(batch STREQUAL "headers" OR NOT S10_PIPELINE OR S10_WIRE_DIR)
     string(PREPEND commands "${description}")
   elseif(description)
     list(APPEND inputs "${CMAKE_CURRENT_BINARY_DIR}/rosidl-headers.txt.stamp")
@@ -127,9 +132,14 @@ function(drdds_emit_batch batch target)
       VERBATIM)
     add_custom_target(${target} DEPENDS "${manifest}.stamp")
   else()
-    # Make needs an explicit check for missing secondary products.
+    # Make always runs the worker, even on a no-op build. Compare the
+    # early transport headers to the official ones on every such invocation.
+    set(check_headers)
+    if(S10_EARLY_HEADERS AND batch STREQUAL "commands")
+      set(check_headers "${S10_EARLY_HEADERS}")
+    endif()
     add_custom_target(${target}
-      COMMAND Python3::Interpreter "${worker}" "${manifest}"
+      COMMAND Python3::Interpreter "${worker}" "${manifest}" ${check_headers}
       BYPRODUCTS ${outputs} "${manifest}.stamp"
       DEPENDS ${inputs} "${worker}" "${manifest}"
       VERBATIM)
@@ -140,6 +150,9 @@ function(drdds_batch_commands)
   drdds_emit_batch(headers drdds_generate_headers)
   drdds_emit_batch(commands drdds_generate_sources)
   if(NOT TARGET drdds_generate_sources)
+    if(S10_EARLY_HEADERS)
+      message(FATAL_ERROR "Cannot compare the early S10 headers with the ROSIDL outputs")
+    endif()
     return()
   endif()
   if(TARGET drdds__rosidl_generator_type_description AND TARGET drdds_generate_headers)

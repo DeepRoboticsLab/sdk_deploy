@@ -24,3 +24,7 @@ public:
 std::string Reply(int type, int command, int error, const std::string& message,
                   const std::string& timestamp);
 }  // namespace s10::gamepad
+
+#ifndef S10_SEPARATE_ROS
+#include "gamepad_codec.ipp"
+#endif

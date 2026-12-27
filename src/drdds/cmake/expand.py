@@ -100,4 +100,11 @@ def generate(plan):
 
 
 if __name__ == '__main__':
-    generate(sys.argv[1])
+    if len(sys.argv) == 3:
+        from pathlib import Path
+        from sensor_headers import verify
+        plan, early = sys.argv[1:]
+        generate(plan)
+        verify(Path(plan).parent / 'rosidl_generator_cpp', Path(early))
+    else:
+        generate(sys.argv[1])
