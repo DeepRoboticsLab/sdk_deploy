@@ -11,10 +11,7 @@ if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
 endif()
 
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release)
-endif()
-
+# Preserve exact upstream drdds build type (no forced Release override, zero -O downgrade)
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-pipe -w)
 endif()
@@ -23,10 +20,11 @@ if(POLICY CMP0148)
   cmake_policy(SET CMP0148 OLD)
 endif()
 
-# Split generated ROSIDL translation units into balanced Unity Build shards (batch=6 -> ~4 shards
-# per target) so -O3 Release optimization saturates all CPU cores instead of serializing 1 giant TU.
+# Compile generated ROSIDL translation units via CMake Unity Build to avoid
+# redundant parsing of ROS 2 / FastCDR / Python headers across all 21 interfaces
+# while preserving every C, C++, Python, FastRTPS, and introspection target.
 set(CMAKE_UNITY_BUILD ON)
-set(CMAKE_UNITY_BUILD_BATCH_SIZE 6)
+set(CMAKE_UNITY_BUILD_BATCH_SIZE 0)
 
 set(BUILD_TESTING OFF)
 set(AMENT_CMAKE_UNINSTALL_TARGET OFF)
