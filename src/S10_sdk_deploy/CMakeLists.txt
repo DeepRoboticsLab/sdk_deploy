@@ -48,6 +48,7 @@ endif()
 find_package(rcl REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(drdds REQUIRED)
+find_package(s10_core QUIET)
 
 set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
@@ -63,9 +64,6 @@ include_directories(
   ${THIRD_PARTY}/gamepad/include
   ${THIRD_PARTY}/onnxruntime/${BUILD_PLATFORM}/include
 )
-
-# 子目录（保留 third_party/gamepad 静态库）
-add_subdirectory(interface)
 
 # 运行时路径设置
 set(CMAKE_EXE_LINKER_FLAGS "-Wl,--disable-new-dtags")
@@ -92,12 +90,7 @@ add_library(s10_policy_params SHARED
 )
 target_compile_options(s10_policy_params PRIVATE -g0)
 
-# 2. SDK 核心正交 OBJECT 库（4 核/8 核从 t=0 同时满载并行编译，彻底消除头文件交叉污染）
-#    - s10_ros2_transport_obj: 唯一引入 rclcpp / drdds 的传输层（零 Eigen 依赖，跳过 node_impl 与 __traits）
-#    - s10_gamepad_json_obj: 唯一引入 nlohmann/json 的 UDP 手柄解析（零 Eigen / 零 rclcpp 依赖）
-#    - s10_policy_hot_obj: RL 策略推理热路径（ONNX Runtime + Eigen，保持 -O2，零 rclcpp）
-#    - s10_states_eigen_obj: 硬件封装/状态机/安全控制（零 rclcpp / 零 json）
-#    - s10_cli_io_obj: 入口与轻量键盘/UDP I/O（零 Eigen / 零 rclcpp / 零 json）
+# 2. 纯 C rcl + drdds 传输适配层（唯一依赖 drdds 的编译单元，与 s10_policy_runner / main 并行）
 add_library(s10_ros2_transport_obj OBJECT
   interface/robot/hardware/ros2_transport.cpp
   interface/user_command/dds_command_interface.cpp
@@ -106,46 +99,66 @@ set_target_properties(s10_ros2_transport_obj PROPERTIES UNITY_BUILD ON UNITY_BUI
 target_compile_options(s10_ros2_transport_obj PRIVATE -O0 -g0)
 ament_target_dependencies(s10_ros2_transport_obj rcl std_msgs drdds)
 
-add_library(s10_gamepad_json_obj OBJECT
-  interface/user_command/gamepad_interface.cpp
-)
-target_compile_options(s10_gamepad_json_obj PRIVATE -O0 -g0)
-
-add_library(s10_eigen_core_obj OBJECT
+# 3. RL 策略推理热路径（留在 s10_sdk_deploy 中，确保 --packages-select 修改策略代码也即时生效）
+add_library(s10_policy_hot_obj OBJECT
   run_policy/s10_policy_runner.cpp
-  include/utils/basic_function.cpp
-  include/utils/safe_controller.cpp
-  state_machine/quadruped_wheel/rl_control_state.cpp
-  interface/robot/robot_interface.cpp
-  interface/robot/hardware/dds_interface.cpp
-  interface/robot/hardware/s10_interface.cpp
-  state_machine/state_machine_base.cpp
-  state_machine/parameters/s10_control_parameters.cpp
-  state_machine/quadruped_wheel/qw_state_machine.cpp
-  state_machine/quadruped_wheel/idle_state.cpp
-  state_machine/quadruped_wheel/standup_state.cpp
-  state_machine/quadruped_wheel/liedown_state.cpp
-  state_machine/quadruped_wheel/joint_damping_state.cpp
 )
-set_target_properties(s10_eigen_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_eigen_core_obj PRIVATE -O2 -g0)
+target_compile_options(s10_policy_hot_obj PRIVATE -O2 -g0)
 
-add_library(s10_cli_io_obj OBJECT
+# 4. 入口文件
+add_library(s10_entry_obj OBJECT
   main.cpp
-  interface/user_command/keyboard_interface.cpp
-  interface/network/udp_server.cpp
 )
-set_target_properties(s10_cli_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_cli_io_obj PRIVATE -O0 -g0)
+target_compile_options(s10_entry_obj PRIVATE -O0 -g0)
 
-# 3. 直接链接各 OBJECT 库生成 rl_deploy，免去中间 .so 链接开销；
-#    kp/kd 仍隔离在独立共享库 libs10_policy_params.so 中，配合 CMAKE_LINK_DEPENDS_NO_SHARED
-#    实现改参数仅重编 1 个微型 .cpp + 0.02s 链接，零触发 rl_deploy 重链接。
+set(_s10_extra_objects "")
+set(_s10_core_libs "")
+
+if(TARGET s10_core::s10_core)
+  # 常规 colcon 并行构建路径：s10_core 已在 t=0 与 drdds 同步编译完成
+  list(APPEND _s10_core_libs s10_core::s10_core)
+else()
+  # 独立单包兜底路径（兼容仅单独构建 S10_sdk_deploy 且未先构建 s10_core 的场景）
+  add_subdirectory(interface)
+  add_library(s10_fallback_core_obj OBJECT
+    include/utils/basic_function.cpp
+    include/utils/safe_controller.cpp
+    state_machine/quadruped_wheel/rl_control_state.cpp
+    interface/robot/robot_interface.cpp
+    interface/robot/hardware/dds_interface.cpp
+    interface/robot/hardware/s10_interface.cpp
+    state_machine/state_machine_base.cpp
+    state_machine/parameters/s10_control_parameters.cpp
+    state_machine/quadruped_wheel/qw_state_machine.cpp
+    state_machine/quadruped_wheel/idle_state.cpp
+    state_machine/quadruped_wheel/standup_state.cpp
+    state_machine/quadruped_wheel/liedown_state.cpp
+    state_machine/quadruped_wheel/joint_damping_state.cpp
+  )
+  set_target_properties(s10_fallback_core_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
+  target_compile_options(s10_fallback_core_obj PRIVATE -O2 -g0)
+
+  add_library(s10_fallback_io_obj OBJECT
+    interface/user_command/gamepad_interface.cpp
+    interface/user_command/keyboard_interface.cpp
+    interface/network/udp_server.cpp
+  )
+  set_target_properties(s10_fallback_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
+  target_compile_options(s10_fallback_io_obj PRIVATE -O0 -g0)
+
+  list(APPEND _s10_extra_objects
+    $<TARGET_OBJECTS:s10_fallback_core_obj>
+    $<TARGET_OBJECTS:s10_fallback_io_obj>
+  )
+  list(APPEND _s10_core_libs interface)
+endif()
+
+# 5. 生成 rl_deploy：对象文件直接前置，静态库 s10_core 置于其后，s10_policy_params 共享库解耦
 add_executable(rl_deploy
   $<TARGET_OBJECTS:s10_ros2_transport_obj>
-  $<TARGET_OBJECTS:s10_gamepad_json_obj>
-  $<TARGET_OBJECTS:s10_eigen_core_obj>
-  $<TARGET_OBJECTS:s10_cli_io_obj>
+  $<TARGET_OBJECTS:s10_policy_hot_obj>
+  $<TARGET_OBJECTS:s10_entry_obj>
+  ${_s10_extra_objects}
 )
 ament_target_dependencies(rl_deploy
   rcl
@@ -153,8 +166,8 @@ ament_target_dependencies(rl_deploy
   drdds
 )
 target_link_libraries(rl_deploy
+  ${_s10_core_libs}
   s10_policy_params
-  interface
   onnxruntime
   -lpthread
   -lm
