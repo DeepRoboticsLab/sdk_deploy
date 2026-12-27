@@ -23,11 +23,10 @@ if(POLICY CMP0148)
   cmake_policy(SET CMP0148 OLD)
 endif()
 
-# Compile generated ROSIDL translation units via CMake Unity Build to avoid
-# redundant parsing of ROS 2 / FastCDR / Python headers across all 21 interfaces
-# while preserving every C, C++, Python, FastRTPS, and introspection target.
+# Split generated ROSIDL translation units into balanced Unity Build shards (batch=6 -> ~4 shards
+# per target) so -O3 Release optimization saturates all CPU cores instead of serializing 1 giant TU.
 set(CMAKE_UNITY_BUILD ON)
-set(CMAKE_UNITY_BUILD_BATCH_SIZE 0)
+set(CMAKE_UNITY_BUILD_BATCH_SIZE 6)
 
 set(BUILD_TESTING OFF)
 set(AMENT_CMAKE_UNINSTALL_TARGET OFF)
