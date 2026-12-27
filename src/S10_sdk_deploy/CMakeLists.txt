@@ -52,7 +52,7 @@ include_directories(
 
 if(S10_BUILD_CORE)
   include(cmake/Core.cmake)
-  add_library(s10_archive STATIC $<TARGET_OBJECTS:s10_control>)
+  set_target_properties(s10_control PROPERTIES OUTPUT_NAME s10_archive)
   return()
 endif()
 

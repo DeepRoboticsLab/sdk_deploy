@@ -8,7 +8,8 @@ file(GLOB_RECURSE inputs FOLLOW_SYMLINKS LIST_DIRECTORIES FALSE
 list(APPEND inputs "${sdk}/main.cpp" "${sdk}/CMakeLists.txt"
   "${sdk}/third_party/onnxruntime/${platform}/lib/libonnxruntime.so")
 foreach(src IN LISTS inputs)
-  if(NOT EXISTS "${controller}" OR "${src}" IS_NEWER_THAN "${controller}")
+  # IS_NEWER_THAN is also true if the controller is missing.
+  if("${src}" IS_NEWER_THAN "${controller}")
     execute_process(
       COMMAND "${CMAKE_COMMAND}" --build "${provider}" --target rl_deploy
       RESULT_VARIABLE rc)

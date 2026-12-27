@@ -3,6 +3,21 @@
 #include "transport.hpp"
 #include <functional>
 #include <rclcpp/subscription.hpp>
+
+#if RCLCPP_VERSION_MAJOR == 28
+#include <rclcpp/context.hpp>
+#include <rclcpp/subscription_options.hpp>
+#include <rclcpp/experimental/intra_process_manager.hpp>
+
+// The same functions are used for every message. Their definitions
+// are instantiated once in subscription_registration.cpp.
+extern template std::shared_ptr<rclcpp::experimental::IntraProcessManager>
+    rclcpp::Context::get_sub_context<rclcpp::experimental::IntraProcessManager>();
+extern template rcl_subscription_options_t
+    rclcpp::SubscriptionOptionsWithAllocator<std::allocator<void>>::to_rcl_subscription_options(
+        const rclcpp::QoS&) const;
+#endif
+
 namespace s10::ros::detail {
 rclcpp::node_interfaces::NodeBaseInterface* Base(const Topics&);
 void Register(const Topics&, std::shared_ptr<rclcpp::SubscriptionBase>, const rclcpp::SubscriptionOptions&);

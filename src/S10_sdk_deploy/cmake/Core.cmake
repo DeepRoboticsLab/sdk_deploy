@@ -3,7 +3,13 @@
 add_subdirectory(interface)
 
 set(qw state_machine/quadruped_wheel)
-add_library(s10_control OBJECT
+set(_s10_group_type OBJECT)
+if(S10_BUILD_CORE)
+  # This build owns the archive. In standalone mode the parent links
+  # the objects directly into rl_deploy instead.
+  set(_s10_group_type STATIC)
+endif()
+add_library(s10_control ${_s10_group_type}
   main.cpp
   ${qw}/run.cpp
   state_machine/parameters/s10_control_parameters.cpp
