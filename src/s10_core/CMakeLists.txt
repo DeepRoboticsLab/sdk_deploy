@@ -64,18 +64,25 @@ add_library(s10_core_io_obj OBJECT
   "${S10_SDK_DIR}/interface/user_command/gamepad_interface.cpp"
   "${S10_SDK_DIR}/interface/user_command/keyboard_interface.cpp"
   "${S10_SDK_DIR}/interface/network/udp_server.cpp"
+)
+set_target_properties(s10_core_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
+target_compile_options(s10_core_io_obj PRIVATE -O0 -g0)
+
+# Keep third_party/gamepad in its own Unity TU (avoids kHeaderSize collision with protocol_types.h)
+add_library(s10_core_gamepad_obj OBJECT
   "${THIRD_PARTY}/gamepad/src/gamepad.cpp"
   "${THIRD_PARTY}/gamepad/src/retroid_gamepad.cpp"
   "${THIRD_PARTY}/gamepad/src/skydroid_gamepad.cpp"
   "${THIRD_PARTY}/gamepad/src/udp_receiver.cpp"
 )
-set_target_properties(s10_core_io_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
-target_compile_options(s10_core_io_obj PRIVATE -O0 -g0)
+set_target_properties(s10_core_gamepad_obj PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 0)
+target_compile_options(s10_core_gamepad_obj PRIVATE -O0 -g0)
 
 add_library(s10_core STATIC
   $<TARGET_OBJECTS:s10_core_math_obj>
   $<TARGET_OBJECTS:s10_core_fsm_obj>
   $<TARGET_OBJECTS:s10_core_io_obj>
+  $<TARGET_OBJECTS:s10_core_gamepad_obj>
 )
 
 install(TARGETS s10_core
