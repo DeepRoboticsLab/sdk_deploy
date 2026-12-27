@@ -13,7 +13,6 @@
 
 #include "common_types.h"
 #include "basic_function.hpp"
-#include "onnxruntime_cxx_api.h"
 
 using namespace types;
 
@@ -24,28 +23,9 @@ public:
         cmd_vel_input_.setZero();
     }
     virtual ~PolicyRunnerBase(){}
-    /**
-     * @brief use to display policy detail
-     */
-    virtual void DisplayPolicyInfo(){
-        
-    }
-
-    /**
-     * @brief Get the robot action object by run your policy
-     * @return RobotAction 
-     */
+    virtual void DisplayPolicyInfo(){}
     virtual RobotAction getRobotAction(const RobotBasicState&, const UserCommand&) = 0;
-
-    /**
-     * @brief execute function when first entering policy runner
-     */
     virtual void OnEnter() = 0;
-
-    /**
-     * @brief Set the decimation
-     * @param  d decimation
-     */
     virtual void SetDecimation(int d){
         decimation_ = d;
     }
@@ -55,4 +35,3 @@ public:
     int run_cnt_;
     Vec3f vel_delta_const_, cmd_vel_input_;
 };
-
