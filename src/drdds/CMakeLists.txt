@@ -1,4 +1,26 @@
 cmake_minimum_required(VERSION 3.5)
+# An explicit ARM build in the SDK workspace can overlap ROSIDL and
+# the controller. A stand-alone interface package has no SDK dependency.
+set(_s10_workspace OFF)
+set(_s10_source "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
+if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
+    AND "$ENV{ROS_DISTRO}" STREQUAL "jazzy" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
+    AND NOT CMAKE_TOOLCHAIN_FILE AND NOT S10_CORE_DIR
+    AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
+    AND CMAKE_CURRENT_BINARY_DIR MATCHES "/drdds$"
+    AND EXISTS "${CMAKE_CURRENT_BINARY_DIR}/colcon_command_prefix_build.sh"
+    AND EXISTS "${_s10_source}/CMakeLists.txt"
+    AND EXISTS "${_s10_source}/package.xml"
+    AND EXISTS "${_s10_source}/cmake/Unified.cmake"
+    AND EXISTS "${_s10_source}/third_party/eigen/Eigen/Core"
+    AND EXISTS "${_s10_source}/third_party/gamepad/src"
+    AND EXISTS "${_s10_source}/third_party/onnxruntime/arm/lib/libonnxruntime.so"
+    AND NOT EXISTS "${_s10_source}/COLCON_IGNORE"
+    AND NOT EXISTS "${_s10_source}/AMENT_IGNORE"
+    AND NOT EXISTS "${_s10_source}/CATKIN_IGNORE")
+  set(_s10_workspace ON)
+endif()
+option(S10_PIPELINE "Compile S10 while generating drdds in this workspace" ${_s10_workspace})
 if(S10_PIPELINE AND NOT S10_CORE_DIR AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
     AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
     AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$"
@@ -67,7 +89,6 @@ drdds_group_sources()
 
 # Optional workspace-only consumer. Ordinary standalone drdds does not
 # depend on the SDK and still builds/installs every original interface.
-option(S10_PIPELINE "Compile S10 while generating drdds in this workspace" OFF)
 if(S10_PIPELINE AND TARGET drdds__rosidl_generator_cpp AND
    EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy/cmake/Controller.cmake"
    AND NOT CMAKE_CONFIGURATION_TYPES)

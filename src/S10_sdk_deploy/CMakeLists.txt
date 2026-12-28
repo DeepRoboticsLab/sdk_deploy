@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.10)
 
-option(S10_PIPELINE "Overlap S10 compilation and ROSIDL in a two-package workspace" OFF)
+set(_s10_workspace OFF)
+if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
+    AND "$ENV{ROS_DISTRO}" STREQUAL "jazzy" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
+    AND NOT CMAKE_TOOLCHAIN_FILE AND NOT S10_BUILD_TRANSPORT AND NOT _s10_in_tree
+    AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
+    AND EXISTS "${CMAKE_CURRENT_BINARY_DIR}/../drdds/s10/controller.id")
+  set(_s10_workspace ON)
+endif()
+option(S10_PIPELINE "Overlap S10 compilation and ROSIDL in a two-package workspace" ${_s10_workspace})
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
 if(S10_PIPELINE AND NOT _s10_in_tree AND NOT S10_BUILD_CORE AND NOT S10_BUILD_TRANSPORT)
   include(cmake/Overlap.cmake)
@@ -105,7 +113,10 @@ if(S10_CORE_DIR)
   # Make the gains a normal dependency-tracked object in the first pass.
   add_library(s10_gains OBJECT run_policy/gains.cpp)
   add_executable(rl_deploy EXCLUDE_FROM_ALL $<TARGET_OBJECTS:s10_gains> ${controller_units})
-  target_link_libraries(rl_deploy s10_archive s10_wire)
+  if(TARGET s10_archive)
+    target_link_libraries(rl_deploy s10_archive)
+  endif()
+  target_link_libraries(rl_deploy s10_wire)
   set_target_properties(rl_deploy PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${S10_CORE_DIR}"
     LINKER_LANGUAGE CXX)
 else()

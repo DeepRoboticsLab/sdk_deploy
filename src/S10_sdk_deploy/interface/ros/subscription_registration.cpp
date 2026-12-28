@@ -1,12 +1,12 @@
-// Instantiate the three Jazzy registrations alongside the publisher.
-// This moves template code generation only. The installed rclcpp code
-// still creates, registers and dispatches each native subscription.
+// Share rclcpp's default allocator and context instantiations. The native
+// templated subscriptions also use the intra-process manager registrations.
 #include <rclcpp/version.h>
 #if RCLCPP_VERSION_MAJOR == 28
 #include <cstdint>
 #include <rclcpp/context.hpp>
 #include <rclcpp/subscription_options.hpp>
 #include <rclcpp/experimental/intra_process_manager.hpp>
+#ifndef S10_CONTROLLER_INPUTS
 #include <drdds/msg/joints_data.hpp>
 #include <drdds/msg/imu_data.hpp>
 #include <drdds/msg/battery_data.hpp>
@@ -18,6 +18,7 @@ template std::uint64_t rclcpp::experimental::IntraProcessManager::add_subscripti
 template std::uint64_t rclcpp::experimental::IntraProcessManager::add_subscription<
     drdds::msg::BatteryData>(rclcpp::experimental::SubscriptionIntraProcessBase::SharedPtr);
 
+#endif
 // All sensors use the same node context and default allocator.
 template std::shared_ptr<rclcpp::experimental::IntraProcessManager>
     rclcpp::Context::get_sub_context<rclcpp::experimental::IntraProcessManager>();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "endpoint.hpp"
+#include "loan.hpp"
 
 #include <rclcpp/serialization.hpp>
 #include <rclcpp/subscription_base.hpp>
@@ -47,8 +48,12 @@ public:
         callback_(msg);
     }
     void handle_loaned_message(void* msg, const rclcpp::MessageInfo&) override {
-        // Middleware owns the loan. A shared callback must never outlive it.
+#ifdef S10_LISTENER_OWNS_LOAN
+        callback_(OwnLoan(get_subscription_handle(), msg));
+#else
+        // Older executors reclaim the sample as soon as this function returns.
         callback_(type_.copy(msg));
+#endif
     }
     void handle_serialized_message(const Serialized& bytes, const rclcpp::MessageInfo&) override {
         auto msg = type_.create();

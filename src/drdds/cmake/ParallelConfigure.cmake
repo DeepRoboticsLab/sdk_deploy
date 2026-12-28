@@ -17,7 +17,15 @@ endforeach()
 file(GENERATE OUTPUT "${seed}" CONTENT "${settings}")
 
 set(sdk "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
-set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
+# On Jazzy ARM, use a single SDK archive and let the heavy translation
+# units share one configuration. Keep the split layout on other targets.
+set(_combined OFF)
+if(_s10_workspace)
+  set(_combined ON)
+  set(wire "${core}")
+else()
+  set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
+endif()
 
 function(drdds_configure source build)
   set(prepare)
@@ -32,7 +40,7 @@ function(drdds_configure source build)
     COMMAND "${CMAKE_COMMAND}" -S "${source}" -B "${build}" -G "${CMAKE_GENERATOR}"
       -C "${seed}" ${ARGN}
     ${prepare}
-    DEPENDS "${seed}" "${source}/CMakeLists.txt"
+    DEPENDS "${seed}" "${source}/CMakeLists.txt" "${CMAKE_CURRENT_LIST_FILE}"
     VERBATIM)
 endfunction()
 
@@ -47,14 +55,17 @@ add_custom_target(sensor_headers
   DEPENDS ${sensor_messages} "${generator}"
   VERBATIM)
 
-drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON)
+if(NOT _combined)
+  drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON -DS10_BUILD_TRANSPORT=OFF)
+endif()
 drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}"
-  "-DS10_ROS_PYTHON=${Python3_EXECUTABLE}")
+  "-DS10_ROS_PYTHON=${Python3_EXECUTABLE}" "-DS10_BUILD_CORE=OFF"
+  "-DS10_WORKSPACE_ARCHIVE=${_combined}")
 drdds_configure("${CMAKE_CURRENT_SOURCE_DIR}" "${ros}"
   "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}" "-DS10_EARLY_HEADERS=${early}")
 
 # The ROS and controller configurations can still start independently.
-add_custom_target(drdds_config ALL DEPENDS "${ros}/Makefile")
+add_custom_target(drdds_config DEPENDS "${ros}/Makefile")
 add_custom_target(drdds ALL
   COMMAND $(MAKE) -C "${ros}"
   DEPENDS sensor_headers
@@ -64,16 +75,21 @@ add_custom_target(s10_transport ALL
   COMMAND $(MAKE) -C "${wire}"
   DEPENDS sensor_headers
   VERBATIM)
-add_custom_target(s10_control ALL
-  COMMAND $(MAKE) -C "${core}"
-  DEPENDS "${core}/Makefile"
-  VERBATIM)
+if(NOT _combined)
+  add_custom_target(s10_control ALL
+    COMMAND $(MAKE) -C "${core}"
+    DEPENDS "${core}/Makefile"
+    VERBATIM)
+endif()
 # Make configuration independent of early message generation.
-add_custom_target(transport_config ALL DEPENDS "${wire}/Makefile")
+add_custom_target(transport_config DEPENDS "${wire}/Makefile")
 add_dependencies(s10_transport transport_config)
 add_custom_target(rl_deploy ALL
   COMMAND $(MAKE) -C "${ros}" rl_deploy/fast
-  DEPENDS drdds s10_control s10_transport
+  DEPENDS drdds s10_transport
   VERBATIM)
+if(TARGET s10_control)
+  add_dependencies(rl_deploy s10_control)
+endif()
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${ros};${core};${wire};${early}")
 install(SCRIPT "${ros}/cmake_install.cmake")

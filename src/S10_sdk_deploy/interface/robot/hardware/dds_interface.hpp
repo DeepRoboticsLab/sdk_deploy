@@ -18,6 +18,12 @@
 #include "scalar_functions.hpp"
 #include <unistd.h>
 #include "../../ros/transport.hpp"
+#include <type_traits>
+#include <utility>
+#if defined(S10_CONTROLLER_INPUTS) && defined(S10_SEPARATE_ROS) && !defined(S10_FACTORY)
+// Other users of this private target may construct native devices, too.
+#include "../../ros/subscribe.hpp"
+#endif
 
 using interface::RobotInterface;
 using interface::BATTERY_DATA_SIZE;
@@ -112,7 +118,21 @@ protected:
 public:
     int run_cnt_ = 0;
 
-    DdsInterface(const std::string &robot_name, const int &dof_num) : RobotInterface(robot_name, dof_num) {
+    DdsInterface(const std::string &robot_name, const int &dof_num)
+        : DdsInterface(robot_name, dof_num, NativeInputs{}) {}
+
+private:
+    friend class S10Interface;
+    struct NativeInputs {};
+    template<class Message>
+    static auto Subscribe(const s10::ros::Node& node, const char* topic, const rclcpp::QoS& qos,
+                          s10::ros::Callback<Message> callback) {
+        return s10::ros::Subscribe<Message>(node, topic, qos, std::move(callback));
+    }
+
+    template<class Inputs>
+    DdsInterface(const std::string &robot_name, const int &dof_num, Inputs&& inputs)
+        : RobotInterface(robot_name, dof_num) {
         std::cout << robot_name << " is using Ecan Hardware Interface" << std::endl;
         joint_pos_ = VecXf::Zero(dof_num_);
         joint_vel_ = VecXf::Zero(dof_num_);
@@ -130,14 +150,20 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        using s10::ros::Subscribe;
         joint_cmd_pub_ = s10::ros::CommandPublisher(node_);
-        joint_data_sub_ = Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
-            [this](auto msg) { Handler(std::move(msg)); });
-        imu_data_sub_ = Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", rclcpp::SensorDataQoS(),
-            [this](auto msg) { HandlerIMU(std::move(msg)); });
-        health_data_sub_ = Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", rclcpp::QoS(10),
-            [this](auto msg) { HandlerHealth(std::move(msg)); });
+        auto connect = [this](auto& owner) {
+            owner.joint_data_sub_ = owner.template Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
+                [this](auto msg) { Handler(std::move(msg)); });
+            owner.imu_data_sub_ = owner.template Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", rclcpp::SensorDataQoS(),
+                [this](auto msg) { HandlerIMU(std::move(msg)); });
+            owner.health_data_sub_ = owner.template Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", rclcpp::QoS(10),
+                [this](auto msg) { HandlerHealth(std::move(msg)); });
+        };
+        if constexpr (std::is_same_v<Inputs, NativeInputs>) {
+            connect(*this);
+        } else {
+            connect(inputs);
+        }
 
         sleep(1);
 
@@ -148,6 +174,7 @@ public:
         ResetJointError();
     }
 
+public:
     virtual ~DdsInterface() {
         delete[] pos_offset_;
         delete[] joint_dir_;

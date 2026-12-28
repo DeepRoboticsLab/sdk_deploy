@@ -1,18 +1,23 @@
 set(qw state_machine/quadruped_wheel)
-set(_s10_wire_type OBJECT)
-if(S10_BUILD_TRANSPORT)
-  set(_s10_wire_type STATIC)
+if(S10_BUILD_TRANSPORT AND S10_WORKSPACE_ARCHIVE)
+  add_subdirectory(interface)
+  include("${CMAKE_CURRENT_LIST_DIR}/Unified.cmake")
+else()
+  set(_s10_wire_type OBJECT)
+  if(S10_BUILD_TRANSPORT)
+    set(_s10_wire_type STATIC)
+  endif()
+  add_library(s10_transport ${_s10_wire_type}
+    interface/ros/joints_data.cpp
+    interface/ros/imu_data.cpp
+    interface/ros/battery_data.cpp
+    interface/ros/command.cpp
+    interface/ros/transport.cpp
+    interface/ros/subscription_registration.cpp
+    ${qw}/hardware.cpp
+    interface/ros/bindings.cpp
+    ${qw}/dds_input.cpp)
 endif()
-add_library(s10_transport ${_s10_wire_type}
-  interface/ros/joints_data.cpp
-  interface/ros/imu_data.cpp
-  interface/ros/battery_data.cpp
-  interface/ros/command.cpp
-  interface/ros/transport.cpp
-  interface/ros/subscription_registration.cpp
-  ${qw}/hardware.cpp
-  interface/ros/bindings.cpp
-  ${qw}/dds_input.cpp)
 target_compile_definitions(s10_transport PRIVATE S10_SEPARATE_ROS)
 if(rclcpp_VERSION VERSION_GREATER_EQUAL 28)
   target_compile_definitions(s10_transport PRIVATE S10_JAZZY)
@@ -26,7 +31,7 @@ else()
   ament_target_dependencies(s10_transport rclcpp std_msgs)
 endif()
 
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18 AND
+if(NOT S10_WORKSPACE_ARCHIVE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.18 AND
    (NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD))
   set_target_properties(s10_transport PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
   set_source_files_properties(interface/ros/command.cpp interface/ros/transport.cpp

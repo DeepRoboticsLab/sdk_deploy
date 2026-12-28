@@ -3,6 +3,8 @@
 #include "robot_interface.h"
 #include "dds_interface.hpp"
 
+namespace s10::ros::detail { class ControllerHardware; }
+
 class S10Interface : public DdsInterface {
 protected:
     void ResetPositionOffset() {
@@ -60,6 +62,17 @@ protected:
 
 public:
     S10Interface(const std::string &robot_name) : DdsInterface(robot_name, 16) {
+        Initialize();
+    }
+
+private:
+    friend class s10::ros::detail::ControllerHardware;
+    template<class Inputs>
+    S10Interface(const std::string& name, Inputs& inputs) : DdsInterface(name, 16, inputs) {
+        Initialize();
+    }
+
+    void Initialize() {
         battery_data_.resize(2 * BATTERY_DATA_SIZE);
 
         float init_pos_offset[16] = 
@@ -80,6 +93,7 @@ public:
         }
     }
 
+public:
     ~S10Interface() {
     }
 
