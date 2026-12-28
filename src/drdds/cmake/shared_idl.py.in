@@ -1,0 +1,117 @@
+"""One source parse per IDL across the Humble code generators in this build."""
+import fcntl
+import functools
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import sys
+
+import em
+import lark
+from lark import Token, Tree
+from rosidl_parser import parser
+
+original = parser.get_ast_from_idl_string
+directory = Path(__file__).parent / 'trees'
+directory.mkdir(exist_ok=True)
+
+
+def encode(obj):
+    if isinstance(obj, Token):
+        return [0, obj.type, obj.value]
+    if isinstance(obj, Tree):
+        return [1, obj.data, [encode(value) for value in obj.children]]
+    raise TypeError(type(obj))
+
+
+def decode(node):
+    tag, name, content = node
+    if tag == 0:
+        return Token(name, content)
+    return Tree(name, [decode(value) for value in content])
+
+
+def shared_tree(text):
+    # Key on the exact adapted IDL and parser implementation, not the filename.
+    # Lark trees are reconstructed per consumer; mutation cannot leak across runs.
+    key = hashlib.sha256((signature + text).encode('utf8')).hexdigest()
+    path = directory / (key + '.json')
+    with (directory / (key + '.lock')).open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.is_file():
+            try:
+                return decode(json.loads(path.read_text(encoding='utf8')))
+            except (ValueError, TypeError, IndexError):
+                pass
+        tree = original(text)
+        try:
+            data = encode(tree)
+        except TypeError:
+            return tree
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(data, separators=(',', ':')), encoding='utf8')
+        tmp.replace(path)
+        return tree
+
+
+if isinstance(getattr(parser, 'grammar', None), str):
+    source = Path(__file__).read_bytes().rsplit(b'# END SHARED', 1)[0]
+    signature = hashlib.sha256(Path(parser.__file__).read_bytes() +
+                               parser.grammar.encode('utf8') +
+                               lark.__version__.encode('utf8') + source).hexdigest()
+    parser.get_ast_from_idl_string = shared_tree
+
+    # The initial independent backends request IDLs in the same order.
+    # Use their existing Make slots to parse disjoint subsets first.
+    # The generator still sees the original ordered arguments. Later misses
+    # are filled on demand, including when a backend is not installed.
+    starters = ('rosidl_generator_c', 'rosidl_generator_cpp',
+                'rosidl_generator_py', 'rosidl_generator_rs')
+    tool = Path(__file__).name
+    if tool in starters and '--generator-arguments-file' in sys.argv:
+        argfile = Path(sys.argv[sys.argv.index('--generator-arguments-file') + 1])
+        paths = json.loads(argfile.read_text(encoding='utf8'))['idl_tuples']
+        inputs = [Path(*item.rsplit(':', 1)) for item in paths]
+        inputs.sort(key=lambda p: -p.stat().st_size)
+        for path in inputs[starters.index(tool)::len(starters)]:
+            shared_tree(path.read_text(encoding='utf8'))
+
+# ROSIDL expands the same templates for every message. Keep lexer results
+# within this one generator, while expanding with a fresh per-message scope.
+if getattr(em, '__version__', '') == '3.3.4':
+    normal_parse = em.Interpreter.parse
+
+    @functools.lru_cache(maxsize=128)
+    def tokenize(prefix, data):
+        scanner = em.Scanner(prefix, data)
+        return tuple(iter(scanner.one, None))
+
+    def parse(interpreter, scanner, locals=None):
+        try:
+            sequence = tokenize(scanner.prefix, scanner.rest())
+        except em.TransientParseError:
+            return normal_parse(interpreter, scanner, locals)
+        interpreter.invoke('atParse', scanner=scanner, locals=locals)
+        scanner.set('')
+        for item in sequence:
+            interpreter.invoke('atToken', token=item)
+            item.run(interpreter, locals)
+
+    em.Interpreter.parse = parse
+# END SHARED
+entry = r'@_entry@'
+jobs = [[entry]]
+for arg in sys.argv[1:]:
+    if arg == '--drdds-next':
+        jobs.append([])
+    else:
+        jobs[-1].append(arg)
+for argv in jobs:
+    sys.argv = argv
+    print('ROSIDL:', *argv, flush=True)
+    try:
+        runpy.run_path(argv[0], run_name='__main__')
+    except SystemExit as exc:
+        if exc.code not in (0, None):
+            raise
