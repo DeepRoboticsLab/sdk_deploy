@@ -66,10 +66,14 @@ find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 
-file(GLOB_RECURSE MSG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
+set(_drdds_glob)
+if(S10_EARLY_HEADERS)
+  set(_drdds_glob CONFIGURE_DEPENDS)
+endif()
+file(GLOB_RECURSE MSG_FILES ${_drdds_glob} RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/msg" "msg/*.msg")
 list(TRANSFORM MSG_FILES PREPEND "msg/")
 
-file(GLOB_RECURSE SRV_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
+file(GLOB_RECURSE SRV_FILES ${_drdds_glob} RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/srv" "srv/*.srv")
 list(TRANSFORM SRV_FILES PREPEND "srv/")
 
 include(cmake/DrddsBatch.cmake)

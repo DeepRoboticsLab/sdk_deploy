@@ -5,14 +5,14 @@ set(_controller
   ${qw}/run.cpp
   state_machine/parameters/s10_control_parameters.cpp
   ${qw}/policy.cpp
-  run_policy/model_setup.cpp
   ${qw}/hardware.cpp)
 set(_controls
   ${qw}/gamepad.cpp
   ${qw}/keyboard.cpp
   interface/network/gamepad_decode.cpp
   interface/ros/bindings.cpp
-  ${qw}/dds_input.cpp)
+  ${qw}/dds_input.cpp
+  run_policy/model_setup.cpp)
 set(_transport
   interface/ros/joints_data.cpp
   interface/ros/imu_data.cpp
@@ -30,3 +30,6 @@ if(NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD)
   set_source_files_properties(${_controls} PROPERTIES UNITY_GROUP controls)
   set_source_files_properties(${_transport} PROPERTIES UNITY_GROUP transport)
 endif()
+
+set_source_files_properties(run_policy/gains.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+add_library(s10_gains STATIC run_policy/gains.cpp)

@@ -1,0 +1,42 @@
+# All branches share the jobserver of the enclosing CMake build.
+# All paths used as Make prerequisites here are relative to the build root.
+.PHONY: controller gamepad sdk interfaces headers
+controller: gamepad sdk interfaces
+	$(MAKE) -C "@ros@" rl_deploy/fast
+	mv -f check-start "@core@/checked"
+
+.PHONY: sensor_headers drdds_config transport_config drdds s10_transport check
+sensor_headers: headers
+drdds_config: ros/Makefile
+transport_config: s10/Makefile
+drdds: interfaces
+s10_transport: gamepad sdk
+
+check:
+	touch check-start
+
+gamepad: check gamepad/Makefile
+	$(MAKE) -C gamepad
+
+sdk: check s10/Makefile headers
+	$(MAKE) -C "@core@"
+
+interfaces: check ros/Makefile headers
+	cd "@ros@" && "@Python3_EXECUTABLE@" -B "@config_dir@/interface_dependencies.py" "@CMAKE_CURRENT_SOURCE_DIR@" "@early@" "@core@" $(MAKE)
+
+headers:
+	"@Python3_EXECUTABLE@" -B "@generator@" generate "@CMAKE_CURRENT_SOURCE_DIR@" "@early@"
+
+gamepad/Makefile: workspace-options.cmake Workspace.mk | check
+	"@CMAKE_COMMAND@" -S "@sdk@" -B gamepad -G "@CMAKE_GENERATOR@" -C "@seed@" \
+	  "-DS10_BUILD_GAMEPAD=@core@" -DS10_BUILD_CORE=OFF -DS10_BUILD_TRANSPORT=OFF
+
+s10/Makefile: workspace-options.cmake Workspace.mk | check
+	"@CMAKE_COMMAND@" -S "@sdk@" -B "@core@" -G "@CMAKE_GENERATOR@" -C "@seed@" \
+	  "-DS10_BUILD_TRANSPORT=@early@" "-DS10_ROS_PYTHON=@Python3_EXECUTABLE@" \
+	  -DS10_BUILD_CORE=OFF -DS10_WORKSPACE_ARCHIVE=ON -DS10_EXTERNAL_GAMEPAD=ON
+
+ros/Makefile: workspace-options.cmake Workspace.mk | check
+	"@CMAKE_COMMAND@" -S "@CMAKE_CURRENT_SOURCE_DIR@" -B "@ros@" -G "@CMAKE_GENERATOR@" -C "@seed@" \
+	  "-DS10_CORE_DIR=@core@" "-DS10_WIRE_DIR=@wire@" "-DS10_EARLY_HEADERS=@early@"
+	"@CMAKE_COMMAND@" "-Dros=@ros@" "-Dcore=@core@" -P "@config_dir@/PrepareBindings.cmake"

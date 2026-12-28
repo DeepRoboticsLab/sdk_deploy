@@ -1,6 +1,8 @@
 #pragma once
 
+#if __has_include(<rclcpp/version.h>)
 #include <rclcpp/version.h>
+#endif
 #include <memory>
 #include <utility>
 

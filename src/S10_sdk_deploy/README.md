@@ -39,16 +39,24 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
 
-### 2.4. Optional parallel workspace build
+### 2.4. Parallel workspace build
 
-When the two packages are siblings, add `-DS10_PIPELINE=ON` to the same
-colcon command. On Humble and Jazzy with GNU Make, the independent
-controller objects compile while ROSIDL generates its bindings. The transport
+On Jazzy ARM with GNU Make and CMake 3.20 or later, the standard colcon
+command enables this mode for the two sibling packages in a fresh workspace.
+Use `-DS10_PIPELINE=OFF` to build just drdds in that workspace. A standalone
+checkout of drdds works without the SDK. For Humble or Jazzy with GNU Make
+and CMake 3.18 or later, the mode can also be selected with `-DS10_PIPELINE=ON`.
+
+The controller compiles while ROSIDL generates its bindings. The transport
 starts with C++ headers generated from the same messages in this build.
 The build verifies them byte for byte against the full ROSIDL output
 before linking the executable against the original drdds targets.
 Nested builds use the parent Make job server. The SDK package still owns
-the installed executable. Leave the option off for separate workspaces.
+the installed executable.
+
+On Jazzy ARM, rebuilding checks CMake and the inputs and outputs of the
+completed ROSIDL targets. Any missing or changed dependency sends the
+work back to Make. A clean build generates every interface from source.
 
 Edit the four joint defaults per leg in [run_policy/gain_settings.hpp](run_policy/gain_settings.hpp).
 The order is hip X, hip Y, knee and wheel. Re-run the same colcon command.

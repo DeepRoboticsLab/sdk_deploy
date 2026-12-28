@@ -138,8 +138,9 @@ function(drdds_emit_batch batch target)
     if(S10_EARLY_HEADERS AND batch STREQUAL "commands")
       set(check_headers "${S10_EARLY_HEADERS}")
     endif()
+    # Imported header checks live in the source tree. Keep that tree read-only.
     add_custom_target(${target}
-      COMMAND Python3::Interpreter "${worker}" "${manifest}" ${check_headers}
+      COMMAND Python3::Interpreter -B "${worker}" "${manifest}" ${check_headers}
       BYPRODUCTS ${outputs} "${manifest}.stamp"
       DEPENDS ${inputs} "${worker}" "${manifest}"
       VERBATIM)

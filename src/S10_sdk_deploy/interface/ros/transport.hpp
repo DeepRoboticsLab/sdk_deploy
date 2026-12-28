@@ -3,7 +3,9 @@
 #include "context.hpp"
 #include <functional>
 #include <rclcpp/qos.hpp>
+#if __has_include(<rclcpp/version.h>)
 #include <rclcpp/version.h>
+#endif
 #ifdef S10_SEPARATE_ROS
 #include <drdds/msg/detail/joints_data_cmd__struct.hpp>
 #else

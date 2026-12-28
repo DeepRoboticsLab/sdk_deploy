@@ -1,6 +1,8 @@
 set(qw state_machine/quadruped_wheel)
 if(S10_BUILD_TRANSPORT AND S10_WORKSPACE_ARCHIVE)
-  add_subdirectory(interface)
+  if(NOT S10_EXTERNAL_GAMEPAD)
+    add_subdirectory(interface)
+  endif()
   include("${CMAKE_CURRENT_LIST_DIR}/Unified.cmake")
 else()
   set(_s10_wire_type OBJECT)
@@ -19,7 +21,15 @@ else()
     ${qw}/dds_input.cpp)
 endif()
 target_compile_definitions(s10_transport PRIVATE S10_SEPARATE_ROS)
-if(rclcpp_VERSION VERSION_GREATER_EQUAL 28)
+# Older CMake Makefile scanners follow even inactive preprocessor branches.
+# Give the SDK a separate declaration-only include and leave the public
+# header-only path free to include the editable values.
+target_include_directories(s10_transport BEFORE PRIVATE "${CMAKE_CURRENT_LIST_DIR}/controller")
+if(rclcpp_VERSION VERSION_LESS 16)
+  # Foxy uses a different callback allocator and SubscriptionBase API.
+  # Have Node construct and register its native typed listeners directly.
+  target_compile_definitions(s10_transport PRIVATE S10_LEGACY_RCLCPP)
+elseif(rclcpp_VERSION VERSION_GREATER_EQUAL 28)
   target_compile_definitions(s10_transport PRIVATE S10_JAZZY)
 endif()
 if(S10_BUILD_TRANSPORT AND TARGET rclcpp::rclcpp AND std_msgs_TARGETS)

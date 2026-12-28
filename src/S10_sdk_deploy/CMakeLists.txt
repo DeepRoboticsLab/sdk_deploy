@@ -10,7 +10,7 @@ if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
 endif()
 option(S10_PIPELINE "Overlap S10 compilation and ROSIDL in a two-package workspace" ${_s10_workspace})
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
-if(S10_PIPELINE AND NOT _s10_in_tree AND NOT S10_BUILD_CORE AND NOT S10_BUILD_TRANSPORT)
+if(S10_PIPELINE AND NOT _s10_in_tree AND NOT S10_BUILD_CORE AND NOT S10_BUILD_TRANSPORT AND NOT S10_BUILD_GAMEPAD)
   include(cmake/Overlap.cmake)
   if(_s10_ready)
     return()
@@ -57,6 +57,13 @@ include_directories(
   ${THIRD_PARTY}/gamepad/include
   ${THIRD_PARTY}/onnxruntime/${BUILD_PLATFORM}/include
 )
+
+if(S10_BUILD_GAMEPAD)
+  # No ROSIDL files are needed for the vendor gamepad sources.
+  add_subdirectory(interface)
+  set_target_properties(interface PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${S10_BUILD_GAMEPAD}/interface")
+  return()
+endif()
 
 if(S10_BUILD_CORE)
   include(cmake/Core.cmake)
@@ -110,13 +117,18 @@ if(_s10_in_tree)
   list(APPEND CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 endif()
 if(S10_CORE_DIR)
-  # Make the gains a normal dependency-tracked object in the first pass.
-  add_library(s10_gains OBJECT run_policy/gains.cpp)
-  add_executable(rl_deploy EXCLUDE_FROM_ALL $<TARGET_OBJECTS:s10_gains> ${controller_units})
-  if(TARGET s10_archive)
-    target_link_libraries(rl_deploy s10_archive)
+  if(S10_CORE_DIR STREQUAL S10_WIRE_DIR)
+    # Keep the just-edited gains independent of both the controller archive
+    # and the complete ROSIDL tree. Make checks them in the SDK build.
+    add_library(policy_defaults STATIC IMPORTED)
+    set_target_properties(policy_defaults PROPERTIES IMPORTED_LOCATION "${S10_WIRE_DIR}/libs10_gains.a")
+    add_executable(rl_deploy EXCLUDE_FROM_ALL run_policy/gains.hpp)
+    target_link_libraries(rl_deploy s10_wire policy_defaults)
+  else()
+    add_library(s10_gains OBJECT run_policy/gains.cpp)
+    add_executable(rl_deploy EXCLUDE_FROM_ALL $<TARGET_OBJECTS:s10_gains> ${controller_units})
+    target_link_libraries(rl_deploy s10_archive s10_wire)
   endif()
-  target_link_libraries(rl_deploy s10_wire)
   set_target_properties(rl_deploy PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${S10_CORE_DIR}"
     LINKER_LANGUAGE CXX)
 else()

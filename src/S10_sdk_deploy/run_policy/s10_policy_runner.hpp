@@ -13,10 +13,7 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
-#include "gains.hpp"
-#ifndef S10_SEPARATE_ROS
-#include "gain_settings.hpp"
-#endif
+#include <s10/policy_defaults.hpp>
 #include <Eigen/LU>
 #include "model_setup.hpp"
 #include <ctime>
@@ -119,11 +116,7 @@ public:
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
         // Edit the per-leg defaults in run_policy/gain_settings.hpp.
-#ifdef S10_SEPARATE_ROS
-        const auto& gains = s10::policy_gains;
-#else
-        const auto& gains = s10::default_gains;
-#endif
+        const auto& gains = s10::PolicyDefaults();
         kp_ = Eigen::Map<const Vec4f>(gains.kp).replicate(4, 1);
         kd_ = Eigen::Map<const Vec4f>(gains.kd).replicate(4, 1);
         

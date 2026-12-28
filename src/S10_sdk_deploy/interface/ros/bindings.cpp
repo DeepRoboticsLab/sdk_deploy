@@ -1,4 +1,9 @@
+#ifdef S10_LEGACY_RCLCPP
+#include "remote.hpp"
+#include <rclcpp/node.hpp>
+#else
 #include "endpoint.hpp"
+#endif
 #include "drdds/msg/steer.hpp"
 #include "std_msgs/msg/string.hpp"
 
@@ -8,6 +13,9 @@ namespace s10::ros {
 template<typename Message>
 RemoteListener ListenForCommand(const Node& node, const char* topic,
     std::function<void(std::shared_ptr<Message>)> callback) {
+#ifdef S10_LEGACY_RCLCPP
+    return node->create_subscription<Message>(topic, 10, std::move(callback));
+#else
     const detail::Binding binding{
         rosidl_typesupport_cpp::get_message_type_support_handle<Message>(),
         []() -> detail::AnyMessage { return std::make_shared<Message>(); },
@@ -18,6 +26,7 @@ RemoteListener ListenForCommand(const Node& node, const char* topic,
         [callback = std::move(callback)](detail::AnyMessage msg) {
             callback(std::static_pointer_cast<Message>(std::move(msg)));
         });
+#endif
 }
 
 using Axes = drdds::msg::Steer;

@@ -1,6 +1,8 @@
 // Share rclcpp's default allocator and context instantiations. The native
 // templated subscriptions also use the intra-process manager registrations.
+#if __has_include(<rclcpp/version.h>)
 #include <rclcpp/version.h>
+#endif
 #if RCLCPP_VERSION_MAJOR == 28
 #include <cstdint>
 #include <rclcpp/context.hpp>

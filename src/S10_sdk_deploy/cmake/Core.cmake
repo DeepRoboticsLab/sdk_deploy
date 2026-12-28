@@ -20,6 +20,10 @@ add_library(s10_control ${_s10_group_type}
   interface/network/gamepad_decode.cpp)
 
 target_compile_definitions(s10_control PRIVATE S10_SEPARATE_ROS)
+# Older CMake Makefile scanners follow even inactive preprocessor branches.
+# Give the SDK a separate declaration-only include and leave the public
+# header-only path free to include the editable values.
+target_include_directories(s10_control BEFORE PRIVATE "${CMAKE_CURRENT_LIST_DIR}/controller")
 
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18 AND
    (NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD))

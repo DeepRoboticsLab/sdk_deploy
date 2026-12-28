@@ -1,5 +1,7 @@
 #include "context.hpp"
+#ifndef S10_LEGACY_RCLCPP
 #include "typed_listener.hpp"
+#endif
 
 #include <builtin_interfaces/msg/time.hpp>
 #include <rclcpp/executors.hpp>
@@ -16,6 +18,7 @@ void Shutdown() { rclcpp::shutdown(); }
 bool Ok() { return rclcpp::ok(); }
 double Seconds(const builtin_interfaces::msg::Time& stamp) { return rclcpp::Time(stamp).seconds(); }
 
+#ifndef S10_LEGACY_RCLCPP
 namespace detail {
 rclcpp::node_interfaces::NodeBaseInterface* Base(const Topics& topics) {
     return topics->get_node_base_interface();
@@ -33,4 +36,5 @@ RemoteListener MakeRemoteListener(const Node& node, const char* topic,
     return sub;
 }
 }  // namespace detail
+#endif
 }  // namespace s10::ros

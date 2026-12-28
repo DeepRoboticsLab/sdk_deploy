@@ -1,6 +1,5 @@
-# All three branches consume the same GNU Make jobserver tokens. The
-# controller core can start immediately. Its ROS transport needs only C++
-# message headers, not the complete set of language bindings and libraries.
+# Share the parent GNU Make jobserver across all branches. The transport
+# can compile as soon as the C++ message headers are available.
 set(core "${CMAKE_CURRENT_BINARY_DIR}/s10")
 set(ros "${CMAKE_CURRENT_BINARY_DIR}/ros")
 set(seed "${CMAKE_CURRENT_BINARY_DIR}/workspace-options.cmake")
@@ -17,15 +16,6 @@ endforeach()
 file(GENERATE OUTPUT "${seed}" CONTENT "${settings}")
 
 set(sdk "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
-# On Jazzy ARM, use a single SDK archive and let the heavy translation
-# units share one configuration. Keep the split layout on other targets.
-set(_combined OFF)
-if(_s10_workspace)
-  set(_combined ON)
-  set(wire "${core}")
-else()
-  set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
-endif()
 
 function(drdds_configure source build)
   set(prepare)
@@ -49,18 +39,35 @@ set(generator "${CMAKE_CURRENT_LIST_DIR}/sensor_headers.py")
 if(NOT Python3_EXECUTABLE)
   find_program(Python3_EXECUTABLE python3 REQUIRED)
 endif()
+# Jazzy ARM can share one SDK configuration for the controller and transport.
+if(_s10_workspace)
+  set(wire "${core}")
+  set(config_dir "${CMAKE_CURRENT_LIST_DIR}")
+  configure_file("${config_dir}/Workspace.mk.in" "${CMAKE_CURRENT_BINARY_DIR}/Workspace.mk" @ONLY)
+  add_custom_target(rl_deploy ALL
+    COMMAND $(MAKE) -f Workspace.mk
+    VERBATIM)
+  foreach(action IN ITEMS sensor_headers drdds_config transport_config drdds s10_transport)
+    add_custom_target(${action}
+      COMMAND $(MAKE) -f Workspace.mk ${action}
+      VERBATIM)
+  endforeach()
+  set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${ros};${core};${early};${CMAKE_CURRENT_BINARY_DIR}/gamepad;${CMAKE_CURRENT_BINARY_DIR}/ros.dependencies;${CMAKE_CURRENT_BINARY_DIR}/ros.dependencies.tmp;${CMAKE_CURRENT_BINARY_DIR}/check-start")
+  install(SCRIPT "${ros}/cmake_install.cmake")
+  return()
+endif()
+
+set(wire "${CMAKE_CURRENT_BINARY_DIR}/transport")
 file(GLOB_RECURSE sensor_messages CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/msg/*.msg")
 add_custom_target(sensor_headers
   COMMAND "${Python3_EXECUTABLE}" -B "${generator}" generate "${CMAKE_CURRENT_SOURCE_DIR}" "${early}"
   DEPENDS ${sensor_messages} "${generator}"
   VERBATIM)
 
-if(NOT _combined)
-  drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON -DS10_BUILD_TRANSPORT=OFF)
-endif()
+drdds_configure("${sdk}" "${core}" -DS10_BUILD_CORE=ON -DS10_BUILD_TRANSPORT=OFF)
 drdds_configure("${sdk}" "${wire}" "-DS10_BUILD_TRANSPORT=${early}"
   "-DS10_ROS_PYTHON=${Python3_EXECUTABLE}" "-DS10_BUILD_CORE=OFF"
-  "-DS10_WORKSPACE_ARCHIVE=${_combined}")
+  "-DS10_WORKSPACE_ARCHIVE=OFF")
 drdds_configure("${CMAKE_CURRENT_SOURCE_DIR}" "${ros}"
   "-DS10_CORE_DIR=${core}" "-DS10_WIRE_DIR=${wire}" "-DS10_EARLY_HEADERS=${early}")
 
@@ -75,21 +82,16 @@ add_custom_target(s10_transport ALL
   COMMAND $(MAKE) -C "${wire}"
   DEPENDS sensor_headers
   VERBATIM)
-if(NOT _combined)
-  add_custom_target(s10_control ALL
-    COMMAND $(MAKE) -C "${core}"
-    DEPENDS "${core}/Makefile"
-    VERBATIM)
-endif()
+add_custom_target(s10_control ALL
+  COMMAND $(MAKE) -C "${core}"
+  DEPENDS "${core}/Makefile"
+  VERBATIM)
 # Make configuration independent of early message generation.
 add_custom_target(transport_config DEPENDS "${wire}/Makefile")
 add_dependencies(s10_transport transport_config)
 add_custom_target(rl_deploy ALL
   COMMAND $(MAKE) -C "${ros}" rl_deploy/fast
-  DEPENDS drdds s10_transport
+  DEPENDS drdds s10_transport s10_control
   VERBATIM)
-if(TARGET s10_control)
-  add_dependencies(rl_deploy s10_control)
-endif()
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${ros};${core};${wire};${early}")
 install(SCRIPT "${ros}/cmake_install.cmake")

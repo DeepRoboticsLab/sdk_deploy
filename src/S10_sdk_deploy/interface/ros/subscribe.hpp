@@ -4,7 +4,9 @@
 #include <functional>
 #include <rclcpp/subscription.hpp>
 
-#if RCLCPP_VERSION_MAJOR == 28
+#ifdef S10_LEGACY_RCLCPP
+#include <rclcpp/node.hpp>
+#elif RCLCPP_VERSION_MAJOR == 28
 #include <rclcpp/context.hpp>
 #include <rclcpp/subscription_options.hpp>
 #include <rclcpp/experimental/intra_process_manager.hpp>
@@ -33,6 +35,9 @@ std::shared_ptr<Listener<Message>> Subscribe(
     std::function<void(std::shared_ptr<Message>)> callback) {
     using Subscriber = rclcpp::Subscription<Message>;
     static_assert(std::is_same_v<Listener<Message>, Subscriber>);
+#ifdef S10_LEGACY_RCLCPP
+    return node->create_subscription<Message>(topic, qos, std::move(callback));
+#else
     const rclcpp::SubscriptionOptions options;
     auto topics = GetTopics(node);
     auto* base = detail::Base(topics);
@@ -44,5 +49,6 @@ std::shared_ptr<Listener<Message>> Subscribe(
     sub->post_init_setup(base, qos, options);
     detail::Register(topics, sub, options);
     return sub;
+#endif
 }
 }  // namespace s10::ros
