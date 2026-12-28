@@ -13,9 +13,12 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include "s10_policy_gains.hpp"
+#include <Eigen/LU>
 #include <ctime>
 #include <cmath>
 #include <utility>
+#include <algorithm>
 #include <onnxruntime_cxx_api.h>
 #include <onnxruntime_c_api.h>
 
@@ -112,8 +115,9 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        const auto gains = s10_policy_gains::default_gains();
+        kp_ = Vec4f(gains.kp[0], gains.kp[1], gains.kp[2], gains.kp[3]).replicate(4, 1);
+        kd_ = Vec4f(gains.kd[0], gains.kd[1], gains.kd[2], gains.kd[3]).replicate(4, 1);
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);
@@ -144,21 +148,14 @@ public:
         const std::vector<std::string>& to, 
         int default_index = 0) 
     {
-        std::unordered_map<std::string, int> idx_map;
-        for (int i = 0; i < from.size(); ++i) {
-            idx_map[from[i]] = i;
-        }
-
+        // Both joint name lists have 16 entries. Match the final occurrence,
+        // just like the assignment into the original name-to-index table.
         std::vector<int> perm;
+        perm.reserve(to.size());
         for (const auto& name : to) {
-            auto it = idx_map.find(name);
-            if (it != idx_map.end()) {
-                perm.push_back(it->second);
-            } else {
-                perm.push_back(default_index);  // 如果找不到，就填默认值
-            }
+            auto it = std::find(from.rbegin(), from.rend(), name);
+            perm.push_back(it == from.rend() ? default_index : int(it.base() - from.begin() - 1));
         }
-
         return perm;
     }
 
@@ -183,13 +180,10 @@ public:
             input_observationShape.size()
         );
 
-        std::vector<Ort::Value> inputs;
-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
-        
         auto outputs = session_.Run(
             Ort::RunOptions{nullptr},
             input_names_,
-            inputs.data(),
+            &input_tensor,
             1,
             output_names_,
             1
@@ -213,12 +207,14 @@ public:
         joint_pos_rl.segment(12, 4).setZero();
 
         joint_pos_rl -= dof_default_eigen_policy;
-        current_observation_<<base_omgea, 
-                              projected_gravity, 
-                              command, 
-                              joint_pos_rl, 
-                              joint_vel_rl, 
-                              last_action_eigen;
+        // Flatten exactly 3+3+3+16+16+16 floats into the existing ONNX input.
+        float* dst = current_observation_.data();
+        dst = std::copy_n(base_omgea.data(), 3, dst);
+        dst = std::copy_n(projected_gravity.data(), 3, dst);
+        dst = std::copy_n(command.data(), 3, dst);
+        dst = std::copy_n(joint_pos_rl.data(), action_dim, dst);
+        dst = std::copy_n(joint_vel_rl.data(), action_dim, dst);
+        std::copy_n(last_action_eigen.data(), action_dim, dst);
 
         current_action_eigen = Onnx_infer(current_observation_);
         last_action_eigen = current_action_eigen;
@@ -242,7 +238,7 @@ public:
         tmp_action_eigen += dof_default_eigen_robot;
         
         for (int i = 0; i < 4; ++i){
-            robot_action.goal_joint_pos.segment(i*4, 3) = tmp_action_eigen.segment(i*4, 3);
+            std::copy_n(tmp_action_eigen.data() + i*4, 3, robot_action.goal_joint_pos.data() + i*4);
             robot_action.goal_joint_vel(i*4+3) = tmp_action_eigen(i*4+3);
         }
 
