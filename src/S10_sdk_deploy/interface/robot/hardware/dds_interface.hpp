@@ -10,6 +10,7 @@
  */
 
 #pragma once
+#include "s10_topics.hpp"
 
 
 #include "common_types.h"
@@ -49,10 +50,10 @@ protected:
     double time_stamp_;
     float remain_bat;
 
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub_;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub_;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub_;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub_;
+    s10::Sender<drdds::msg::JointsDataCmd> joint_cmd_pub_;
+    std::shared_ptr<s10::Subscription<drdds::msg::JointsData>> joint_data_sub_;
+    std::shared_ptr<s10::Subscription<drdds::msg::ImuData>> imu_data_sub_;
+    std::shared_ptr<s10::Subscription<drdds::msg::BatteryData>> health_data_sub_;
 
 
     bool IsDataUpdatedFinished() {
@@ -73,7 +74,7 @@ protected:
         while (!IsDataUpdatedFinished()) {
             ++cnt;
             this->RefreshRobotData();
-            rclcpp::spin_some(this->get_node());
+            s10::spin_some(this->get_node());
             current_joint_pos = this->GetJointPosition();
 
             for (int i = 0; i < dof_num_; ++i) {
@@ -124,12 +125,12 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
+        joint_cmd_pub_ = s10::advertise<drdds::msg::JointsDataCmd>(*node_, "/JOINTS_CMD", 10);
+        joint_data_sub_ = s10::subscribe<drdds::msg::JointsData>(*node_,"/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
                                     std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
-        imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", rclcpp::SensorDataQoS(),
+        imu_data_sub_ = s10::subscribe<drdds::msg::ImuData>(*node_,"/IMU_DATA", rclcpp::SensorDataQoS(),
                                     std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
-        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
+        health_data_sub_ = s10::subscribe<drdds::msg::BatteryData>(*node_,"/BATTERY_DATA", 10,
                                     std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
         
         sleep(1);
@@ -199,7 +200,7 @@ public:
                 msg.data.joints_data[i].control_word = control_word[j];
             }
             std::cout << "ResetJointError publish!! \n" << std::endl;
-            joint_cmd_pub_->publish(msg);
+            s10::publish(joint_cmd_pub_, msg);
             usleep(10 * 1000);
         }
     }
@@ -218,7 +219,7 @@ public:
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
         std::cout << "SetJointCommand publish!! \n" << std::endl;
-        joint_cmd_pub_->publish(msg);
+        s10::publish(joint_cmd_pub_, msg);
     }
 
     virtual VecXf GetMotorTemperture() {
