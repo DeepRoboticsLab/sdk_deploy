@@ -1,4 +1,4 @@
-"""Track the completed, private Jazzy ROSIDL tree as a single dependency.
+"""Track the completed, private ROSIDL tree as a single dependency.
 
 CMake still checks for regeneration. Run the normal Make rules after any
 input or output change, and always compare the sensor headers. The SDK and

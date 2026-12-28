@@ -2,13 +2,17 @@ cmake_minimum_required(VERSION 3.10)
 
 set(_s10_workspace OFF)
 if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
-    AND "$ENV{ROS_DISTRO}" STREQUAL "jazzy" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
+    AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
     AND NOT CMAKE_TOOLCHAIN_FILE AND NOT S10_BUILD_TRANSPORT AND NOT _s10_in_tree
     AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
     AND EXISTS "${CMAKE_CURRENT_BINARY_DIR}/../drdds/s10/controller.id")
   set(_s10_workspace ON)
 endif()
-option(S10_PIPELINE "Overlap S10 compilation and ROSIDL in a two-package workspace" ${_s10_workspace})
+set(S10_PIPELINE "AUTO" CACHE STRING "Overlap S10 compilation and ROSIDL (AUTO, ON, OFF)")
+set_property(CACHE S10_PIPELINE PROPERTY STRINGS AUTO ON OFF)
+if(S10_PIPELINE STREQUAL "AUTO")
+  set(S10_PIPELINE "${_s10_workspace}")
+endif()
 set(BUILD_PLATFORM "x86" CACHE STRING "Target platform (x86 or arm)")
 if(S10_PIPELINE AND NOT _s10_in_tree AND NOT S10_BUILD_CORE AND NOT S10_BUILD_TRANSPORT AND NOT S10_BUILD_GAMEPAD)
   include(cmake/Overlap.cmake)

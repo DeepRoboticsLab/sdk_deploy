@@ -39,7 +39,7 @@ set(generator "${CMAKE_CURRENT_LIST_DIR}/sensor_headers.py")
 if(NOT Python3_EXECUTABLE)
   find_program(Python3_EXECUTABLE python3 REQUIRED)
 endif()
-# Jazzy ARM can share one SDK configuration for the controller and transport.
+# Native Humble and Jazzy builds share a configuration for the controller and transport.
 if(_s10_workspace)
   set(wire "${core}")
   set(config_dir "${CMAKE_CURRENT_LIST_DIR}")

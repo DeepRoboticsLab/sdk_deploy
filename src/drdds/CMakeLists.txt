@@ -3,8 +3,19 @@ cmake_minimum_required(VERSION 3.5)
 # the controller. A stand-alone interface package has no SDK dependency.
 set(_s10_workspace OFF)
 set(_s10_source "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy")
+# A cached ON/OFF default becomes stale if the sibling is moved or ignored.
+# Ask Make to reconfigure when its availability changes, even without -D flags.
+if(NOT S10_CORE_DIR AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
+    AND CMAKE_GENERATOR STREQUAL "Unix Makefiles")
+  file(GLOB _s10_layout CONFIGURE_DEPENDS
+    "${_s10_source}/CMakeLists.txt" "${_s10_source}/package.xml"
+    "${_s10_source}/cmake/Unified.cmake" "${_s10_source}/third_party/eigen/Eigen/Core"
+    "${_s10_source}/third_party/gamepad/src"
+    "${_s10_source}/third_party/onnxruntime/arm/lib/libonnxruntime.so"
+    "${_s10_source}/COLCON_IGNORE" "${_s10_source}/AMENT_IGNORE" "${_s10_source}/CATKIN_IGNORE")
+endif()
 if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
-    AND "$ENV{ROS_DISTRO}" STREQUAL "jazzy" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
+    AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$" AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.20
     AND NOT CMAKE_TOOLCHAIN_FILE AND NOT S10_CORE_DIR
     AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
     AND CMAKE_CURRENT_BINARY_DIR MATCHES "/drdds$"
@@ -20,7 +31,19 @@ if(BUILD_PLATFORM STREQUAL "arm" AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
     AND NOT EXISTS "${_s10_source}/CATKIN_IGNORE")
   set(_s10_workspace ON)
 endif()
-option(S10_PIPELINE "Compile S10 while generating drdds in this workspace" ${_s10_workspace})
+set(S10_PIPELINE "AUTO" CACHE STRING "Compile S10 while generating drdds (AUTO, ON, OFF)")
+set_property(CACHE S10_PIPELINE PROPERTY STRINGS AUTO ON OFF)
+if(S10_PIPELINE STREQUAL "AUTO")
+  set(S10_PIPELINE "${_s10_workspace}")
+endif()
+if(NOT S10_CORE_DIR AND (NOT EXISTS "${_s10_source}/CMakeLists.txt"
+    OR EXISTS "${_s10_source}/COLCON_IGNORE" OR EXISTS "${_s10_source}/AMENT_IGNORE"
+    OR EXISTS "${_s10_source}/CATKIN_IGNORE"))
+  set(S10_PIPELINE OFF)
+endif()
+if(NOT S10_CORE_DIR)
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/pipeline.mode" CONTENT "${S10_PIPELINE}")
+endif()
 if(S10_PIPELINE AND NOT S10_CORE_DIR AND CMAKE_GENERATOR STREQUAL "Unix Makefiles"
     AND (NOT DEFINED DRDDS_BATCH_GENERATORS OR DRDDS_BATCH_GENERATORS)
     AND "$ENV{ROS_DISTRO}" MATCHES "^(humble|jazzy)$"
@@ -86,6 +109,10 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 if(DRDDS_COLLECTING)
   set(DRDDS_COLLECTING FALSE)
   drdds_batch_commands()
+  if("$ENV{ROS_DISTRO}" STREQUAL "jazzy" AND NOT AMENT_CMAKE_SYMLINK_INSTALL
+      AND TARGET drdds__rosidl_generator_c AND TARGET drdds__rosidl_typesupport_introspection_c)
+    include(cmake/InstallTypeSupport.cmake)
+  endif()
 endif()
 
 include(cmake/DrddsUnity.cmake)

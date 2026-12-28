@@ -21,7 +21,8 @@ set(_transport
   interface/ros/transport.cpp
   interface/ros/subscription_registration.cpp)
 add_library(s10_transport STATIC ${_controller} ${_controls} ${_transport})
-if(rclcpp_VERSION VERSION_GREATER_EQUAL 28 AND rclcpp_VERSION VERSION_LESS 29)
+if((rclcpp_VERSION VERSION_GREATER_EQUAL 28 AND rclcpp_VERSION VERSION_LESS 29) OR
+   (rclcpp_VERSION VERSION_GREATER_EQUAL 16 AND rclcpp_VERSION VERSION_LESS 17))
   target_compile_definitions(s10_transport PRIVATE S10_CONTROLLER_INPUTS)
 endif()
 if(NOT DEFINED CMAKE_UNITY_BUILD OR CMAKE_UNITY_BUILD)

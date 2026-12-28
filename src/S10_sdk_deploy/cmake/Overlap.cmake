@@ -3,6 +3,14 @@
 # package owns installation and the ament index, including ros2 run.
 get_filename_component(_provider "${CMAKE_BINARY_DIR}/../drdds" ABSOLUTE)
 set(_controller "${_provider}/s10/rl_deploy")
+if(EXISTS "${_provider}/pipeline.mode")
+  # A package-only rebuild may still have artifacts from a prior workspace.
+  configure_file("${_provider}/pipeline.mode" "${CMAKE_CURRENT_BINARY_DIR}/pipeline.mode" COPYONLY)
+  file(READ "${_provider}/pipeline.mode" _enabled)
+  if(NOT _enabled)
+    return()
+  endif()
+endif()
 if(NOT EXISTS "${_controller}" OR NOT EXISTS "${_provider}/s10/controller.id")
   return()
 endif()
