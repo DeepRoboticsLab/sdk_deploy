@@ -12,7 +12,15 @@
 
 #include "common_types.h"
 #include <atomic>
+#ifdef S10_BUILD_INTERNAL_LIGHT_QW_HEADER
+#include <array>
+#include <limits>
+#include <mutex>
+namespace rclcpp { class Node; }
+namespace interface { std::shared_ptr<rclcpp::Node> make_default_node(); }
+#else
 #include "rclcpp/rclcpp.hpp"
+#endif
 using namespace types;
 
 namespace interface{
@@ -30,7 +38,11 @@ public:
     RobotInterface(const std::string& robot_name, int dof_num):robot_name_(robot_name), dof_num_(dof_num){
         start_flag_ = true;
         joint_cmd_ = Eigen::Matrix<float, Eigen::Dynamic, 5>::Zero(dof_num_, 5);
+#ifdef S10_BUILD_INTERNAL_LIGHT_QW_HEADER
+        node_ = make_default_node();
+#else
         node_ = std::make_shared<rclcpp::Node>("rl_deploy");
+#endif
 
     }
     virtual ~RobotInterface(){};
@@ -39,9 +51,9 @@ public:
     const int dof_num_;
     Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
     std::atomic<bool> start_flag_;
-    rclcpp::Node::SharedPtr node_;
+    std::shared_ptr<rclcpp::Node> node_;
 
-    rclcpp::Node::SharedPtr get_node() {
+    std::shared_ptr<rclcpp::Node> get_node() {
         return node_;
     }
     /**
