@@ -38,6 +38,8 @@ class ThreadPool;
 class GamepadInterface;
 
 class UdpServer {
+    // The vendor driver also defines a two-byte kHeaderSize.
+    static constexpr int kHeaderSize = types::kHeaderSize;
 public:
     UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
         mThreadPool_ = std::make_unique<ThreadPool>(10);

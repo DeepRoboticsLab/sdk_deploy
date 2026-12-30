@@ -21,6 +21,8 @@
 #include "common_types.h"
 
 class MultiPktFrame {
+    // The vendor driver also defines a two-byte kHeaderSize.
+    static constexpr int kHeaderSize = types::kHeaderSize;
 public:
     struct FrameBuffer {
         int frame_Id{0};

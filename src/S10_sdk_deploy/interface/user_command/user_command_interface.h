@@ -12,7 +12,11 @@
 
 #include "common_types.h"
 #include "custom_types.h"
+#ifdef S10_PACKET_UNIT
+class MotionStateFeedback;
+#else
 #include "motion_state_feedback.hpp"
+#endif
 
 using namespace types;
 

@@ -12,6 +12,7 @@
 
 #include "state_base.h"
 #include "state_machine_base.h"
+#ifndef S10_BUILD_INTERNAL_LIGHT_QW_HEADER
 #include "quadruped_wheel/idle_state.hpp"
 #include "quadruped_wheel/standup_state.hpp"
 #include "quadruped_wheel/joint_damping_state.hpp"
@@ -21,6 +22,9 @@
 #include "hardware/s10_interface.hpp"
 #include "udp_server.hpp"
 #include "dds_command_interface.hpp"
+#else
+class UdpServer;
+#endif
 
 namespace qw{
 class QwStateMachine : public StateMachineBase{
@@ -44,61 +48,7 @@ public:
     remote_cmd_type_(rct) {}
     ~QwStateMachine(){}
 
-    void Start(){
-        if(remote_cmd_type_ == RemoteCommandType::kKeyBoard){
-            uc_ptr_ = std::make_shared<KeyboardInterface>(robot_name_);
-        }else if(remote_cmd_type_ == RemoteCommandType::kGamepad){
-            auto gp_ptr = std::make_shared<GamepadInterface>(robot_name_);
-            udp_server_ = std::make_shared<UdpServer>(gp_ptr.get());
-            uc_ptr_ = gp_ptr;
-        }else if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::make_shared<DdsCommandInterface>(robot_name_);
-            uc_ptr_ = dds_ptr;
-        }else{
-            std::cerr << "error user command interface! " << std::endl;
-            exit(0);
-        }
-        uc_ptr_->SetMotionStateFeedback(&StateBase::msfb_);
-
-        if(robot_name_ == RobotName::S10){
-   
-            ri_ptr_ = std::make_shared<S10Interface>("S10");
-            
-            cp_ptr_ = std::make_shared<ControlParameters>(robot_name_);
-        }
-
-        // DDS 模式需要共享 ROS 2 节点
-        if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::dynamic_pointer_cast<DdsCommandInterface>(uc_ptr_);
-            if(dds_ptr){
-                dds_ptr->SetNode(ri_ptr_->get_node());
-            }
-        }
-
-        std::shared_ptr<ControllerData> data_ptr = std::make_shared<ControllerData>();
-        data_ptr->ri_ptr = ri_ptr_;
-        data_ptr->uc_ptr = uc_ptr_;
-        data_ptr->cp_ptr = cp_ptr_;
-
-        sc_ptr_ = std::make_shared<SafeController>(QuadrupedWheel, "");
-        sc_ptr_->SetRobotDataSource(ri_ptr_);
-        sc_ptr_->SetUserCommandDataSource(uc_ptr_);
-
-        idle_controller_ = std::make_shared<IdleState>(robot_name_, "idle_state", data_ptr);
-        standup_controller_ = std::make_shared<StandUpState>(robot_name_, "standup_state", data_ptr);
-        rl_controller_ = std::make_shared<RLControlState>(robot_name_, "rl_control", data_ptr);
-        joint_damping_controller_ = std::make_shared<JointDampingState>(robot_name_, "joint_damping", data_ptr);
-        liedown_controller_ = std::make_shared<LieDownState>(robot_name_, "liedown_state", data_ptr);
-
-        current_controller_ = idle_controller_;
-        current_state_name_ = kIdle;
-        next_state_name_ = kIdle;
-
-        ri_ptr_->Start();
-        uc_ptr_->Start();
-        sc_ptr_->Start();
-        current_controller_->OnEnter();
-    }
+    void Start();
 
 
     std::shared_ptr<StateBase> GetStateControllerPtr(StateName state_name){

@@ -1,7 +1,13 @@
 
 #pragma once
 
+#ifndef S10_PACKET_UNIT
+#ifdef S10_BUILD_INTERNAL_LIGHT_QW_HEADER
+#include <Eigen/Core>
+#else
 #include <Eigen/Dense>
+#endif
+#endif
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -29,6 +35,7 @@
 
 
 namespace types {
+#ifndef S10_PACKET_UNIT
 using Vec3f = Eigen::Vector3f;
 using Vec3d = Eigen::Vector3d;
 using Vec4f = Eigen::Vector4f;
@@ -85,6 +92,7 @@ struct RobotAction {
     }
 };
 
+#endif
 
 struct UserCommand {
     double time_stamp;

@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include "s10_topics.hpp"
+#include "rclcpp/utilities.hpp"
 #include "state_base.h"
 #include "safe_controller.hpp"
 
@@ -108,7 +110,7 @@ public:
 
     virtual void Run() {
         run_thread_ = std::thread(&StateMachineBase::RunThread, this);
-        rclcpp::spin(ri_ptr_->get_node());
+        s10::spin(ri_ptr_->get_node());
 
         if (run_thread_.joinable()) 
             run_thread_.join();

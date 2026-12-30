@@ -10,6 +10,9 @@
  */
 #pragma once
 #include "common_types.h"
+#ifndef S10_BUILD_INTERNAL_LIGHT_QW_HEADER
+#include "s10_rotation.hpp"
+#endif
 #include "custom_types.h"
 
 using namespace types;
@@ -37,14 +40,6 @@ inline float LimitNumber(float data, float low, float high){
     if(data > high) return high;
     if(data < low) return low;
     return data;
-}
-
-inline Mat3f RpyToRm(const Vec3f &rpy){
-    Eigen::AngleAxisf yawAngle(rpy(2), Vec3f::UnitZ());
-    Eigen::AngleAxisf pitchAngle(rpy(1), Vec3f::UnitY());
-    Eigen::AngleAxisf rollAngle(rpy(0), Vec3f::UnitX());
-    Eigen::Quaternion<float> q = yawAngle*pitchAngle*rollAngle;
-    return q.matrix();
 }
 
 inline float NormalizeAngle(float angle) {
