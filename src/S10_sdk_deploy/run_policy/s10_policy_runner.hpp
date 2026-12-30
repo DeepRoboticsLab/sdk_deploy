@@ -13,6 +13,9 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#ifdef S10_LOW_SPEED_ASSIST
+#include "low_speed_assist.hpp"
+#endif
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -30,6 +33,9 @@ private:
     const int motor_num = 16;
     const int observation_dim = 57;
     const int action_dim = 16;
+#ifdef S10_LOW_SPEED_ASSIST
+    LowSpeedAssist assist_;
+#endif
     float agent_timestep = 0.02;
     float current_time;
     bool is_fallen = true;
@@ -166,6 +172,9 @@ public:
 
     void OnEnter() {
         run_cnt_ = 0;
+#ifdef S10_LOW_SPEED_ASSIST
+        assist_ = {};
+#endif
         cmd_vel_input_.setZero();
         last_action_eigen.setZero(action_dim);
         tmp_action_eigen.setZero(action_dim);
@@ -206,6 +215,10 @@ public:
         Vec3f projected_gravity = ro.base_rot_mat.inverse() * gravity_direction;
         Vec3f command = Vec3f(uc.forward_vel_scale * 1.5, uc.side_vel_scale * 0.5, uc.turnning_vel_scale * 0.6);
 
+#ifdef S10_LOW_SPEED_ASSIST
+        if (run_cnt_ >= 150)
+            assist_.prepare(command[0], command[1], command[2], agent_timestep);
+#endif
         for (int i = 0; i < action_dim; ++i){
             joint_pos_rl(i) = ro.joint_pos(robot2policy_idx[i]);
             joint_vel_rl(i) = ro.joint_vel(robot2policy_idx[i]) * dof_vel_scale_;
@@ -240,6 +253,9 @@ public:
             tmp_action_eigen(i) *= action_scale_robot[i];
         }
         tmp_action_eigen += dof_default_eigen_robot;
+#ifdef S10_LOW_SPEED_ASSIST
+        if (run_cnt_ >= 150) assist_.apply(tmp_action_eigen.data(), agent_timestep);
+#endif
         
         for (int i = 0; i < 4; ++i){
             robot_action.goal_joint_pos.segment(i*4, 3) = tmp_action_eigen.segment(i*4, 3);
