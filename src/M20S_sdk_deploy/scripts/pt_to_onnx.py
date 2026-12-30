@@ -1,3 +1,5 @@
+import inspect
+
 import torch
 import onnx
 import onnxruntime
@@ -29,6 +31,10 @@ with torch.no_grad():
 # 2. Export to ONNX
 # ------------------------------------------------------------------
 print(f"Exporting model to ONNX -> {ONNX_PATH}")
+# TorchScript requires the legacy exporter. Older PyTorch versions lack this option.
+export_options = {}
+if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+    export_options["dynamo"] = False
 torch.onnx.export(
     model,                     # model
     state,                     # model input (tuple if multiple)
@@ -42,6 +48,7 @@ torch.onnx.export(
         "state": {0: "batch"},
         "output": {0: "batch"},
     },
+    **export_options,
 )
 
 print("Export successful!")
