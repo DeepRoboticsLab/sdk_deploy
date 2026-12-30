@@ -3,6 +3,8 @@
 #include "robot_interface.h"
 #include "dds_interface.hpp"
 
+namespace s10::ros::detail { class ControllerHardware; }
+
 class S10Interface : public DdsInterface {
 protected:
     void ResetPositionOffset() {
@@ -16,7 +18,7 @@ protected:
             ++cnt;
             usleep(1000);
 
-            rclcpp::spin_some(this->get_node());
+            s10::ros::SpinSome(this->get_node());
             current_joint_pos = this->GetJointPosition();
             for (int i = 0; i < dof_num_; ++i) {
                 if (!data_updated_[i] && current_joint_pos(i) != last_joint_pos(i) &&
@@ -60,6 +62,17 @@ protected:
 
 public:
     S10Interface(const std::string &robot_name) : DdsInterface(robot_name, 16) {
+        Initialize();
+    }
+
+private:
+    friend class s10::ros::detail::ControllerHardware;
+    template<class Inputs>
+    S10Interface(const std::string& name, Inputs& inputs) : DdsInterface(name, 16, inputs) {
+        Initialize();
+    }
+
+    void Initialize() {
         battery_data_.resize(2 * BATTERY_DATA_SIZE);
 
         float init_pos_offset[16] = 
@@ -80,6 +93,7 @@ public:
         }
     }
 
+public:
     ~S10Interface() {
     }
 
@@ -114,7 +128,7 @@ public:
             msg.data.joints_data[i].kd = input(i, 2);
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
-        joint_cmd_pub_->publish(msg);
+        s10::ros::Publish(joint_cmd_pub_, msg);
 
     }
 

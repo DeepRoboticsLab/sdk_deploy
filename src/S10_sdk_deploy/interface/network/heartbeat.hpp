@@ -10,6 +10,9 @@
  */
 #pragma once
 #include <chrono>
+#include <condition_variable>
+#include <iostream>
+#include <memory>
 #include <list>
 #include <mutex>
 #include <thread>
@@ -21,8 +24,18 @@ public:
         heartbeatCheckThread_ = std::make_unique<std::thread>(&Heartbeat::heartbeatCheckThread, this);
     }
     ~Heartbeat() {
-        mIsRunning_ = false;
-        heartbeatCheckThread_.get()->join();
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            mIsRunning_ = false;
+        }
+        wakeup_.notify_one();
+        heartbeatCheckThread_->join();
+    }
+
+    void RecordActivity() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        isConntected_ = true;
+        lastHeartbeatTime_ = std::chrono::steady_clock::now();
     }
 
     void wakeUp(const NetInfo& netInfo) {
@@ -66,10 +79,12 @@ public:
     }
 
 private:
+    std::condition_variable wakeup_;
+
     void heartbeatCheckThread() {
         bool flag = false;
-        while (mIsRunning_) {
-            std::this_thread::sleep_for(std::chrono::seconds(2));
+        std::unique_lock<std::mutex> lock(mutex_);
+        while (!wakeup_.wait_for(lock, std::chrono::seconds(2), [this] { return !mIsRunning_; })) {
             auto now = std::chrono::steady_clock::now();
             auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - lastHeartbeatTime_).count();
             if (elapsed >= 2) {
@@ -83,8 +98,7 @@ private:
                 flag = false;
             }
 
-            if (clientInfoList_.size() > 0) {
-                std::lock_guard<std::mutex> lock(mutex_);
+            if (!clientInfoList_.empty()) {
                 for (auto it = clientInfoList_.begin(); it != clientInfoList_.end();) {
                     if (it->isLive == false) {
                         it = clientInfoList_.erase(it);

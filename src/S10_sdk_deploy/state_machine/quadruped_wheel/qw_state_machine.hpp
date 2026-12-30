@@ -15,12 +15,8 @@
 #include "quadruped_wheel/idle_state.hpp"
 #include "quadruped_wheel/standup_state.hpp"
 #include "quadruped_wheel/joint_damping_state.hpp"
-#include "quadruped_wheel/rl_control_state.hpp"
+#include "components.hpp"
 #include "quadruped_wheel/liedown_state.hpp"
-#include "keyboard_interface.hpp"
-#include "hardware/s10_interface.hpp"
-#include "udp_server.hpp"
-#include "dds_command_interface.hpp"
 
 namespace qw{
 class QwStateMachine : public StateMachineBase{
@@ -46,14 +42,11 @@ public:
 
     void Start(){
         if(remote_cmd_type_ == RemoteCommandType::kKeyBoard){
-            uc_ptr_ = std::make_shared<KeyboardInterface>(robot_name_);
+            uc_ptr_ = MakeKeyboard(robot_name_);
         }else if(remote_cmd_type_ == RemoteCommandType::kGamepad){
-            auto gp_ptr = std::make_shared<GamepadInterface>(robot_name_);
-            udp_server_ = std::make_shared<UdpServer>(gp_ptr.get());
-            uc_ptr_ = gp_ptr;
+            uc_ptr_ = MakeGamepad(robot_name_, udp_server_);
         }else if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::make_shared<DdsCommandInterface>(robot_name_);
-            uc_ptr_ = dds_ptr;
+            uc_ptr_ = MakeDdsInput(robot_name_);
         }else{
             std::cerr << "error user command interface! " << std::endl;
             exit(0);
@@ -62,17 +55,14 @@ public:
 
         if(robot_name_ == RobotName::S10){
    
-            ri_ptr_ = std::make_shared<S10Interface>("S10");
+            ri_ptr_ = MakeS10();
             
             cp_ptr_ = std::make_shared<ControlParameters>(robot_name_);
         }
 
         // DDS 模式需要共享 ROS 2 节点
         if(remote_cmd_type_ == RemoteCommandType::kDDS){
-            auto dds_ptr = std::dynamic_pointer_cast<DdsCommandInterface>(uc_ptr_);
-            if(dds_ptr){
-                dds_ptr->SetNode(ri_ptr_->get_node());
-            }
+            ConnectDdsInput(uc_ptr_, ri_ptr_->get_node());
         }
 
         std::shared_ptr<ControllerData> data_ptr = std::make_shared<ControllerData>();
@@ -86,7 +76,7 @@ public:
 
         idle_controller_ = std::make_shared<IdleState>(robot_name_, "idle_state", data_ptr);
         standup_controller_ = std::make_shared<StandUpState>(robot_name_, "standup_state", data_ptr);
-        rl_controller_ = std::make_shared<RLControlState>(robot_name_, "rl_control", data_ptr);
+        rl_controller_ = MakeRlController(robot_name_, data_ptr);
         joint_damping_controller_ = std::make_shared<JointDampingState>(robot_name_, "joint_damping", data_ptr);
         liedown_controller_ = std::make_shared<LieDownState>(robot_name_, "liedown_state", data_ptr);
 

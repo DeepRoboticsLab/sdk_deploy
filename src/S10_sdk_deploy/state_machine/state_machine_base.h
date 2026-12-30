@@ -96,7 +96,7 @@ public:
 
 class StateMachineBase {
 private:
-    /* data */
+    static bool MiddlewareRunning();
 public:
     StateMachineBase(const RobotType &robot_type) : robot_type_(robot_type) {
 
@@ -106,19 +106,13 @@ public:
 
     virtual void Start() = 0;
 
-    virtual void Run() {
-        run_thread_ = std::thread(&StateMachineBase::RunThread, this);
-        rclcpp::spin(ri_ptr_->get_node());
-
-        if (run_thread_.joinable()) 
-            run_thread_.join();
-    }
+    virtual void Run();
 
     virtual void RunThread() {
         set_timer.time_init(5);
         startTime = set_timer.get_start_time();
 
-        while (rclcpp::ok()) {
+        while (MiddlewareRunning()) {
             if (set_timer.time_interrupt()) {
                 ri_ptr_->RefreshRobotData();
 
@@ -165,3 +159,11 @@ public:
     std::thread run_thread_;
 };
 
+#ifndef S10_SEPARATE_ROS
+inline void StateMachineBase::Run() {
+    run_thread_ = std::thread(&StateMachineBase::RunThread, this);
+    s10::ros::Spin(ri_ptr_->get_node());
+    if (run_thread_.joinable()) run_thread_.join();
+}
+inline bool StateMachineBase::MiddlewareRunning() { return s10::ros::Ok(); }
+#endif

@@ -15,6 +15,18 @@
 #include "common_types.h"
 #include "robot_interface.h"
 #include "dds_types.h"
+#include "scalar_functions.hpp"
+#include <unistd.h>
+#include "../../ros/transport.hpp"
+#include <type_traits>
+#include <utility>
+#if defined(S10_CONTROLLER_INPUTS) && defined(S10_SEPARATE_ROS) && !defined(S10_FACTORY)
+// Other users of this private target may construct native devices, too.
+#include "../../ros/subscribe.hpp"
+#endif
+
+using interface::RobotInterface;
+using interface::BATTERY_DATA_SIZE;
 
 #include "drdds/msg/joints_data.hpp"
 #include "drdds/msg/joints_data_cmd.hpp"
@@ -49,10 +61,10 @@ protected:
     double time_stamp_;
     float remain_bat;
 
-    rclcpp::Publisher<drdds::msg::JointsDataCmd>::SharedPtr joint_cmd_pub_;
-    rclcpp::Subscription<drdds::msg::JointsData>::SharedPtr joint_data_sub_;
-    rclcpp::Subscription<drdds::msg::ImuData>::SharedPtr imu_data_sub_;
-    rclcpp::Subscription<drdds::msg::BatteryData>::SharedPtr health_data_sub_;
+    s10::ros::CommandPtr joint_cmd_pub_;
+    std::shared_ptr<s10::ros::Listener<drdds::msg::JointsData>> joint_data_sub_;
+    std::shared_ptr<s10::ros::Listener<drdds::msg::ImuData>> imu_data_sub_;
+    std::shared_ptr<s10::ros::Listener<drdds::msg::BatteryData>> health_data_sub_;
 
 
     bool IsDataUpdatedFinished() {
@@ -73,7 +85,7 @@ protected:
         while (!IsDataUpdatedFinished()) {
             ++cnt;
             this->RefreshRobotData();
-            rclcpp::spin_some(this->get_node());
+            s10::ros::SpinSome(this->get_node());
             current_joint_pos = this->GetJointPosition();
 
             for (int i = 0; i < dof_num_; ++i) {
@@ -106,7 +118,21 @@ protected:
 public:
     int run_cnt_ = 0;
 
-    DdsInterface(const std::string &robot_name, const int &dof_num) : RobotInterface(robot_name, dof_num) {
+    DdsInterface(const std::string &robot_name, const int &dof_num)
+        : DdsInterface(robot_name, dof_num, NativeInputs{}) {}
+
+private:
+    friend class S10Interface;
+    struct NativeInputs {};
+    template<class Message>
+    static auto Subscribe(const s10::ros::Node& node, const char* topic, const rclcpp::QoS& qos,
+                          s10::ros::Callback<Message> callback) {
+        return s10::ros::Subscribe<Message>(node, topic, qos, std::move(callback));
+    }
+
+    template<class Inputs>
+    DdsInterface(const std::string &robot_name, const int &dof_num, Inputs&& inputs)
+        : RobotInterface(robot_name, dof_num) {
         std::cout << robot_name << " is using Ecan Hardware Interface" << std::endl;
         joint_pos_ = VecXf::Zero(dof_num_);
         joint_vel_ = VecXf::Zero(dof_num_);
@@ -124,14 +150,21 @@ public:
         joint_data_id_.resize(dof_num_);
         battery_data_.resize(BATTERY_DATA_SIZE);
 
-        joint_cmd_pub_ = node_->create_publisher<drdds::msg::JointsDataCmd>("/JOINTS_CMD", 10);
-        joint_data_sub_ = node_->create_subscription<drdds::msg::JointsData>("/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
-                                    std::bind(&DdsInterface::Handler, this,std::placeholders::_1));
-        imu_data_sub_ = node_->create_subscription<drdds::msg::ImuData>("/IMU_DATA", rclcpp::SensorDataQoS(),
-                                    std::bind(&DdsInterface::HandlerIMU, this, std::placeholders::_1));
-        health_data_sub_ = node_->create_subscription<drdds::msg::BatteryData>("/BATTERY_DATA", 10,
-                                    std::bind(&DdsInterface::HandlerHealth, this, std::placeholders::_1));
-        
+        joint_cmd_pub_ = s10::ros::CommandPublisher(node_);
+        auto connect = [this](auto& owner) {
+            owner.joint_data_sub_ = owner.template Subscribe<drdds::msg::JointsData>(node_, "/JOINTS_DATA", rclcpp::QoS(10).best_effort(),
+                [this](auto msg) { Handler(std::move(msg)); });
+            owner.imu_data_sub_ = owner.template Subscribe<drdds::msg::ImuData>(node_, "/IMU_DATA", rclcpp::SensorDataQoS(),
+                [this](auto msg) { HandlerIMU(std::move(msg)); });
+            owner.health_data_sub_ = owner.template Subscribe<drdds::msg::BatteryData>(node_, "/BATTERY_DATA", rclcpp::QoS(10),
+                [this](auto msg) { HandlerHealth(std::move(msg)); });
+        };
+        if constexpr (std::is_same_v<Inputs, NativeInputs>) {
+            connect(*this);
+        } else {
+            connect(inputs);
+        }
+
         sleep(1);
 
         control_word[0] = kIndexDisable;
@@ -141,6 +174,7 @@ public:
         ResetJointError();
     }
 
+public:
     virtual ~DdsInterface() {
         delete[] pos_offset_;
         delete[] joint_dir_;
@@ -199,7 +233,7 @@ public:
                 msg.data.joints_data[i].control_word = control_word[j];
             }
             std::cout << "ResetJointError publish!! \n" << std::endl;
-            joint_cmd_pub_->publish(msg);
+            s10::ros::Publish(joint_cmd_pub_, msg);
             usleep(10 * 1000);
         }
     }
@@ -218,7 +252,7 @@ public:
             msg.data.joints_data[i].control_word = kIndexMotorControl;
         }
         std::cout << "SetJointCommand publish!! \n" << std::endl;
-        joint_cmd_pub_->publish(msg);
+        s10::ros::Publish(joint_cmd_pub_, msg);
     }
 
     virtual VecXf GetMotorTemperture() {
@@ -259,14 +293,14 @@ public:
             driver_status_[i] = msg->data.joints_data[i].status_word;
             joint_data_id_[i] = uint16_t(run_cnt_);
         }
-        ri_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+        ri_ts_ = s10::ros::Seconds(msg->header.stamp);
     }
 
     void HandlerIMU(const drdds::msg::ImuData::SharedPtr msg) {
         rpy_ << msg->data.roll, msg->data.pitch, msg->data.yaw;
         acc_ << msg->data.acc_x, msg->data.acc_y, msg->data.acc_z;
         omega_body_ << msg->data.omega_x, msg->data.omega_y, msg->data.omega_z;
-        imu_ts_ = rclcpp::Time(msg->header.stamp).seconds();
+        imu_ts_ = s10::ros::Seconds(msg->header.stamp);
     }
 
     void HandlerHealth(const drdds::msg::BatteryData::SharedPtr msg) {

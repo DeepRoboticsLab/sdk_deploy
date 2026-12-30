@@ -39,6 +39,39 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
 
+### 2.4. Parallel workspace build
+
+On ARM with ROS 2 Humble or Jazzy, GNU Make and CMake 3.20 or later,
+the standard colcon command enables this mode for the two sibling packages.
+The default `-DS10_PIPELINE=AUTO` follows the workspace when the SDK is added,
+moved or ignored. An ignored SDK is never compiled by drdds.
+Use `-DS10_PIPELINE=OFF` to build just drdds in that workspace. A standalone
+checkout of drdds works without the SDK. For Humble or Jazzy with GNU Make
+and CMake 3.18 or later, the mode can also be selected with `-DS10_PIPELINE=ON`.
+
+The controller compiles while ROSIDL generates its bindings. The transport
+starts with C++ headers generated from the same messages in this build.
+The build verifies them byte for byte against the full ROSIDL output
+before linking the executable against the original drdds targets.
+Nested builds use the parent Make job server. The SDK package still owns
+the installed executable.
+
+On rebuild, the workspace checks CMake and the inputs and outputs of the
+completed ROSIDL targets. Any missing or changed dependency sends the
+work back to Make. A clean build generates every interface from source.
+On Jazzy the C generator and introspection generator both install a
+`__type_support.c` under each interface's include directory. Regular
+installs keep the last rule's contents even when timestamps coincide.
+
+Edit the four joint defaults per leg in [run_policy/gain_settings.hpp](run_policy/gain_settings.hpp).
+The order is hip X, hip Y, knee and wheel. Re-run the same colcon command.
+An edit recompiles only `gains.cpp` and relinks the controller. The installed
+program picks up the new values on restart.
+
+To diagnose a generator or source grouping issue, configure a fresh workspace
+with `-DS10_PIPELINE=OFF -DDRDDS_BATCH_GENERATORS=OFF -DCMAKE_UNITY_BUILD=OFF`.
+This uses the individual ROSIDL commands and compiles each source separately.
+
 ## 3. Sim-to-Sim
 
 The simulation workflow requires two terminals with the same `ROS_DOMAIN_ID`.

@@ -13,6 +13,9 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include <s10/policy_defaults.hpp>
+#include <Eigen/LU>
+#include "model_setup.hpp"
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -112,8 +115,10 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        // Edit the per-leg defaults in run_policy/gain_settings.hpp.
+        const auto& gains = s10::PolicyDefaults();
+        kp_ = Eigen::Map<const Vec4f>(gains.kp).replicate(4, 1);
+        kd_ = Eigen::Map<const Vec4f>(gains.kd).replicate(4, 1);
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);
@@ -144,22 +149,7 @@ public:
         const std::vector<std::string>& to, 
         int default_index = 0) 
     {
-        std::unordered_map<std::string, int> idx_map;
-        for (int i = 0; i < from.size(); ++i) {
-            idx_map[from[i]] = i;
-        }
-
-        std::vector<int> perm;
-        for (const auto& name : to) {
-            auto it = idx_map.find(name);
-            if (it != idx_map.end()) {
-                perm.push_back(it->second);
-            } else {
-                perm.push_back(default_index);  // 如果找不到，就填默认值
-            }
-        }
-
-        return perm;
+        return s10::JointPermutation(from, to, default_index);
     }
 
     void DisplayPolicyInfo(){}

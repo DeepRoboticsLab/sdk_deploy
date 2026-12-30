@@ -10,9 +10,15 @@
  */
 #pragma once
 
-#include "common_types.h"
+#include "command_types.h"
+#include <cstring>
+#include <memory>
 #include "custom_types.h"
+#ifdef S10_SEPARATE_ROS
+class MotionStateFeedback;
+#else
 #include "motion_state_feedback.hpp"
+#endif
 
 using namespace types;
 
@@ -55,8 +61,15 @@ public:
         msfb_ = msfb;
     }
 
+    uint8_t CurrentMotionState() const;
     MotionStateFeedback *msfb_;
     RobotName robot_name_;
     UserCommand *usr_cmd_;
 };
 };
+
+#ifndef S10_SEPARATE_ROS
+inline uint8_t interface::UserCommandInterface::CurrentMotionState() const {
+    return msfb_->GetCurrentState();
+}
+#endif

@@ -19,9 +19,9 @@ private:
     uint8_t last_state_;
     uint8_t last_gait_;
 
-    Vec3f current_vel_;
-    Vec3f cmd_vel_;
-    Vec3f max_vel_;
+    types::Vec3f current_vel_;
+    types::Vec3f cmd_vel_;
+    types::Vec3f max_vel_;
 
     union{
         struct{

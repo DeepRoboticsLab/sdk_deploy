@@ -13,7 +13,9 @@
 
 #include "common_types.h"
 #include "basic_function.hpp"
+#ifndef S10_SEPARATE_ROS
 #include "onnxruntime_cxx_api.h"
+#endif
 
 using namespace types;
 

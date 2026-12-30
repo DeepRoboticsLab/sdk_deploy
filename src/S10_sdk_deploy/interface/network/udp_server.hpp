@@ -24,8 +24,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <utility>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "gamepad_interface.hpp"
 #include "multi_pkt_frame.hpp"
 #include "thread_pool.hpp"
@@ -39,12 +40,19 @@ class GamepadInterface;
 
 class UdpServer {
 public:
-    UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
+    // The original raw-pointer constructor takes ownership. The state
+    // machine already has a shared owner and must pass that same owner.
+    UdpServer(GamepadInterface* gp) : UdpServer(std::shared_ptr<GamepadInterface>(gp)) {}
+
+    explicit UdpServer(std::shared_ptr<GamepadInterface> gp)
+        : mGamepadInterface_(std::move(gp)) {
         mThreadPool_ = std::make_unique<ThreadPool>(10);
         mPktFrame_ = std::make_unique<MultiPktFrame>();
 
         if (!Init()) {
             std::cerr << "[UdpServer] Init Failed!" << std::endl;
+            mFd = -1;
+            return;
         }
 
         mIsRunning_ = true;
@@ -54,10 +62,13 @@ public:
 
     ~UdpServer() {
         mIsRunning_ = false;
-
+        // Wake recvfrom before joining. Keep the descriptor valid while
+        // the worker pool finishes sending any queued replies.
+        if (mFd >= 0) ::shutdown(mFd, SHUT_RD);
         if (mServerThread_.joinable()) {
             mServerThread_.join();
         }
+        mThreadPool_.reset();
 
         if (mFd >= 0) {
             std::cout << "Closing UDP socket..." << std::endl;
@@ -223,5 +234,5 @@ private:
 
     std::unique_ptr<ThreadPool> mThreadPool_;
     std::unique_ptr<MultiPktFrame> mPktFrame_;
-    std::unique_ptr<GamepadInterface> mGamepadInterface_;
+    std::shared_ptr<GamepadInterface> mGamepadInterface_;
 };

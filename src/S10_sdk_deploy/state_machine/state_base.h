@@ -15,7 +15,11 @@
 #include "robot_interface.h"
 #include "user_command_interface.h"
 #include "motion_state_feedback.hpp"
+#ifdef S10_SEPARATE_ROS
+#include "scalar_functions.hpp"
+#else
 #include "basic_function.hpp"
+#endif
 #include "parameters/control_parameters.h"
 
 using namespace types;

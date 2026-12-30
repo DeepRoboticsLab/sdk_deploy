@@ -6,6 +6,7 @@
 #pragma once
 
 #include "user_command_interface.h"
+#include "motion_state_feedback.hpp"
 #include "custom_types.h"
 #include <libevdev-1.0/libevdev/libevdev.h>
 #include <fcntl.h>

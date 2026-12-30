@@ -12,7 +12,20 @@
 
 #include "common_types.h"
 #include <atomic>
-#include "rclcpp/rclcpp.hpp"
+#include "../ros/context.hpp"
+
+#ifndef S10_SEPARATE_ROS
+// Existing consumers can still include and instantiate these headers
+// without linking any additional SDK object files.
+#include <rclcpp/rclcpp.hpp>
+namespace s10::ros {
+inline Node MakeNode(const std::string& name) { return std::make_shared<rclcpp::Node>(name); }
+inline void SpinSome(const Node& node) { rclcpp::spin_some(node); }
+inline void Spin(const Node& node) { rclcpp::spin(node); }
+inline bool Ok() { return rclcpp::ok(); }
+}  // namespace s10::ros
+#endif
+
 using namespace types;
 
 namespace interface{
@@ -27,11 +40,11 @@ public:
      * @param  robot_name       robot name
      * @param  dof_num          The number of degrees of freedom of the robot.
      */
-    RobotInterface(const std::string& robot_name, int dof_num):robot_name_(robot_name), dof_num_(dof_num){
+    RobotInterface(const std::string& robot_name, int dof_num)
+        : robot_name_(robot_name), dof_num_(dof_num) {
         start_flag_ = true;
         joint_cmd_ = Eigen::Matrix<float, Eigen::Dynamic, 5>::Zero(dof_num_, 5);
-        node_ = std::make_shared<rclcpp::Node>("rl_deploy");
-
+        node_ = s10::ros::MakeNode("rl_deploy");
     }
     virtual ~RobotInterface(){};
 
@@ -39,9 +52,9 @@ public:
     const int dof_num_;
     Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
     std::atomic<bool> start_flag_;
-    rclcpp::Node::SharedPtr node_;
+    std::shared_ptr<rclcpp::Node> node_;
 
-    rclcpp::Node::SharedPtr get_node() {
+    std::shared_ptr<rclcpp::Node> get_node() {
         return node_;
     }
     /**
