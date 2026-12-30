@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>s10_core</name>
+  <version>1.4.1</version>
+  <description>Pure C++ control core and state-machine library for S10 SDK (zero ROSIDL/drdds dependency for parallel colcon builds)</description>
+  <maintainer email="pengbo@deeprobotics.cn">Bo (Percy) Peng</maintainer>
+  <license>BSD 3-Clause</license>
+
+  <buildtool_depend>cmake</buildtool_depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>

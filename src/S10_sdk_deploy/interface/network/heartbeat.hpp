@@ -9,8 +9,11 @@
  *
  */
 #pragma once
+#include "protocol_types.h"
 #include <chrono>
+#include <iostream>
 #include <list>
+#include <memory>
 #include <mutex>
 #include <thread>
 
