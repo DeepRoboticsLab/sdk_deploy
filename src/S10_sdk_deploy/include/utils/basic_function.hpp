@@ -4,13 +4,16 @@
  * @author DeepRobotics
  * @version 1.0
  * @date 2025-11-07
- * 
+ *
  * @copyright Copyright (c) 2025  DeepRobotics
- * 
+ *
  */
 #pragma once
 #include "common_types.h"
 #include "custom_types.h"
+#include <cmath>
+#include <ctime>
+#include <iostream>
 
 using namespace types;
 
@@ -39,13 +42,8 @@ inline float LimitNumber(float data, float low, float high){
     return data;
 }
 
-inline Mat3f RpyToRm(const Vec3f &rpy){
-    Eigen::AngleAxisf yawAngle(rpy(2), Vec3f::UnitZ());
-    Eigen::AngleAxisf pitchAngle(rpy(1), Vec3f::UnitY());
-    Eigen::AngleAxisf rollAngle(rpy(0), Vec3f::UnitX());
-    Eigen::Quaternion<float> q = yawAngle*pitchAngle*rollAngle;
-    return q.matrix();
-}
+// Implemented out-of-line using vendored third_party/eigen <Eigen/Geometry>
+Mat3f RpyToRm(const Vec3f &rpy);
 
 inline float NormalizeAngle(float angle) {
     float result = std::fmod(angle, 2 * M_PI);
@@ -68,7 +66,7 @@ inline float Sign(const float &i){
     }
 }
 
-inline  double GetTimestampMs(){
+inline double GetTimestampMs(){
     static timespec startup_timestamp;
     timespec now_timestamp;
     if (startup_timestamp.tv_sec + startup_timestamp.tv_nsec == 0) {

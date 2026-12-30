@@ -1,4 +1,6 @@
-#include "common_types.h"
+#pragma once
+
+#include <cstdint>
 
 namespace dds{
     typedef struct{      // BatterySensorData  BatteryBaseInfoTag
@@ -24,7 +26,7 @@ namespace dds{
     typedef struct {
         float pos, vel, tor, kp, kd;
         float motor_temperature, driver_temperature;
-        uint16_t status_word, control_word, data_id;  
+        uint16_t status_word, control_word, data_id;
     } JointData_dds;
 
     struct ImuData_dds{
@@ -39,7 +41,6 @@ namespace dds{
         kIndexDisable = 1,
         kIndexEnable = 2,
         kIndexCalibration = 3,
-        //    kIndexOutEncoderCalibration = 4,
         kIndexMotorControl = 4,
         kIndexMotorReset = 5,
         kIndexSetHome = 6,
@@ -66,4 +67,3 @@ namespace dds{
         kIndexCalibReport = 31
     };
 }
-    

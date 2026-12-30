@@ -9,10 +9,15 @@
  *
  */
 #pragma once
+#include "basic_types.h"
 #include <chrono>
+#include <iostream>
 #include <list>
+#include <memory>
 #include <mutex>
 #include <thread>
+
+using types::NetInfo;
 
 class Heartbeat {
 public:

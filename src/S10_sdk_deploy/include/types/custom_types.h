@@ -1,6 +1,9 @@
 #pragma once
 
-#include "common_types.h"
+#include "basic_types.h"
+#include <climits>
+#include <string>
+#include <unistd.h>
 
 namespace types{
     enum RobotName{
@@ -33,7 +36,7 @@ namespace types{
         kGamepad,
         kDDS,
     };
-    
+
     enum KeyCode {
         L1,
         L2,
@@ -49,4 +52,4 @@ namespace types{
         }
         return "";
     }
-};
+}

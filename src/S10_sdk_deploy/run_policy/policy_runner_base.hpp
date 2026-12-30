@@ -4,16 +4,15 @@
  * @author DeepRobotics
  * @version 1.0
  * @date 2025-11-07
- * 
+ *
  * @copyright Copyright (c) 2025  DeepRobotics
- * 
+ *
  */
 
 #pragma once
 
 #include "common_types.h"
 #include "basic_function.hpp"
-#include "onnxruntime_cxx_api.h"
 
 using namespace types;
 
@@ -28,12 +27,12 @@ public:
      * @brief use to display policy detail
      */
     virtual void DisplayPolicyInfo(){
-        
+
     }
 
     /**
      * @brief Get the robot action object by run your policy
-     * @return RobotAction 
+     * @return RobotAction
      */
     virtual RobotAction getRobotAction(const RobotBasicState&, const UserCommand&) = 0;
 
@@ -55,4 +54,3 @@ public:
     int run_cnt_;
     Vec3f vel_delta_const_, cmd_vel_input_;
 };
-

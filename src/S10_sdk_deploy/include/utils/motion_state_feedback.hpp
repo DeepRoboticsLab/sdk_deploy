@@ -1,15 +1,19 @@
 /**
  * @file motion_state_feedback.hpp
- * @brief motion state feedback 
+ * @brief motion state feedback
  * @author DeepRobotics
  * @version 1.0
  * @date 2025-11-07
- * 
+ *
  * @copyright Copyright (c) 2025  DeepRobotics
- * 
+ *
  */
 #pragma once
 #include "common_types.h"
+#include <cstring>
+#include <iostream>
+
+using namespace types;
 
 class MotionStateFeedback
 {
@@ -33,7 +37,7 @@ private:
     };
 public:
     MotionStateFeedback(/* args */){
-        memset(this, 0, sizeof(MotionStateFeedback));
+        std::memset(this, 0, sizeof(MotionStateFeedback));
         std::cout << "Motion State Feedback" << std::endl;
     }
     ~MotionStateFeedback(){

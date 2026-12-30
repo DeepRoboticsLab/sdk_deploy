@@ -4,15 +4,17 @@
  * @author DeepRobotics
  * @version 1.0
  * @date 2025-11-07
- * 
+ *
  * @copyright Copyright (c) 2025  DeepRobotics
- * 
+ *
  */
 #pragma once
 
-#include "common_types.h"
+#include "basic_types.h"
 #include "custom_types.h"
-#include "motion_state_feedback.hpp"
+#include <cstring>
+
+class MotionStateFeedback;
 
 using namespace types;
 
@@ -31,29 +33,15 @@ public:
         delete usr_cmd_;
     }
 
-    /**
-     * @brief start the thread to process user command
-     */
     virtual void Start() = 0;
-
-    /**
-     * @brief stop the thread 
-     */
     virtual void Stop() = 0;
+    virtual UserCommand* GetUserCommand() = 0;
 
-    /**
-     * @brief return your user command
-     * @return UserCommand ptr
-     */
-    virtual UserCommand* GetUserCommand() = 0; 
-
-    /**
-     * @brief set the motion state feedback 
-     * @param  msfb         motion state feedback
-     */
     virtual void SetMotionStateFeedback(MotionStateFeedback* msfb){
         msfb_ = msfb;
     }
+
+    uint8_t GetCurrentMotionState() const;
 
     MotionStateFeedback *msfb_;
     RobotName robot_name_;
