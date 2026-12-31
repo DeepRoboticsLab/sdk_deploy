@@ -6,7 +6,7 @@
 
 This repository provides the ROS 2 and MuJoCo simulation environment for the S10 quadruped-wheeled robot.
 
-The default MuJoCo scene is `S10.xml`, which includes the unscaled S10 robot model.
+The default MuJoCo scene is `S10_track.xml`, which includes the unscaled robot model in `S10.xml`.
 
 
 ```mermaid
@@ -20,11 +20,13 @@ graph LR
 
 ### 2.1. Prerequisites
 
-Use Ubuntu 22.04 with ROS 2 Humble.
+Use Ubuntu 22.04 with ROS 2 Humble. For build timing, headless tests and
+the reproducible Docker workflow see [S10 编译优化与复现](BUILD_BENCHMARK.md).
 
 ### 2.2. Clone the Repository and Install Dependencies
 
 ```bash
+sudo apt-get install libjsoncpp-dev
 pip install "numpy < 2.0" mujoco scipy
 ```
 
@@ -38,6 +40,11 @@ colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=x86
 ```
 
 For sim-to-real deployment, use the `arm` build described in Section 4.
+
+RL gains are defined in [run_policy/policy_gains.cpp](run_policy/policy_gains.cpp)
+in hip X, hip Y, knee, wheel order. Rebuild the package and restart the process
+after editing these values. Wheel position gain remains zero on the output.
+The separate stand-up / lie-down gains are unchanged.
 
 ## 3. Sim-to-Sim
 
@@ -101,6 +108,7 @@ scp -r ~/sdk_deploy/src/drdds ~/sdk_deploy/src/S10_sdk_deploy user@10.21.33.103:
 # ssh connect for remote development
 ssh user@10.21.33.103
 cd S10_sdk_deploy
+sudo apt-get install libjsoncpp-dev
 source /opt/ros/foxy/setup.bash
 colcon build --packages-up-to s10_sdk_deploy --cmake-args -DBUILD_PLATFORM=arm
 ```
@@ -111,12 +119,14 @@ From the workspace root, run:
 
 ```bash
 source install/setup.bash
-ros2 run s10_sdk_deploy rl_deploy
+ros2 run s10_sdk_deploy rl_deploy --gamepad
 ```
 
 ### 4.4. Real-Robot Gamepad Controls
 
-The real-robot deployment supports gamepad control. The gamepad is currently selected in [`main.cpp`](main.cpp) by constructing the state machine with `RemoteCommandType::kGamepad`. To switch the input method, edit the gamepad and keyboard state-machine construction lines in that file, then rebuild the workspace.
+Choose the input at startup. The default is `--keyboard`. Use `--gamepad`
+for UDP or `--dds` for the `/STEER` and `/GAMEPAD_KEY` ROS 2 topics.
+The following bindings apply to the gamepad.
 
 | Input | Action |
 | --- | --- |

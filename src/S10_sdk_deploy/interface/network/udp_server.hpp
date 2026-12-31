@@ -12,20 +12,21 @@
 #pragma once
 
 #include <arpa/inet.h>
-#include <fcntl.h>
+#include <cerrno>
+#include <cstdio>
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include <atomic>
 #include <cstring>
-#include <functional>
-#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "gamepad_interface.hpp"
 #include "multi_pkt_frame.hpp"
 #include "thread_pool.hpp"
@@ -39,12 +40,14 @@ class GamepadInterface;
 
 class UdpServer {
 public:
-    UdpServer(GamepadInterface* gp) : mGamepadInterface_(gp) {
+    explicit UdpServer(std::shared_ptr<GamepadInterface> gp) : mGamepadInterface_(std::move(gp)) {
         mThreadPool_ = std::make_unique<ThreadPool>(10);
         mPktFrame_ = std::make_unique<MultiPktFrame>();
 
         if (!Init()) {
             std::cerr << "[UdpServer] Init Failed!" << std::endl;
+            mFd = -1;
+            return;
         }
 
         mIsRunning_ = true;
@@ -59,6 +62,8 @@ public:
             mServerThread_.join();
         }
 
+        // Worker callbacks still use this socket and the gamepad. Drain them first.
+        mThreadPool_.reset();
         if (mFd >= 0) {
             std::cout << "Closing UDP socket..." << std::endl;
             close(mFd);
@@ -79,8 +84,8 @@ private:
         setsockopt(mFd, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
 
         struct timeval timeout;
-        timeout.tv_sec = 5;
-        timeout.tv_usec = 0;
+        timeout.tv_sec = 0;
+        timeout.tv_usec = 200000;
         if (setsockopt(mFd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) < 0) {
             perror("Set timeout failed");
             close(mFd);
@@ -160,10 +165,9 @@ private:
     void dataHandle(int socket, std::shared_ptr<std::vector<char>> data, int dataLen, const sockaddr_in& clientAddr) {
         mThreadPool_->enqueue([=]() {
             FromType from_type;
-            bool ret = false;
             int data_id = -1;
             std::string res;
-            DataInfo dataInfo;
+            DataInfo dataInfo{};
 
             if (mGamepadInterface_->ParseHeader(data->data(), dataLen, data_id, data->data(), from_type)) {
                 std::string ip = inet_ntoa(clientAddr.sin_addr);
@@ -175,7 +179,7 @@ private:
                 dataInfo.buffer = data->data();
                 dataInfo.len = dataLen - kHeaderSize;  // body 长度
 
-                ret = mGamepadInterface_->ParseData(dataInfo, res);
+                mGamepadInterface_->ParseData(dataInfo, res);
             } else {
                 res = "Protocol header error,error code:0x2";
                 // 从原始数据中提取 FROM_TYPE，保证错误回复与请求协议头一致
@@ -223,5 +227,5 @@ private:
 
     std::unique_ptr<ThreadPool> mThreadPool_;
     std::unique_ptr<MultiPktFrame> mPktFrame_;
-    std::unique_ptr<GamepadInterface> mGamepadInterface_;
+    std::shared_ptr<GamepadInterface> mGamepadInterface_;
 };

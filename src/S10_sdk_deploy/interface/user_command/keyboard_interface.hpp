@@ -2,7 +2,7 @@
 #pragma once
 
 #include "user_command_interface.h"
-#include "custom_types.h"
+#include "command_types.h"
 #include <thread>
 #include <atomic>
 #include <unordered_map>

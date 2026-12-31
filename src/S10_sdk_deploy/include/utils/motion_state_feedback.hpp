@@ -9,7 +9,9 @@
  * 
  */
 #pragma once
-#include "common_types.h"
+#include <cstdint>
+#include <cstring>
+#include <iostream>
 
 class MotionStateFeedback
 {
@@ -18,10 +20,6 @@ private:
     uint8_t current_gait_;
     uint8_t last_state_;
     uint8_t last_gait_;
-
-    Vec3f current_vel_;
-    Vec3f cmd_vel_;
-    Vec3f max_vel_;
 
     union{
         struct{
@@ -33,7 +31,7 @@ private:
     };
 public:
     MotionStateFeedback(/* args */){
-        memset(this, 0, sizeof(MotionStateFeedback));
+        std::memset(this, 0, sizeof(MotionStateFeedback));
         std::cout << "Motion State Feedback" << std::endl;
     }
     ~MotionStateFeedback(){
