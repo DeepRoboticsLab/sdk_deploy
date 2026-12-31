@@ -4,59 +4,43 @@
  * @author DeepRobotics
  * @version 1.0
  * @date 2025-11-07
- * 
+ *
  * @copyright Copyright (c) 2025  DeepRobotics
- * 
+ *
  */
 #pragma once
 
-#include "common_types.h"
-#include "custom_types.h"
-#include "motion_state_feedback.hpp"
+#include "command_types.h"
+#include "command_types.h"
 
-using namespace types;
+class MotionStateFeedback;
 
-namespace interface{
+namespace interface {
 
-class UserCommandInterface{
-private:
-    /* data */
+uint8_t GetMotionFeedbackCurrentState(MotionStateFeedback* msfb);
+
+class UserCommandInterface {
 public:
-    UserCommandInterface(RobotName robot_name){
+    UserCommandInterface(types::RobotName robot_name) {
         robot_name_ = robot_name;
-        usr_cmd_ = new UserCommand();
-        std::memset(usr_cmd_, 0, sizeof(UserCommand));
+        usr_cmd_ = new types::UserCommand();
+        std::memset(usr_cmd_, 0, sizeof(types::UserCommand));
     }
-    virtual ~UserCommandInterface(){
+    virtual ~UserCommandInterface() {
         delete usr_cmd_;
     }
 
-    /**
-     * @brief start the thread to process user command
-     */
     virtual void Start() = 0;
-
-    /**
-     * @brief stop the thread 
-     */
     virtual void Stop() = 0;
+    virtual types::UserCommand* GetUserCommand() = 0;
 
-    /**
-     * @brief return your user command
-     * @return UserCommand ptr
-     */
-    virtual UserCommand* GetUserCommand() = 0; 
-
-    /**
-     * @brief set the motion state feedback 
-     * @param  msfb         motion state feedback
-     */
-    virtual void SetMotionStateFeedback(MotionStateFeedback* msfb){
+    virtual void SetMotionStateFeedback(MotionStateFeedback* msfb) {
         msfb_ = msfb;
     }
 
-    MotionStateFeedback *msfb_;
-    RobotName robot_name_;
-    UserCommand *usr_cmd_;
+    MotionStateFeedback* msfb_{nullptr};
+    types::RobotName robot_name_;
+    types::UserCommand* usr_cmd_;
 };
-};
+
+}  // namespace interface
