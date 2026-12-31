@@ -31,10 +31,10 @@
 #include "common_types.h"
 #include "custom_types.h"
 #include "heartbeat.hpp"
-#include "json.hpp"
+#include <json/json.h>
 #include "user_command_interface.h"
 
-using json = nlohmann::json;
+using json = Json::Value;
 
 class GamepadInterface : public UserCommandInterface {
 public:
@@ -274,32 +274,38 @@ private:
     std::unordered_map<int, std::unordered_map<int, HANDLE_FUNC>> mHandleMap_;
 
     bool ParseJson(const char* buf, int len, json& document, int& type, int& command, json& items) {
-        if (!buf || len == 0) return false;
+        if (!buf || len <= 0) return false;
 
         try {
-            document = json::parse(buf, buf + len);
+            Json::CharReaderBuilder options;
+            Json::CharReaderBuilder::strictMode(&options.settings_);
+            options["rejectDupKeys"] = false;
+            options["strictRoot"] = true;
+            options["allowTrailingCommas"] = false;
+            std::unique_ptr<Json::CharReader> reader(options.newCharReader());
+            std::string errors;
+            if (!reader->parse(buf, buf + len, &document, &errors)) return false;
 
-            if (!document.is_object() || !document.contains("PatrolDevice"))
+            if (!document.isObject() || !document.isMember("PatrolDevice"))
                 throw std::runtime_error("No PatrolDevice");
 
             json& root = document["PatrolDevice"];
-            if (!root.is_object()) throw std::runtime_error("PatrolDevice not object");
+            if (!root.isObject()) throw std::runtime_error("PatrolDevice not object");
 
-            if (!root.contains("Items")) throw std::runtime_error("No Items");
+            if (!root.isMember("Items")) throw std::runtime_error("No Items");
 
             items = root["Items"];
 
-            if (!root.contains("Type") || !root.contains("Command")) throw std::runtime_error("No Type/Command");
+            if (!root.isMember("Type") || !root.isMember("Command")) throw std::runtime_error("No Type/Command");
 
-            if (!root["Type"].is_number_integer() || !root["Command"].is_number_integer())
+            if (root["Type"].type() == Json::realValue) return false;
+            if (root["Command"].type() == Json::realValue) return false;
+            if (!root["Type"].isInt() || !root["Command"].isInt())
                 throw std::runtime_error("Type/Command not Int");
 
-            type = root["Type"].get<int>();
-            command = root["Command"].get<int>();
+            type = root["Type"].asInt();
+            command = root["Command"].asInt();
 
-        } catch (const json::parse_error& e) {
-            std::cerr << "JSON Parse Error: " << e.what() << std::endl;
-            return false;
         } catch (const std::exception& e) {
             std::cerr << "JSON Logic Error: " << e.what() << std::endl;
             return false;
@@ -309,14 +315,12 @@ private:
 
     void JSONRootToBroker(const int& type, const int& command, json& root, bool isNew = false) {
         if (isNew) {
-            root = json::object();
-            root["PatrolDevice"] = {
-                {"Items", json::object()}, {"Type", type}, {"Command", command}, {"Time", getCurrentDateTime()}};
-        } else {
-            root["PatrolDevice"]["Type"] = type;
-            root["PatrolDevice"]["Command"] = command;
-            root["PatrolDevice"]["Time"] = getCurrentDateTime();
+            root = Json::objectValue;
+            root["PatrolDevice"]["Items"] = Json::objectValue;
         }
+        root["PatrolDevice"]["Type"] = type;
+        root["PatrolDevice"]["Command"] = command;
+        root["PatrolDevice"]["Time"] = getCurrentDateTime();
     }
 
     std::string buildResponse(const CmdInfo& cmd_info, const int& errorCode, std::string errorMsg = "") {
@@ -331,7 +335,9 @@ private:
             document["PatrolDevice"]["Items"]["ErrorMessage"] = errorMsg;
         }
 
-        res = document.dump();
+        Json::StreamWriterBuilder writer;
+        writer["indentation"] = "";
+        res = Json::writeString(writer, document);
         return res;
     }
 
@@ -347,7 +353,7 @@ private:
     }
 
     void Handle_SteerOrKey(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (items.contains("KeyList")) {
+        if (items.isObject() && items.isMember("KeyList")) {
             Handle_Key(items, res, cmd_info);
         } else {
             Handle_Steer(items, res, cmd_info);
@@ -355,16 +361,16 @@ private:
     }
 
     void Handle_Steer(json& items, std::string& res, const CmdInfo& cmd_info) {
-        if (!items.contains("X") || !items.contains("Y")) {
+        if (!items.isObject() || !items.isMember("X") || !items.isMember("Y")) {
             res = buildResponse(cmd_info, 2, "Missing fields");
             return;
         }
 
         try {
-            if (items["X"].is_number()) usr_cmd_->forward_vel_scale = items["X"].get<float>();
-            if (items["Y"].is_number()) usr_cmd_->side_vel_scale = items["Y"].get<float>();
-            if (items.contains("Yaw") && items["Yaw"].is_number())
-                usr_cmd_->turnning_vel_scale = items["Yaw"].get<float>();
+            if (items["X"].isNumeric()) usr_cmd_->forward_vel_scale = items["X"].asFloat();
+            if (items["Y"].isNumeric()) usr_cmd_->side_vel_scale = items["Y"].asFloat();
+            if (items.isObject() && items.isMember("Yaw") && items["Yaw"].isNumeric())
+                usr_cmd_->turnning_vel_scale = items["Yaw"].asFloat();
         } catch (const std::exception& e) {
             res = buildResponse(cmd_info, 3, "Data type error");
             return;
@@ -399,17 +405,17 @@ private:
                                                                   {"G12_KEY_B", KeyCode::R1},
                                                                   {"G12_KEY_D", KeyCode::R2}};
 
-        if (items.contains("KeyList") && items["KeyList"].is_array()) {
+        if (items.isObject() && items.isMember("KeyList") && items["KeyList"].isArray()) {
             std::cout << "[CMD] Key from " << cmd_info.ip << " keys=[";
-            for (size_t i = 0; i < items["KeyList"].size(); i++) {
+            for (Json::ArrayIndex i = 0; i < items["KeyList"].size(); i++) {
                 if (i > 0) std::cout << ",";
-                std::cout << items["KeyList"][i].get<std::string>();
+                if (items["KeyList"][i].isString()) std::cout << items["KeyList"][i].asString();
             }
             std::cout << "]" << std::endl;
 
             for (const auto& key : items["KeyList"]) {
-                if (key.is_string()) {
-                    std::string keyStr = key.get<std::string>();
+                if (key.isString()) {
+                    std::string keyStr = key.asString();
 
                     if (keyMap.count(keyStr)) {
                         KeyCode code = keyMap[keyStr];

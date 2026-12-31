@@ -1,0 +1,209 @@
+[  0%] Generating C code for ROS interfaces
+[  1%] Generating Rust code for ROS interfaces
+[  1%] Built target drdds__rs
+[  1%] Generating C++ code for ROS interfaces
+[  2%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/battery_data__functions.c.o
+[  2%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/battery_data_value__functions.c.o
+[  3%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/gamepad_data__functions.c.o
+[  3%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/imu_data__functions.c.o
+[  4%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/imu_data_value__functions.c.o
+[  4%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joint_cmd_value__functions.c.o
+[  5%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joint_data__functions.c.o
+[  5%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joint_data_cmd__functions.c.o
+[  6%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joint_value__functions.c.o
+[  6%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joints_data__functions.c.o
+[  7%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joints_data_cmd__functions.c.o
+[  7%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joints_data_cmd_value__functions.c.o
+[  8%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/joints_data_value__functions.c.o
+[  8%] Built target drdds__cpp
+[  8%] Built target ament_cmake_python_copy_drdds
+[  9%] Generating C++ type support for eProsima Fast-RTPS
+[  9%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/meta_type__functions.c.o
+[ 10%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/robot_status__functions.c.o
+[ 10%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/std_msg_float32__functions.c.o
+[ 11%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/std_msg_int32__functions.c.o
+[ 11%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/std_status__functions.c.o
+[ 12%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/steer__functions.c.o
+[ 12%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/msg/detail/steer_value__functions.c.o
+[ 13%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/rosidl_generator_c/drdds/srv/detail/std_srv_int32__functions.c.o
+[ 14%] Linking C shared library libdrdds__rosidl_generator_c.so
+[ 14%] Built target drdds__rosidl_generator_c
+[ 15%] Generating C++ introspection for ROS interfaces
+[ 15%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data__type_support.cpp.o
+[ 15%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/battery_data__type_support.cpp.o
+[ 16%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/battery_data_value__type_support.cpp.o
+[ 17%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/battery_data_value__type_support.cpp.o
+[ 17%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/gamepad_data__type_support.cpp.o
+[ 17%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/gamepad_data__type_support.cpp.o
+[ 18%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data__type_support.cpp.o
+[ 19%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/imu_data__type_support.cpp.o
+[ 19%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/imu_data_value__type_support.cpp.o
+[ 19%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/imu_data_value__type_support.cpp.o
+[ 20%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_cmd_value__type_support.cpp.o
+[ 21%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joint_cmd_value__type_support.cpp.o
+[ 21%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data__type_support.cpp.o
+[ 21%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joint_data__type_support.cpp.o
+[ 22%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_data_cmd__type_support.cpp.o
+[ 23%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joint_data_cmd__type_support.cpp.o
+[ 23%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joint_value__type_support.cpp.o
+[ 23%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joint_value__type_support.cpp.o
+[ 24%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data__type_support.cpp.o
+[ 25%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joints_data__type_support.cpp.o
+[ 25%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd__type_support.cpp.o
+[ 25%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joints_data_cmd__type_support.cpp.o
+[ 26%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_cmd_value__type_support.cpp.o
+[ 27%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joints_data_cmd_value__type_support.cpp.o
+[ 27%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/joints_data_value__type_support.cpp.o
+[ 27%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/joints_data_value__type_support.cpp.o
+[ 28%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/meta_type__type_support.cpp.o
+[ 29%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/meta_type__type_support.cpp.o
+[ 29%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/robot_status__type_support.cpp.o
+[ 29%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/robot_status__type_support.cpp.o
+[ 30%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/std_msg_float32__type_support.cpp.o
+[ 31%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/std_msg_float32__type_support.cpp.o
+[ 31%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/std_msg_int32__type_support.cpp.o
+[ 31%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/std_msg_int32__type_support.cpp.o
+[ 32%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/std_status__type_support.cpp.o
+[ 33%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/std_status__type_support.cpp.o
+[ 33%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/steer__type_support.cpp.o
+[ 33%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer__type_support.cpp.o
+[ 34%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/msg/detail/steer_value__type_support.cpp.o
+[ 35%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/msg/detail/dds_fastrtps/steer_value__type_support.cpp.o
+[ 35%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/drdds/srv/detail/std_srv_int32__type_support.cpp.o
+[ 35%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/drdds/srv/detail/dds_fastrtps/std_srv_int32__type_support.cpp.o
+[ 36%] Linking CXX shared library libdrdds__rosidl_typesupport_introspection_cpp.so
+[ 37%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_cpp.so
+[ 37%] Built target drdds__rosidl_typesupport_introspection_cpp
+[ 38%] Generating C++ type support dispatch for ROS interfaces
+[ 38%] Built target drdds__rosidl_typesupport_fastrtps_cpp
+[ 38%] Built target ament_cmake_python_build_drdds_egg
+[ 39%] Generating C type support for eProsima Fast-RTPS
+[ 39%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/battery_data__type_support.cpp.o
+[ 40%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/battery_data_value__type_support.cpp.o
+[ 40%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/gamepad_data__type_support.cpp.o
+[ 41%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/imu_data__type_support.cpp.o
+[ 41%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/battery_data__type_support_c.cpp.o
+[ 41%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/imu_data_value__type_support.cpp.o
+[ 42%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/battery_data_value__type_support_c.cpp.o
+[ 43%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joint_cmd_value__type_support.cpp.o
+[ 43%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/gamepad_data__type_support_c.cpp.o
+[ 43%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joint_data__type_support.cpp.o
+[ 44%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/imu_data__type_support_c.cpp.o
+[ 45%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joint_data_cmd__type_support.cpp.o
+[ 45%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joint_value__type_support.cpp.o
+[ 45%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/imu_data_value__type_support_c.cpp.o
+[ 46%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joints_data__type_support.cpp.o
+[ 47%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joint_cmd_value__type_support_c.cpp.o
+[ 47%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joints_data_cmd__type_support.cpp.o
+[ 47%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joint_data__type_support_c.cpp.o
+[ 48%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joints_data_cmd_value__type_support.cpp.o
+[ 48%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/joints_data_value__type_support.cpp.o
+[ 49%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joint_data_cmd__type_support_c.cpp.o
+[ 50%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/meta_type__type_support.cpp.o
+[ 50%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joint_value__type_support_c.cpp.o
+[ 50%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/robot_status__type_support.cpp.o
+[ 51%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joints_data__type_support_c.cpp.o
+[ 52%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/std_msg_float32__type_support.cpp.o
+[ 52%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joints_data_cmd__type_support_c.cpp.o
+[ 52%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/std_msg_int32__type_support.cpp.o
+[ 53%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/std_status__type_support.cpp.o
+[ 54%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joints_data_cmd_value__type_support_c.cpp.o
+[ 54%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/steer__type_support.cpp.o
+[ 54%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/joints_data_value__type_support_c.cpp.o
+[ 55%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/msg/steer_value__type_support.cpp.o
+[ 56%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/meta_type__type_support_c.cpp.o
+[ 56%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/drdds/srv/std_srv_int32__type_support.cpp.o
+[ 56%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/robot_status__type_support_c.cpp.o
+[ 57%] Linking CXX shared library libdrdds__rosidl_typesupport_cpp.so
+[ 57%] Built target drdds__rosidl_typesupport_cpp
+[ 58%] Generating C introspection for ROS interfaces
+[ 59%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/std_msg_float32__type_support_c.cpp.o
+[ 59%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/std_msg_int32__type_support_c.cpp.o
+[ 60%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/std_status__type_support_c.cpp.o
+[ 60%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/steer__type_support_c.cpp.o
+[ 60%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/battery_data__type_support.c.o
+[ 61%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/battery_data_value__type_support.c.o
+[ 62%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/msg/detail/steer_value__type_support_c.cpp.o
+[ 62%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/gamepad_data__type_support.c.o
+[ 63%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/imu_data__type_support.c.o
+[ 63%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/imu_data_value__type_support.c.o
+[ 64%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joint_cmd_value__type_support.c.o
+[ 64%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joint_data__type_support.c.o
+[ 65%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joint_data_cmd__type_support.c.o
+[ 65%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joint_value__type_support.c.o
+[ 66%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joints_data__type_support.c.o
+[ 66%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/drdds/srv/detail/std_srv_int32__type_support_c.cpp.o
+[ 66%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joints_data_cmd__type_support.c.o
+[ 67%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joints_data_cmd_value__type_support.c.o
+[ 67%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/joints_data_value__type_support.c.o
+[ 68%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/meta_type__type_support.c.o
+[ 68%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/robot_status__type_support.c.o
+[ 69%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/std_msg_float32__type_support.c.o
+[ 69%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/std_msg_int32__type_support.c.o
+[ 70%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/std_status__type_support.c.o
+[ 70%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/steer__type_support.c.o
+[ 71%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_c.so
+[ 72%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/msg/detail/steer_value__type_support.c.o
+[ 72%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/drdds/srv/detail/std_srv_int32__type_support.c.o
+[ 72%] Built target drdds__rosidl_typesupport_fastrtps_c
+[ 74%] Generating C type support dispatch for ROS interfaces
+[ 74%] Linking C shared library libdrdds__rosidl_typesupport_introspection_c.so
+[ 74%] Built target drdds__rosidl_typesupport_introspection_c
+[ 74%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/battery_data__type_support.cpp.o
+[ 75%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/battery_data_value__type_support.cpp.o
+[ 76%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/imu_data__type_support.cpp.o
+[ 76%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/gamepad_data__type_support.cpp.o
+[ 77%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joint_cmd_value__type_support.cpp.o
+[ 77%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/imu_data_value__type_support.cpp.o
+[ 78%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joint_data_cmd__type_support.cpp.o
+[ 78%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joint_data__type_support.cpp.o
+[ 79%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joints_data__type_support.cpp.o
+[ 79%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joint_value__type_support.cpp.o
+[ 80%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joints_data_cmd_value__type_support.cpp.o
+[ 80%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joints_data_cmd__type_support.cpp.o
+[ 81%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/meta_type__type_support.cpp.o
+[ 81%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/joints_data_value__type_support.cpp.o
+[ 82%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/std_msg_float32__type_support.cpp.o
+[ 82%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/robot_status__type_support.cpp.o
+[ 83%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/std_status__type_support.cpp.o
+[ 83%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/std_msg_int32__type_support.cpp.o
+[ 84%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/steer_value__type_support.cpp.o
+[ 84%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/msg/steer__type_support.cpp.o
+[ 84%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/rosidl_typesupport_c/drdds/srv/std_srv_int32__type_support.cpp.o
+[ 85%] Linking CXX shared library libdrdds__rosidl_typesupport_c.so
+[ 85%] Built target drdds__rosidl_typesupport_c
+[ 85%] Built target drdds
+[ 86%] Generating Python code for ROS interfaces
+[ 86%] Built target drdds__py
+[ 86%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_battery_data_s.c.o
+[ 87%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_battery_data_value_s.c.o
+[ 87%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_gamepad_data_s.c.o
+[ 88%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_imu_data_s.c.o
+[ 88%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_imu_data_value_s.c.o
+[ 89%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joint_cmd_value_s.c.o
+[ 89%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joint_data_s.c.o
+[ 90%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joint_data_cmd_s.c.o
+[ 90%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joint_value_s.c.o
+[ 91%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joints_data_s.c.o
+[ 91%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joints_data_cmd_s.c.o
+[ 92%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joints_data_cmd_value_s.c.o
+[ 93%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_meta_type_s.c.o
+[ 93%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_joints_data_value_s.c.o
+[ 93%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_robot_status_s.c.o
+[ 94%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_std_msg_float32_s.c.o
+[ 94%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_std_msg_int32_s.c.o
+[ 95%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_std_status_s.c.o
+[ 95%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_steer_s.c.o
+[ 96%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/msg/_steer_value_s.c.o
+[ 96%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/rosidl_generator_py/drdds/srv/_std_srv_int32_s.c.o
+[ 97%] Linking C shared library rosidl_generator_py/drdds/libdrdds__rosidl_generator_py.so
+[ 97%] Built target drdds__rosidl_generator_py
+[ 97%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_introspection_c.c.o
+[ 97%] Building C object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_fastrtps_c.c.o
+[ 99%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-310-aarch64-linux-gnu.so
+[ 99%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-310-aarch64-linux-gnu.so
+[ 99%] Built target drdds__rosidl_typesupport_fastrtps_c__pyext
+[ 99%] Built target drdds__rosidl_typesupport_introspection_c__pyext
+[ 99%] Building C object CMakeFiles/drdds__rosidl_typesupport_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_c.c.o
+[100%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_c.cpython-310-aarch64-linux-gnu.so
+[100%] Built target drdds__rosidl_typesupport_c__pyext

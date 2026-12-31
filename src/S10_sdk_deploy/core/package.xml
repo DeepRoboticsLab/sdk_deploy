@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>s10_control</name>
+  <version>1.4.1</version>
+  <description>ROS-independent S10 control and input modules</description>
+  <maintainer email="pengbo@deeprobotics.cn">Bo (Percy) Peng</maintainer>
+  <license>BSD 3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>libjsoncpp-dev</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

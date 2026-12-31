@@ -1,0 +1,17 @@
+[  1%] Built target drdds__rs
+[ 13%] Built target drdds__rosidl_generator_c
+[ 13%] Built target drdds__cpp
+[ 13%] Built target ament_cmake_python_copy_drdds
+[ 25%] Built target drdds__rosidl_typesupport_fastrtps_c
+[ 37%] Built target drdds__rosidl_typesupport_introspection_c
+[ 49%] Built target drdds__rosidl_typesupport_c
+[ 61%] Built target drdds__rosidl_typesupport_fastrtps_cpp
+[ 73%] Built target drdds__rosidl_typesupport_introspection_cpp
+[ 85%] Built target drdds__rosidl_typesupport_cpp
+[ 85%] Built target drdds
+[ 86%] Built target drdds__py
+[ 97%] Built target drdds__rosidl_generator_py
+[ 98%] Built target drdds__rosidl_typesupport_fastrtps_c__pyext
+[ 99%] Built target drdds__rosidl_typesupport_introspection_c__pyext
+[100%] Built target drdds__rosidl_typesupport_c__pyext
+[100%] Built target ament_cmake_python_build_drdds_egg

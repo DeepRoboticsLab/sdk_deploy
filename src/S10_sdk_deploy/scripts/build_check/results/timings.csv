@@ -1,0 +1,6 @@
+pair,first,clean_ref_s,clean_opt_s,clean_percent,incremental_ref_s,incremental_opt_s,incremental_percent
+A,optimized,49.249111,15.903970,32.293,34.247669,0.714590,2.087
+B,reference,39.708309,6.757333,17.017,22.252499,0.570235,2.563
+C,optimized,38.937713,9.126225,23.438,21.575039,0.539987,2.503
+D,reference,72.786927,7.142164,9.812,29.869048,0.581263,1.946
+E,optimized,35.091002,8.509965,24.251,20.017913,0.548004,2.738

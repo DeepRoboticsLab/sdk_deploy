@@ -12,7 +12,7 @@
 
 #include "common_types.h"
 #include <atomic>
-#include "rclcpp/rclcpp.hpp"
+#include "transport.hpp"
 using namespace types;
 
 namespace interface{
@@ -30,7 +30,6 @@ public:
     RobotInterface(const std::string& robot_name, int dof_num):robot_name_(robot_name), dof_num_(dof_num){
         start_flag_ = true;
         joint_cmd_ = Eigen::Matrix<float, Eigen::Dynamic, 5>::Zero(dof_num_, 5);
-        node_ = std::make_shared<rclcpp::Node>("rl_deploy");
 
     }
     virtual ~RobotInterface(){};
@@ -39,9 +38,9 @@ public:
     const int dof_num_;
     Eigen::Matrix<float, Eigen::Dynamic, 5> joint_cmd_;
     std::atomic<bool> start_flag_;
-    rclcpp::Node::SharedPtr node_;
+    std::shared_ptr<s10::Transport> node_;
 
-    rclcpp::Node::SharedPtr get_node() {
+    std::shared_ptr<s10::Transport> get_node() {
         return node_;
     }
     /**

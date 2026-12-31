@@ -1,0 +1,49 @@
+[  3%] Generating C code for ROS interfaces
+[  6%] Generating Rust code for ROS interfaces
+[  6%] Built target drdds__rs
+[  9%] Generating C++ code for ROS interfaces
+[ 12%] Building C object CMakeFiles/drdds__rosidl_generator_c.dir/Unity/unity_0_c.c.o
+[ 15%] Linking C shared library libdrdds__rosidl_generator_c.so
+[ 15%] Built target drdds__rosidl_generator_c
+[ 15%] Built target ament_cmake_python_copy_drdds
+[ 18%] Generating C type support for eProsima Fast-RTPS
+[ 18%] Built target drdds__cpp
+[ 21%] Generating C introspection for ROS interfaces
+[ 25%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c.dir/Unity/unity_0_cxx.cxx.o
+[ 28%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c.dir/Unity/unity_0_c.c.o
+[ 31%] Linking C shared library libdrdds__rosidl_typesupport_introspection_c.so
+[ 31%] Built target drdds__rosidl_typesupport_introspection_c
+[ 34%] Generating C type support dispatch for ROS interfaces
+[ 37%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_c.so
+[ 37%] Built target drdds__rosidl_typesupport_fastrtps_c
+[ 40%] Generating C++ type support for eProsima Fast-RTPS
+[ 43%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_c.dir/Unity/unity_0_cxx.cxx.o
+[ 46%] Linking CXX shared library libdrdds__rosidl_typesupport_c.so
+[ 46%] Built target drdds__rosidl_typesupport_c
+[ 50%] Generating C++ introspection for ROS interfaces
+[ 53%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_fastrtps_cpp.dir/Unity/unity_0_cxx.cxx.o
+[ 56%] Linking CXX shared library libdrdds__rosidl_typesupport_fastrtps_cpp.so
+[ 56%] Built target drdds__rosidl_typesupport_fastrtps_cpp
+[ 59%] Generating C++ type support dispatch for ROS interfaces
+[ 62%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_introspection_cpp.dir/Unity/unity_0_cxx.cxx.o
+[ 65%] Linking CXX shared library libdrdds__rosidl_typesupport_introspection_cpp.so
+[ 65%] Built target drdds__rosidl_typesupport_introspection_cpp
+[ 68%] Building CXX object CMakeFiles/drdds__rosidl_typesupport_cpp.dir/Unity/unity_0_cxx.cxx.o
+[ 68%] Built target ament_cmake_python_build_drdds_egg
+[ 71%] Linking CXX shared library libdrdds__rosidl_typesupport_cpp.so
+[ 71%] Built target drdds__rosidl_typesupport_cpp
+[ 71%] Built target drdds
+[ 75%] Generating Python code for ROS interfaces
+[ 75%] Built target drdds__py
+[ 78%] Building C object CMakeFiles/drdds__rosidl_generator_py.dir/Unity/unity_0_c.c.o
+[ 81%] Linking C shared library rosidl_generator_py/drdds/libdrdds__rosidl_generator_py.so
+[ 81%] Built target drdds__rosidl_generator_py
+[ 84%] Building C object CMakeFiles/drdds__rosidl_typesupport_fastrtps_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_fastrtps_c.c.o
+[ 87%] Building C object CMakeFiles/drdds__rosidl_typesupport_introspection_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_introspection_c.c.o
+[ 93%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_introspection_c.cpython-310-aarch64-linux-gnu.so
+[ 93%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_fastrtps_c.cpython-310-aarch64-linux-gnu.so
+[ 93%] Built target drdds__rosidl_typesupport_fastrtps_c__pyext
+[ 93%] Built target drdds__rosidl_typesupport_introspection_c__pyext
+[ 96%] Building C object CMakeFiles/drdds__rosidl_typesupport_c__pyext.dir/rosidl_generator_py/drdds/_drdds_s.ep.rosidl_typesupport_c.c.o
+[100%] Linking C shared library rosidl_generator_py/drdds/drdds_s__rosidl_typesupport_c.cpython-310-aarch64-linux-gnu.so
+[100%] Built target drdds__rosidl_typesupport_c__pyext
