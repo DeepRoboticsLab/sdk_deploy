@@ -1,6 +1,8 @@
 #pragma once
 
-#include "common_types.h"
+#include <climits>
+#include <string>
+#include <unistd.h>
 
 namespace types{
     enum RobotName{

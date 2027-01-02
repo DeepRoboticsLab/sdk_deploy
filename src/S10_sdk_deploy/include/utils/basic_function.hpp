@@ -10,13 +10,11 @@
  */
 #pragma once
 #include "common_types.h"
+#include "hardware_utils.h"
+#include <Eigen/Geometry>
 #include "custom_types.h"
 
 using namespace types;
-
-inline float Deg2Rad(float deg){
-    return deg /180.f * M_PI;
-}
 
 inline float Rad2Deg(float rad){
     return rad / M_PI * 180.;
@@ -66,16 +64,6 @@ inline float Sign(const float &i){
     } else {
         return -1.;
     }
-}
-
-inline  double GetTimestampMs(){
-    static timespec startup_timestamp;
-    timespec now_timestamp;
-    if (startup_timestamp.tv_sec + startup_timestamp.tv_nsec == 0) {
-        clock_gettime(CLOCK_MONOTONIC,&startup_timestamp);
-    }
-    clock_gettime(CLOCK_MONOTONIC,&now_timestamp);
-    return (now_timestamp.tv_sec-startup_timestamp.tv_sec)*1e3 + (now_timestamp.tv_nsec-startup_timestamp.tv_nsec)/1e6;
 }
 
 inline float GetCubicSplinePos(float x0, float v0, float xf, float vf, float t, float T){

@@ -1,0 +1,16 @@
+# Make tracks one stamp per invocation. If a byproduct was removed without
+# deleting the stamp, run the exact same generator to repair this one group.
+set(outputs [==[@outputs@]==])
+set(args [==[@args@]==])
+foreach(output IN LISTS outputs)
+  if(NOT EXISTS "${output}")
+    execute_process(COMMAND "@Python3_EXECUTABLE@" ${args} COMMAND_ERROR_IS_FATAL ANY)
+    foreach(required IN LISTS outputs)
+      if(NOT EXISTS "${required}")
+        message(FATAL_ERROR "Generator did not restore ${required}")
+      endif()
+    endforeach()
+    file(TOUCH "@stamp@")
+    break()
+  endif()
+endforeach()

@@ -13,7 +13,7 @@ MotionStateFeedback StateBase::msfb_ = MotionStateFeedback();
 
 int main(){
     std::cout << "State Machine Start Running" << std::endl;
-    rclcpp::init(0, 0);
+    s10_ros::init();
     //KeyBoard control
     std::shared_ptr<StateMachineBase> fsm = std::make_shared<qw::QwStateMachine>(RobotName::S10, RemoteCommandType::kKeyBoard);
     //Gamepad control (UDP)
@@ -25,6 +25,6 @@ int main(){
     fsm->Run();
     fsm->Stop();
 
-    rclcpp::shutdown();
+    s10_ros::shutdown();
     return 0;
 }

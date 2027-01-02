@@ -70,7 +70,7 @@ public:
             current_joint_pos_ = VecXf::Zero(16);
             current_joint_vel_ = VecXf::Zero(16);
             
-            goal_joint_pos_ = Vec4f(init_hipx_pos_, GetHipYPosByHeight(cp_ptr_->pre_height_), GetKneePosByHeight(cp_ptr_->pre_height_), 0).replicate(4, 1);
+            FillLegValues(goal_joint_pos_, Vec4f(init_hipx_pos_, GetHipYPosByHeight(cp_ptr_->pre_height_), GetKneePosByHeight(cp_ptr_->pre_height_), 0));
             goal_joint_pos_(4) = -init_hipx_pos_; goal_joint_pos_(12) = -init_hipx_pos_;
 
             goal_joint_pos_(9) = -goal_joint_pos_(9);
@@ -78,12 +78,8 @@ public:
             goal_joint_pos_(13) = -goal_joint_pos_(13);
             goal_joint_pos_(14) = -goal_joint_pos_(14);
 
-            Vec4f one_leg_kp, one_leg_kd;
-
-            one_leg_kp << cp_ptr_->swing_leg_kp_, 0;
-            one_leg_kd << cp_ptr_->swing_leg_kd_, 1; //2; //0;
-            kp_ = one_leg_kp.replicate(4, 1);
-            kd_ = one_leg_kd.replicate(4, 1);
+            FillLegGains(kp_, cp_ptr_->swing_leg_kp_, 0);
+            FillLegGains(kd_, cp_ptr_->swing_leg_kd_, 1);
             liedown_duration_ = cp_ptr_->liedown_duration_;
         }
     ~LieDownState(){}
