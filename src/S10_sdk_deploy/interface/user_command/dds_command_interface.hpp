@@ -12,30 +12,40 @@
 #pragma once
 
 #include "user_command_interface.h"
+#ifdef S10_COMPACT_ROS
+#include "drdds/msg/detail/steer__struct.hpp"
+#include "std_msgs/msg/detail/string__struct.hpp"
+#else
 #include "drdds/msg/steer.hpp"
 #include "std_msgs/msg/string.hpp"
-#include "rclcpp/rclcpp.hpp"
+#endif
+#include "ros_channels.h"
 
 #include <chrono>
 #include <cstring>
 #include <iostream>
 #include <mutex>
 #include <string>
-#include <unordered_map>
 
 using namespace interface;
 using namespace types;
 
 class DdsCommandInterface : public UserCommandInterface {
 private:
-    rclcpp::Node::SharedPtr node_;
-    rclcpp::Subscription<drdds::msg::Steer>::SharedPtr steer_sub_;
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr key_sub_;
+    std::shared_ptr<rclcpp::Node> node_;
+    std::shared_ptr<s10_ros::Input<drdds::msg::Steer>> steer_sub_;
+    std::shared_ptr<s10_ros::Input<std_msgs::msg::String>> key_sub_;
 
     std::mutex cmd_mutex_;
 
     // 按键名 → KeyCode 映射（与 gamepad_interface.hpp 保持一致，兼容 G20/G12）
-    static std::unordered_map<std::string, KeyCode> keyMap;
+    static KeyCode KeyFor(const std::string& key) {
+        if (key == "G20_KEY_L1" || key == "G12_KEY_C") return KeyCode::L1;
+        if (key == "G20_KEY_L2" || key == "G12_KEY_A") return KeyCode::L2;
+        if (key == "G20_KEY_R1" || key == "G12_KEY_B") return KeyCode::R1;
+        if (key == "G20_KEY_R2" || key == "G12_KEY_D") return KeyCode::R2;
+        return KeyCode::UNKNOWN;
+    }
 
     void SteerCallback(const drdds::msg::Steer::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(cmd_mutex_);
@@ -61,8 +71,7 @@ private:
         const std::string& keyStr = msg->data;
         std::cout << "[DDS] Key: " << keyStr << std::endl;
 
-        if (keyMap.count(keyStr)) {
-            KeyCode code = keyMap[keyStr];
+        if (const auto code = KeyFor(keyStr); code != KeyCode::UNKNOWN) {
             switch (code) {
                 case KeyCode::L1:
                     if (msfb_->GetCurrentState() == RobotMotionState::WaitingForStand
@@ -107,7 +116,7 @@ public:
      * @brief 设置 ROS 2 节点（需在 Start 前调用）
      * @param node  共享的 rclcpp 节点指针
      */
-    void SetNode(rclcpp::Node::SharedPtr node) {
+    void SetNode(std::shared_ptr<rclcpp::Node> node) {
         node_ = node;
     }
 
@@ -118,14 +127,12 @@ public:
         }
 
         // 订阅 /STEER 话题（轴指令），参考 basic_server 发出端
-        steer_sub_ = node_->create_subscription<drdds::msg::Steer>(
-            "/STEER", 10,
-            std::bind(&DdsCommandInterface::SteerCallback, this, std::placeholders::_1));
+        steer_sub_ = s10_ros::subscribe<drdds::msg::Steer, &DdsCommandInterface::SteerCallback>(node_,
+            "/STEER", 10, this);
 
         // 订阅 /GAMEPAD_KEY 话题（按键），参考 basic_server 发出端
-        key_sub_ = node_->create_subscription<std_msgs::msg::String>(
-            "/GAMEPAD_KEY", 10,
-            std::bind(&DdsCommandInterface::KeyCallback, this, std::placeholders::_1));
+        key_sub_ = s10_ros::subscribe<std_msgs::msg::String, &DdsCommandInterface::KeyCallback>(node_,
+            "/GAMEPAD_KEY", 10, this);
 
         std::cout << "\n╔════════════════════════════════════════════════╗\n"
                   << "║              DDS COMMAND INTERFACE              ║\n"
@@ -149,14 +156,3 @@ public:
         return usr_cmd_;
     }
 };
-
-// 静态成员初始化（G20 + G12 兼容映射）
-std::unordered_map<std::string, KeyCode> DdsCommandInterface::keyMap = {
-    {"G20_KEY_L1", KeyCode::L1},
-    {"G20_KEY_L2", KeyCode::L2},
-    {"G20_KEY_R1", KeyCode::R1},
-    {"G20_KEY_R2", KeyCode::R2},
-    {"G12_KEY_C", KeyCode::L1},
-    {"G12_KEY_A", KeyCode::L2},
-    {"G12_KEY_B", KeyCode::R1},
-    {"G12_KEY_D", KeyCode::R2}};

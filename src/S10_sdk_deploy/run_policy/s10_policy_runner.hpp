@@ -13,6 +13,8 @@
 #define PI 3.14159265358979323846
 
 #include "policy_runner_base.hpp"
+#include "policy_gains.h"
+#include <algorithm>
 #include <ctime>
 #include <cmath>
 #include <utility>
@@ -112,8 +114,12 @@ public:
 
         // 加载模型
         session_ = Ort::Session(env_, policy_path_.c_str(), session_options_);
-        kp_ = Vec4f(80, 80, 80, 0.).replicate(4, 1);
-        kd_ = Vec4f(2, 2, 2, 0.8).replicate(4, 1);
+        kp_.resize(motor_num);
+        kd_.resize(motor_num);
+        for (int i = 0; i < motor_num; ++i) {
+            kp_(i) = s10_gains::kp[i % 4];
+            kd_(i) = s10_gains::kd[i % 4];
+        }
         
         robot2policy_idx = generate_permutation(robot_order, policy_order);
         policy2robot_idx = generate_permutation(policy_order, robot_order);
@@ -144,21 +150,17 @@ public:
         const std::vector<std::string>& to, 
         int default_index = 0) 
     {
-        std::unordered_map<std::string, int> idx_map;
-        for (int i = 0; i < from.size(); ++i) {
-            idx_map[from[i]] = i;
-        }
-
-        std::vector<int> perm;
-        for (const auto& name : to) {
-            auto it = idx_map.find(name);
-            if (it != idx_map.end()) {
-                perm.push_back(it->second);
-            } else {
-                perm.push_back(default_index);  // 如果找不到，就填默认值
+        // Build the two 16-joint permutations once, before inference.
+        // Reverse search keeps the last match if a name occurs twice.
+        std::vector<int> perm(to.size(), default_index);
+        for (size_t i = 0; i < to.size(); ++i) {
+            for (size_t j = from.size(); j > 0; --j) {
+                if (from[j - 1] == to[i]) {
+                    perm[i] = static_cast<int>(j - 1);
+                    break;
+                }
             }
         }
-
         return perm;
     }
 
@@ -183,21 +185,14 @@ public:
             input_observationShape.size()
         );
 
-        std::vector<Ort::Value> inputs;
-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
-        
-        auto outputs = session_.Run(
-            Ort::RunOptions{nullptr},
-            input_names_,
-            inputs.data(),
-            1,
-            output_names_,
-            1
-        );
-
-        float* action_data = outputs[0].GetTensorMutableData<float>();
-        Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
-        return VecXf(action_map);  // 返回一个Eigen向量的副本
+        // One input and one output. Keep the handles on the stack and own
+        // the result data before the output tensor goes out of scope.
+        Ort::Value output_tensor{nullptr};
+        session_.Run(Ort::RunOptions{nullptr}, input_names_, &input_tensor, 1,
+                     output_names_, &output_tensor, 1);
+        VecXf action(action_dim);
+        std::copy_n(output_tensor.GetTensorMutableData<float>(), action_dim, action.data());
+        return action;
     }
 
     RobotAction getRobotAction(const RobotBasicState &ro, const UserCommand &uc) {
@@ -210,15 +205,17 @@ public:
             joint_pos_rl(i) = ro.joint_pos(robot2policy_idx[i]);
             joint_vel_rl(i) = ro.joint_vel(robot2policy_idx[i]) * dof_vel_scale_;
         }
-        joint_pos_rl.segment(12, 4).setZero();
+        std::fill_n(joint_pos_rl.data() + 12, 4, 0.0f);
 
         joint_pos_rl -= dof_default_eigen_policy;
-        current_observation_<<base_omgea, 
-                              projected_gravity, 
-                              command, 
-                              joint_pos_rl, 
-                              joint_vel_rl, 
-                              last_action_eigen;
+        // Preserve the exported observation layout (3 + 3 + 3 + 16 + 16 + 16).
+        float* next = current_observation_.data();
+        next = std::copy_n(base_omgea.data(), 3, next);
+        next = std::copy_n(projected_gravity.data(), 3, next);
+        next = std::copy_n(command.data(), 3, next);
+        next = std::copy_n(joint_pos_rl.data(), action_dim, next);
+        next = std::copy_n(joint_vel_rl.data(), action_dim, next);
+        std::copy_n(last_action_eigen.data(), action_dim, next);
 
         current_action_eigen = Onnx_infer(current_observation_);
         last_action_eigen = current_action_eigen;
@@ -242,7 +239,7 @@ public:
         tmp_action_eigen += dof_default_eigen_robot;
         
         for (int i = 0; i < 4; ++i){
-            robot_action.goal_joint_pos.segment(i*4, 3) = tmp_action_eigen.segment(i*4, 3);
+            std::copy_n(tmp_action_eigen.data() + i*4, 3, robot_action.goal_joint_pos.data() + i*4);
             robot_action.goal_joint_vel(i*4+3) = tmp_action_eigen(i*4+3);
         }
 

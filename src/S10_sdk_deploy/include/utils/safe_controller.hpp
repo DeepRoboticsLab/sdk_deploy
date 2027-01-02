@@ -28,6 +28,7 @@
  */
 
 #pragma once
+#include <map>
 
 #include "robot_interface.h"
 #include "user_command_interface.h"
@@ -320,7 +321,7 @@ public:
 
     void Start() {
         start_thread_flag_ = true;
-        judge_thread_ = std::thread(std::bind(&SafeController::Run, this));
+        judge_thread_ = std::thread(&SafeController::Run, this);
     }
 
     void Run() {

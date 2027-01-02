@@ -14,7 +14,8 @@
 #include "s10_policy_runner.hpp"
 #include "robot_interface.h"
 #include "user_command_interface.h"
-#include "json.hpp"
+#include <filesystem>
+#include <functional>
 #include "basic_function.hpp"
 
 namespace qw {
@@ -101,7 +102,7 @@ namespace qw {
         virtual void OnEnter() {
             state_run_cnt_ = -1;
             start_flag_ = true;
-            run_policy_thread_ = std::thread(std::bind(&RLControlState::PolicyRunner, this));
+            run_policy_thread_ = std::thread(&RLControlState::PolicyRunner, this);
             policy_ptr_->OnEnter();
             StateBase::msfb_.UpdateCurrentState(RobotMotionState::RLControlMode);
         };

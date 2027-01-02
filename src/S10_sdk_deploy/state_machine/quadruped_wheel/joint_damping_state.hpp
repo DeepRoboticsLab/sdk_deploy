@@ -20,9 +20,8 @@ private:
 public:
     JointDampingState(const RobotName& robot_name, const std::string& state_name, 
         std::shared_ptr<ControllerData> data_ptr):StateBase(robot_name, state_name, data_ptr){
-            Vec4f one_leg_kd;
-            one_leg_kd << cp_ptr_->swing_leg_kd_, 1.;
-            VecXf kd_ = one_leg_kd.replicate(4, 1);
+            VecXf kd_;
+            FillLegGains(kd_, cp_ptr_->swing_leg_kd_, 1);
             joint_cmd_ = MatXf::Zero(16, 5);
             joint_cmd_.col(2) = kd_;
         }

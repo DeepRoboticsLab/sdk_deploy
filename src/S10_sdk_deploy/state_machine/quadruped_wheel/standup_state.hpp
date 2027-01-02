@@ -65,7 +65,7 @@ private:
 public:
     StandUpState(const RobotName& robot_name, const std::string& state_name, 
         std::shared_ptr<ControllerData> data_ptr):StateBase(robot_name, state_name, data_ptr){
-            goal_joint_pos_ = Vec4f(init_hipx_pos_, GetHipYPosByHeight(cp_ptr_->pre_height_), GetKneePosByHeight(cp_ptr_->pre_height_), 0).replicate(4, 1);
+            FillLegValues(goal_joint_pos_, Vec4f(init_hipx_pos_, GetHipYPosByHeight(cp_ptr_->pre_height_), GetKneePosByHeight(cp_ptr_->pre_height_), 0));
             goal_joint_pos_(4) = -init_hipx_pos_; goal_joint_pos_(12) = -init_hipx_pos_;
             // 后髋膝取反
             goal_joint_pos_(9) = -goal_joint_pos_(9);
@@ -73,11 +73,8 @@ public:
             goal_joint_pos_(13) = -goal_joint_pos_(13);
             goal_joint_pos_(14) = -goal_joint_pos_(14);
 
-            Vec4f one_leg_kp, one_leg_kd;
-            one_leg_kp << cp_ptr_->swing_leg_kp_, 0;
-            one_leg_kd << cp_ptr_->swing_leg_kd_, 0;
-            kp_ = one_leg_kp.replicate(4, 1);
-            kd_ = one_leg_kd.replicate(4, 1);
+            FillLegGains(kp_, cp_ptr_->swing_leg_kp_, 0);
+            FillLegGains(kd_, cp_ptr_->swing_leg_kd_, 0);
             joint_cmd_ = MatXf::Zero(16, 5);
             joint_cmd_.col(0) = kp_;
             joint_cmd_.col(2) = kd_;
@@ -118,10 +115,10 @@ public:
             float hipy_vel = (GetHipYPosByHeight(plan_height_next) - hipy_pos) / dt;
             float knee_pos = GetKneePosByHeight(plan_height);
             float knee_vel = (GetKneePosByHeight(plan_height_next) - knee_pos) / dt;
-            planning_joint_pos = Vec4f(init_hipx_pos_, hipy_pos, knee_pos, 0).replicate(4, 1);
+            FillLegValues(planning_joint_pos, Vec4f(init_hipx_pos_, hipy_pos, knee_pos, 0));
             planning_joint_pos(4) = -init_hipx_pos_; planning_joint_pos(12) = -init_hipx_pos_;
 
-            planning_joint_vel = Vec4f(0, hipy_vel, knee_vel, 0).replicate(4, 1);
+            FillLegValues(planning_joint_vel, Vec4f(0, hipy_vel, knee_vel, 0));
 
             // 后髋膝取反
             planning_joint_pos(9) = -planning_joint_pos(9);

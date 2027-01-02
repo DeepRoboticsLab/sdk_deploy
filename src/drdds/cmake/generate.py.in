@@ -1,0 +1,150 @@
+"""Run an unmodified generator, scanning each repeated template once per process."""
+import functools
+import json
+from pathlib import Path
+import runpy
+import sys
+
+import em
+
+
+if getattr(em, '__version__', None) == '3.3.4':
+    # ROSIDL feeds complete template strings to EmPy 3.3.4. Reuse the token
+    # sequence, giving each expansion its own cursor and original context.
+    # Streaming inputs, incomplete strings and other versions use stock EmPy.
+    Scanner = em.Scanner
+
+    @functools.cache
+    def scan(prefix, data):
+        return tuple(iter(Scanner(prefix, data).one, None))
+
+    class TemplateScanner(Scanner):
+        def __init__(self, prefix, data=''):
+            super().__init__(prefix, data)
+            if data:
+                try:
+                    tokens = scan(prefix, data)
+                except em.ParseError:
+                    return
+                self.one = functools.partial(next, iter(tokens), None)
+
+    em.Scanner = TemplateScanner
+
+    # EmPy compiles its template code afresh for every field. Preserve the
+    # caller's globals and locals on each invocation, sharing only bytecode.
+    def reuse_code(run, mode):
+        @functools.cache
+        def prepare(text):
+            if mode == 'eval':
+                text = text.strip(' \t')
+            return compile(text, '<string>', mode, dont_inherit=True)
+
+        def invoke(text, *args):
+            return run(prepare(text) if isinstance(text, str) else text, *args)
+
+        return invoke
+
+    em.eval = reuse_code(eval, 'eval')
+    em._exec = reuse_code(em._exec, 'exec')
+
+
+# The stock type-description generator already parses the entire input set
+# before header generation. Pass the resulting syntax trees to the other
+# generators in this build directory only. Keep the grammar and exact source
+# text as the key. Missing or incompatible data always uses the stock parser.
+import lark
+from rosidl_parser import parser as idl
+
+
+def pack(item):
+    if isinstance(item, lark.Tree):
+        return [pack(item.data), [pack(child) for child in item.children]]
+    if isinstance(item, lark.Token):
+        return [item.type, item.value, item.start_pos, item.line, item.column,
+                item.end_line, item.end_column, item.end_pos]
+    return item
+
+
+def unpack(item):
+    if not isinstance(item, list):
+        return item
+    if len(item) == 2:
+        return lark.Tree(unpack(item[0]), [unpack(child) for child in item[1]])
+    return lark.Token(*item)
+
+
+def share_trees():
+    if lark.__version__ != '1.1.9' or not hasattr(idl, 'get_ast_from_idl_string'):
+        return
+    path = Path(__file__).with_name('idl-trees.json')
+    parse_tree = idl.get_ast_from_idl_string
+    if '--interfaces' in sys.argv or Path(r'@original@').name == 'rosidl_generator_type_description':
+        trees = {}
+
+        def record(text):
+            # Later stages get a fresh tree, even if the previous backend
+            # modified its copy while extracting ROSIDL definitions.
+            if text in trees:
+                return unpack(trees[text])
+            tree = parse_tree(text)
+            trees[text] = pack(tree)
+            return tree
+
+        def save():
+            tmp = path.with_suffix('.tmp')
+            tmp.write_text(json.dumps([idl.grammar, trees]))
+            tmp.replace(path)
+
+        import atexit
+        atexit.register(save)
+        idl.get_ast_from_idl_string = record
+    else:
+        try:
+            grammar, trees = json.loads(path.read_text())
+        except (OSError, ValueError):
+            return
+        if grammar == idl.grammar:
+            def restore(text):
+                return unpack(trees[text]) if text in trees else parse_tree(text)
+            idl.get_ast_from_idl_string = restore
+
+
+share_trees()
+
+if r'@original@':
+    runpy.run_path(r'@original@', run_name='__main__')
+else:
+    import rosidl_pycommon
+    from rosidl_parser.definition import IdlLocator
+
+    # The three type support backends only read their common IDL inputs.
+    # The parsed objects live for the duration of this command only.
+    parse = rosidl_pycommon.parse_idl_file
+
+    @functools.cache
+    def read(basepath, relative_path):
+        return parse(IdlLocator(basepath, relative_path))
+
+    def parse_once(locator):
+        return read(locator.basepath, locator.relative_path)
+
+    if "--interfaces" in sys.argv:
+        # All nine backends see the same IDL files. Give each of them an
+        # independent copy, so edits to a definition cannot leak to the next.
+        from copy import deepcopy
+
+        def parse_copy(locator):
+            return deepcopy(parse_once(locator))
+
+        rosidl_pycommon.parse_idl_file = parse_copy
+    else:
+        rosidl_pycommon.parse_idl_file = parse_once
+    args = sys.argv
+    bounds = [i for i, arg in enumerate(args) if arg == '--next'] + [len(args)]
+    for start, end in zip(bounds, bounds[1:]):
+        sys.argv = args[start + 1:end]
+        try:
+            runpy.run_path(sys.argv[0], run_name='__main__')
+        except SystemExit as ex:
+            if ex.code:
+                raise

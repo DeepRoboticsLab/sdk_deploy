@@ -5,8 +5,7 @@
 #include "custom_types.h"
 #include <thread>
 #include <atomic>
-#include <unordered_map>
-#include <unordered_set>
+#include <array>
 #include <termios.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -14,10 +13,50 @@
 #include <chrono>
 #include <cctype>
 #include <mutex>
-#include <vector>
 
 using namespace interface;
 using namespace types;
+
+namespace interface {
+class VelocityKeys {
+    // Only six keys affect velocity. Keep the key and its last event
+    // together so releases need no hash lookups or temporary container.
+    struct VelocityKey {
+        char key;
+        bool held = false;
+        double seen = 0;
+    };
+    std::array<VelocityKey, 6> velocity_keys_{{{'w'}, {'s'}, {'a'}, {'d'}, {'q'}, {'e'}}};
+
+public:
+    void press(char key, double now) {
+        for (auto& state : velocity_keys_) {
+            if (state.key == key) {
+                state.held = true;
+                state.seen = now;
+                break;
+            }
+        }
+    }
+    void expire(double now) {
+        for (auto& state : velocity_keys_) {
+            if (now - state.seen > 500.0) state.held = false;
+        }
+    }
+    void clear() {
+        for (auto& state : velocity_keys_) {
+            state.held = false;
+            state.seen = 0;
+        }
+    }
+    bool held(char key) const {
+        for (const auto& state : velocity_keys_) {
+            if (state.key == key) return state.held;
+        }
+        return false;
+    }
+};
+}  // namespace interface
 
 class KeyboardInterface : public UserCommandInterface
 {
@@ -30,11 +69,7 @@ private:
     float max_side_    = 0.6f;
     float max_yaw_     = 1.0f;
 
-    std::unordered_set<char> held_keys_;
-    std::unordered_map<char, double> last_seen_time_;
-    
-    const std::unordered_set<char> velocity_keys_ = {'w', 's', 'a', 'd', 'q', 'e'};
-    const double key_timeout_ms_ = 500.0;
+    interface::VelocityKeys keys_;
 
     void ClipNumber(float& num, float low, float high)
     {
@@ -79,12 +114,12 @@ private:
 
         std::lock_guard<std::mutex> lock(keys_mutex_);
         
-        if (held_keys_.count('w')) fwd += max_forward_;
-        if (held_keys_.count('s')) fwd -= max_forward_;
-        if (held_keys_.count('a')) side += max_side_;
-        if (held_keys_.count('d')) side -= max_side_;
-        if (held_keys_.count('q')) yaw += max_yaw_;
-        if (held_keys_.count('e')) yaw -= max_yaw_;
+        if (keys_.held('w')) fwd += max_forward_;
+        if (keys_.held('s')) fwd -= max_forward_;
+        if (keys_.held('a')) side += max_side_;
+        if (keys_.held('d')) side -= max_side_;
+        if (keys_.held('q')) yaw += max_yaw_;
+        if (keys_.held('e')) yaw -= max_yaw_;
         
         ClipNumber(fwd, -max_forward_, max_forward_);
         ClipNumber(side, -max_side_, max_side_);
@@ -141,29 +176,13 @@ private:
                     continue;
                 }
 
-                // Track velocity keys
-                if (velocity_keys_.count(k)) {
-                    std::lock_guard<std::mutex> lock(keys_mutex_);
-                    held_keys_.insert(k);
-                    last_seen_time_[k] = now;
-                }
+                std::lock_guard<std::mutex> lock(keys_mutex_);
+                keys_.press(k, now);
             }
 
-            // Remove keys that haven't been seen recently (released)
             {
                 std::lock_guard<std::mutex> lock(keys_mutex_);
-                std::vector<char> to_remove;
-                
-                for (char k : held_keys_) {
-                    if (now - last_seen_time_[k] > key_timeout_ms_) {
-                        to_remove.push_back(k);
-                    }
-                }
-                
-                for (char k : to_remove) {
-                    held_keys_.erase(k);
-                    last_seen_time_.erase(k);
-                }
+                keys_.expire(now);
             }
 
             // Compute velocity from all currently held keys
@@ -211,8 +230,7 @@ public:
         }
         
         std::lock_guard<std::mutex> lock(keys_mutex_);
-        held_keys_.clear();
-        last_seen_time_.clear();
+        keys_.clear();
         
         usr_cmd_->forward_vel_scale = 0.0f;
         usr_cmd_->side_vel_scale = 0.0f;

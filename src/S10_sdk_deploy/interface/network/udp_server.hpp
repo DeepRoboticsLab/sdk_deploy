@@ -25,7 +25,7 @@
 #include <thread>
 #include <vector>
 
-#include "common_types.h"
+#include "command_types.h"
 #include "gamepad_interface.hpp"
 #include "multi_pkt_frame.hpp"
 #include "thread_pool.hpp"

@@ -21,6 +21,16 @@
 using namespace types;
 using namespace interface;
 
+namespace qw {
+// S10 stores one group of three joints and a wheel per leg.
+inline void FillLegValues(VecXf& dest, const Vec4f& leg) {
+    dest.resize(16);
+    for (int i = 0; i < 16; ++i) dest(i) = leg(i % 4);
+}
+inline void FillLegGains(VecXf& dest, const Vec3f& joints, float wheel) {
+    FillLegValues(dest, Vec4f(joints(0), joints(1), joints(2), wheel));
+}
+}  // namespace qw
 
 struct ControllerData{
     std::shared_ptr<RobotInterface> ri_ptr;

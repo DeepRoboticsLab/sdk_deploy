@@ -1,4 +1,8 @@
 #include "control_parameters.h"
+#include "user_command_interface.h"
+
+// 将手柄读取动作状态所需的 Eigen 依赖留在控制器内。
+template uint8_t interface::ReadMotionState(MotionStateFeedback*);
 
 void ControlParameters::GenerateS10Parameters(){
     body_len_x_ = 0.225 * 2;
